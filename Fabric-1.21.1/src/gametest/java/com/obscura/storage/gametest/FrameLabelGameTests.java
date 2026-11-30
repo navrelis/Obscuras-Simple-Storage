@@ -379,17 +379,17 @@ public class FrameLabelGameTests implements FabricGameTest {
 		ClickPlayer p = clicker(h, new ItemStack(Items.IRON_INGOT, 2));
 		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
 		h.startSequence()
-		.thenWaitUntil(() -> eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready"))
+		.thenWaitUntil(() -> h.assertValueEqual(terminalCount(te, Items.COBBLESTONE), 1L, "network ready"))
 		.thenExecute(() -> {
 			rightClick(p, frame);
 			h.assertTrue(frame.getItem().is(Items.IRON_INGOT), "the click put the iron into the frame");
 		})
 		.thenExecuteAfter(AFTER_CLICK, () -> {
 			h.assertTrue(labelActive(h), "label not applied after the click");
-			eq(push(te, Items.DIRT, 4), 4L, "the labelled chest rejects dirt");
-			eq(p.keys(), List.of(MSG_SET), "action bar messages");
+			h.assertValueEqual(push(te, Items.DIRT, 4), 4L, "the labelled chest rejects dirt");
+			h.assertValueEqual(p.keys(), List.of(MSG_SET), "action bar messages");
 		})
-		.thenExecuteAfter(AFTER_CLICK, () -> eq(p.keys(), List.of(MSG_SET), "action bar messages later"))
+		.thenExecuteAfter(AFTER_CLICK, () -> h.assertValueEqual(p.keys(), List.of(MSG_SET), "action bar messages later"))
 		.thenSucceed();
 	}
 
@@ -404,11 +404,11 @@ public class FrameLabelGameTests implements FabricGameTest {
 		h.startSequence()
 		.thenWaitUntil(() -> {
 			h.assertTrue(labelActive(h), "label not applied");
-			eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
+			h.assertValueEqual(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
 		})
 		.thenExecute(() -> {
 			rightClick(p, frame);
-			eq(frame.getRotation(), 1, "the click rotated the item");
+			h.assertValueEqual(frame.getRotation(), 1, "the click rotated the item");
 		})
 		.thenExecuteAfter(AFTER_CLICK, () -> {
 			rightClick(p, empty);
@@ -416,8 +416,8 @@ public class FrameLabelGameTests implements FabricGameTest {
 		})
 		.thenExecuteAfter(AFTER_CLICK, () -> {
 			h.assertTrue(labelActive(h), "label still applied");
-			eq(push(te, Items.DIRT, 4), 4L, "the labelled chest still rejects dirt");
-			eq(p.keys(), List.of(), "no action bar message without a label change");
+			h.assertValueEqual(push(te, Items.DIRT, 4), 4L, "the labelled chest still rejects dirt");
+			h.assertValueEqual(p.keys(), List.of(), "no action bar message without a label change");
 		})
 		.thenSucceed();
 	}
@@ -432,7 +432,7 @@ public class FrameLabelGameTests implements FabricGameTest {
 		h.startSequence()
 		.thenWaitUntil(() -> {
 			h.assertTrue(labelActive(h), "label not applied");
-			eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
+			h.assertValueEqual(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
 		})
 		.thenExecute(() -> {
 			leftClick(p, frame);
@@ -440,8 +440,8 @@ public class FrameLabelGameTests implements FabricGameTest {
 		})
 		.thenExecuteAfter(AFTER_CLICK, () -> {
 			h.assertFalse(labelActive(h), "label still applied after the item was knocked out");
-			eq(push(te, Items.DIRT, 4), 0L, "dirt goes in without the label");
-			eq(p.keys(), List.of(MSG_REMOVED), "action bar messages");
+			h.assertValueEqual(push(te, Items.DIRT, 4), 0L, "dirt goes in without the label");
+			h.assertValueEqual(p.keys(), List.of(MSG_REMOVED), "action bar messages");
 		})
 		.thenSucceed();
 	}
@@ -456,7 +456,7 @@ public class FrameLabelGameTests implements FabricGameTest {
 		h.startSequence()
 		.thenWaitUntil(() -> {
 			h.assertTrue(labelActive(h), "label not applied");
-			eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
+			h.assertValueEqual(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
 		})
 		.thenExecute(() -> {
 			rightClick(p, frame);
@@ -464,7 +464,7 @@ public class FrameLabelGameTests implements FabricGameTest {
 		})
 		.thenExecuteAfter(AFTER_CLICK, () -> {
 			h.assertFalse(labelActive(h), "label still applied after the frame was removed");
-			eq(push(te, Items.DIRT, 4), 0L, "dirt goes in without the label");
+			h.assertValueEqual(push(te, Items.DIRT, 4), 0L, "dirt goes in without the label");
 		})
 		.thenSucceed();
 	}
@@ -478,7 +478,7 @@ public class FrameLabelGameTests implements FabricGameTest {
 		ClickPlayer p = clicker(h, ItemStack.EMPTY);
 		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
 		h.startSequence()
-		.thenWaitUntil(() -> eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready"))
+		.thenWaitUntil(() -> h.assertValueEqual(terminalCount(te, Items.COBBLESTONE), 1L, "network ready"))
 		.thenExecute(() -> {
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT));
 			rightClick(p, west);
@@ -488,13 +488,13 @@ public class FrameLabelGameTests implements FabricGameTest {
 		})
 		.thenExecuteAfter(AFTER_CLICK, () -> {
 			h.assertTrue(labelActive(h), "label not applied after the clicks");
-			eq(push(te, Items.IRON_INGOT, 3), 0L, "iron remainder");
-			eq(push(te, Items.GOLD_INGOT, 3), 0L, "gold remainder");
-			eq(count(h, LABELLED, Items.IRON_INGOT) + count(h, LABELLED, Items.GOLD_INGOT), 6, "iron and gold in the labelled chest");
-			eq(push(te, Items.DIRT, 4), 4L, "the labelled chest rejects dirt");
-			eq(p.keys(), List.of(MSG_SET, MSG_SET), "one action bar message per frame");
+			h.assertValueEqual(push(te, Items.IRON_INGOT, 3), 0L, "iron remainder");
+			h.assertValueEqual(push(te, Items.GOLD_INGOT, 3), 0L, "gold remainder");
+			h.assertValueEqual(count(h, LABELLED, Items.IRON_INGOT) + count(h, LABELLED, Items.GOLD_INGOT), 6, "iron and gold in the labelled chest");
+			h.assertValueEqual(push(te, Items.DIRT, 4), 4L, "the labelled chest rejects dirt");
+			h.assertValueEqual(p.keys(), List.of(MSG_SET, MSG_SET), "one action bar message per frame");
 		})
-		.thenExecuteAfter(AFTER_CLICK, () -> eq(p.keys(), List.of(MSG_SET, MSG_SET), "action bar messages later"))
+		.thenExecuteAfter(AFTER_CLICK, () -> h.assertValueEqual(p.keys(), List.of(MSG_SET, MSG_SET), "action bar messages later"))
 		.thenSucceed();
 	}
 }
