@@ -1,5 +1,22 @@
 # Obscura's Simple Storage - Changelog
 
+## v5.1.2
+
+### Highlights
+* Crash fix release. No new features, no config change, and worlds load unchanged.
+* Fixed (all four builds): on a server or in singleplayer, clicking a glow item frame could crash the game while Frame Labels were on (the default). Versions v5.1.0 and v5.1.1 have this bug.
+
+### Fixes
+* **Crash when clicking a glow item frame.** One tick after a player right or left clicked a glow item frame, the server stopped with `java.lang.IllegalStateException: Entry was removed` (in `FrameLabels.processPending`). This also happened with no other mod installed. The click is now handled without the crash; Frame Labels otherwise work as before.
+
+### Compatibility
+* Minecraft, loader and optional mod requirements are the same as v5.1.1.
+* No change to worlds, configs or the save format. Replacing the v5.1.1 or v5.1.0 jar is enough.
+
+### Development
+* Version bumped to v5.1.2 on all four builds. Jar names stay `obscuras_simple_storage-<loader>-mc<version>-v5.1.2.jar`.
+* New GameTests on all four builds: a player clicking glow item frames (an item put in, rotated, knocked out, the frame removed in the same tick, two frames in one tick), run through the real server tick. On v5.1.1 they crash the test server on every build.
+
 ## v5.1.1
 
 ### Highlights
