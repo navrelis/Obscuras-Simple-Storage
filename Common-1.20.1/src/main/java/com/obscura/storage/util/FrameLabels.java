@@ -332,8 +332,9 @@ public final class FrameLabels {
 			Map.Entry<ItemFrame, Pending> e = itr.next();
 			Pending p = e.getValue();
 			if (now < p.due())continue;
-			itr.remove();
+			// Key first: an IdentityHashMap entry is invalid after itr.remove(), getKey() would throw
 			ItemFrame f = e.getKey();
+			itr.remove();
 			if (p.after() == null) {
 				ItemStack after = f.isRemoved() ? ItemStack.EMPTY : f.getItem();
 				if (sameLabelItem(p.before(), after))continue;// rotated, or nothing happened
