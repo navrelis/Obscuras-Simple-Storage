@@ -27,6 +27,14 @@ import com.obscura.storage.inventory.FrameLabel;
 import com.obscura.storage.inventory.FrameLabels;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.util.Priority;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.InteractionHand;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
  * Frame Labels: a glow item frame on a network inventory makes the network insert only the framed
@@ -322,6 +330,174 @@ public class FrameLabelGameTests {
 		})
 		// Switched back on: the next heartbeat applies the label again
 		.thenExecuteAfter(HEARTBEAT, () -> h.assertTrue(labelActive(h), "label not applied after switching labels back on"))
+		.thenSucceed();
+	}
+
+	// ------------------------------------------------------------------ player clicks (5.1.2 crash fix)
+
+	/** Waits past the click check (1 tick) and the delayed action bar message (8 ticks). */
+	private static final int AFTER_CLICK = 20;
+
+	/** A server player that records its action bar messages (the frame label feedback). */
+	static final class ClickPlayer extends FakePlayer {
+		final List<Component> messages = new ArrayList<>();
+
+		ClickPlayer(GameTestHelper h) {
+			super(h.getLevel(), new GameProfile(UUID.randomUUID(), "frame-click-test"));
+		}
+
+		@Override
+		public void displayClientMessage(Component msg, boolean actionBar) {
+			messages.add(msg);
+		}
+
+		List<String> keys() {
+			return messages.stream().map(m -> m.getContents() instanceof TranslatableContents t ? t.getKey() : m.getString()).toList();
+		}
+	}
+
+	static ClickPlayer clicker(GameTestHelper h, ItemStack inHand) {
+		ClickPlayer p = new ClickPlayer(h);
+		p.setItemInHand(InteractionHand.MAIN_HAND, inHand);
+		return p;
+	}
+
+	/** A right click as the server handles the packet: interactOn fires the EntityInteract event, then interacts. */
+	static void rightClick(ClickPlayer p, ItemFrame f) {
+		p.interactOn(f, InteractionHand.MAIN_HAND);
+	}
+
+	/** A left click as the server handles the packet: attack fires the AttackEntityEvent, then hits the frame. */
+	static void leftClick(ClickPlayer p, ItemFrame f) {
+		p.attack(f);
+	}
+
+	private static final String MSG_SET = "chat.obscuras_storage.frame_label.set", MSG_REMOVED = "chat.obscuras_storage.frame_label.removed";
+
+	/** The reported case: an item put into an empty glow frame. No crash, the label applies, one message. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+	public void clickPutsItemIntoEmptyFrame(GameTestHelper h) {
+		oneChest(h);
+		GlowItemFrame frame = glowFrame(h, FRAME_WEST, Direction.WEST, ItemStack.EMPTY);
+		ClickPlayer p = clicker(h, new ItemStack(Items.IRON_INGOT, 2));
+		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
+		h.startSequence()
+		.thenWaitUntil(() -> eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready"))
+		.thenExecute(() -> {
+			rightClick(p, frame);
+			h.assertTrue(frame.getItem().is(Items.IRON_INGOT), "the click put the iron into the frame");
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> {
+			h.assertTrue(labelActive(h), "label not applied after the click");
+			eq(push(te, Items.DIRT, 4), 4L, "the labelled chest rejects dirt");
+			eq(p.keys(), List.of(MSG_SET), "action bar messages");
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> eq(p.keys(), List.of(MSG_SET), "action bar messages later"))
+		.thenSucceed();
+	}
+
+	/** Clicks that change no label: rotating the framed item, an empty hand on an empty frame. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+	public void clickThatOnlyRotatesChangesNothing(GameTestHelper h) {
+		oneChest(h);
+		GlowItemFrame frame = glowFrame(h, FRAME_WEST, Direction.WEST, new ItemStack(Items.IRON_INGOT));
+		GlowItemFrame empty = glowFrame(h, FRAME_SOUTH, Direction.SOUTH, ItemStack.EMPTY);
+		ClickPlayer p = clicker(h, ItemStack.EMPTY);
+		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
+		h.startSequence()
+		.thenWaitUntil(() -> {
+			h.assertTrue(labelActive(h), "label not applied");
+			eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
+		})
+		.thenExecute(() -> {
+			rightClick(p, frame);
+			eq(frame.getRotation(), 1, "the click rotated the item");
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> {
+			rightClick(p, empty);
+			h.assertTrue(empty.getItem().isEmpty(), "an empty hand puts nothing into the frame");
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> {
+			h.assertTrue(labelActive(h), "label still applied");
+			eq(push(te, Items.DIRT, 4), 4L, "the labelled chest still rejects dirt");
+			eq(p.keys(), List.of(), "no action bar message without a label change");
+		})
+		.thenSucceed();
+	}
+
+	/** A left click knocks the item out: no crash, the label is gone, one "removed" message. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+	public void clickKnocksItemOutOfFrame(GameTestHelper h) {
+		oneChest(h);
+		GlowItemFrame frame = glowFrame(h, FRAME_WEST, Direction.WEST, new ItemStack(Items.IRON_INGOT));
+		ClickPlayer p = clicker(h, ItemStack.EMPTY);
+		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
+		h.startSequence()
+		.thenWaitUntil(() -> {
+			h.assertTrue(labelActive(h), "label not applied");
+			eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
+		})
+		.thenExecute(() -> {
+			leftClick(p, frame);
+			h.assertTrue(frame.getItem().isEmpty(), "the click knocked the item out");
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> {
+			h.assertFalse(labelActive(h), "label still applied after the item was knocked out");
+			eq(push(te, Items.DIRT, 4), 0L, "dirt goes in without the label");
+			eq(p.keys(), List.of(MSG_REMOVED), "action bar messages");
+		})
+		.thenSucceed();
+	}
+
+	/** The frame is broken in the tick of the click, before the click is looked at: no crash, label gone. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+	public void frameRemovedBeforeClickIsLookedAt(GameTestHelper h) {
+		oneChest(h);
+		GlowItemFrame frame = glowFrame(h, FRAME_WEST, Direction.WEST, new ItemStack(Items.IRON_INGOT));
+		ClickPlayer p = clicker(h, ItemStack.EMPTY);
+		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
+		h.startSequence()
+		.thenWaitUntil(() -> {
+			h.assertTrue(labelActive(h), "label not applied");
+			eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready");
+		})
+		.thenExecute(() -> {
+			rightClick(p, frame);
+			frame.kill();
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> {
+			h.assertFalse(labelActive(h), "label still applied after the frame was removed");
+			eq(push(te, Items.DIRT, 4), 0L, "dirt goes in without the label");
+		})
+		.thenSucceed();
+	}
+
+	/** Two frames filled in the same tick: both are looked at and announced, each once. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+	public void twoFramesClickedInTheSameTick(GameTestHelper h) {
+		oneChest(h);
+		GlowItemFrame west = glowFrame(h, FRAME_WEST, Direction.WEST, ItemStack.EMPTY);
+		GlowItemFrame south = glowFrame(h, FRAME_SOUTH, Direction.SOUTH, ItemStack.EMPTY);
+		ClickPlayer p = clicker(h, ItemStack.EMPTY);
+		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
+		h.startSequence()
+		.thenWaitUntil(() -> eq(terminalCount(te, Items.COBBLESTONE), 1L, "network ready"))
+		.thenExecute(() -> {
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT));
+			rightClick(p, west);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLD_INGOT));
+			rightClick(p, south);
+			h.assertTrue(west.getItem().is(Items.IRON_INGOT) && south.getItem().is(Items.GOLD_INGOT), "both frames got their item");
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> {
+			h.assertTrue(labelActive(h), "label not applied after the clicks");
+			eq(push(te, Items.IRON_INGOT, 3), 0L, "iron remainder");
+			eq(push(te, Items.GOLD_INGOT, 3), 0L, "gold remainder");
+			eq(count(h, LABELLED, Items.IRON_INGOT) + count(h, LABELLED, Items.GOLD_INGOT), 6, "iron and gold in the labelled chest");
+			eq(push(te, Items.DIRT, 4), 4L, "the labelled chest rejects dirt");
+			eq(p.keys(), List.of(MSG_SET, MSG_SET), "one action bar message per frame");
+		})
+		.thenExecuteAfter(AFTER_CLICK, () -> eq(p.keys(), List.of(MSG_SET, MSG_SET), "action bar messages later"))
 		.thenSucceed();
 	}
 }
