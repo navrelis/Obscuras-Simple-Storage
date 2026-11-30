@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -120,7 +121,7 @@ public class StorageMod implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(DataPacket.ID, DataPacket.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(DataPacket.ID, (p, c) -> {
 			if(c.player().isSpectator()) return;
-			if(c.player().containerMenu instanceof IDataReceiver d) {
+			if(c.player().containerMenu instanceof IDataReceiver d && c.player().containerMenu.stillValid(c.player())) {
 				d.receive(p.tag());
 			}
 		});
@@ -189,7 +190,8 @@ public class StorageMod implements ModInitializer {
 			FrameLabels.clear();
 			TidyManager.clear();
 		});
-		// After every chunk was saved: the 1.20.1 filters that were applied leave their file
+		ServerChunkEvents.CHUNK_LOAD.register(LegacyBlockFilters::onChunkLoaded);
+		// After every chunk was saved: the 1.20.1 filters that are safe in their chunks leave their file
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LegacyBlockFilters.save();
 			LegacyItemComponents.setRegistries(null);

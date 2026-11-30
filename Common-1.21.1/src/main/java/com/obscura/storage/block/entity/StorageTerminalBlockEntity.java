@@ -37,12 +37,14 @@ import com.obscura.storage.doctor.NetworkDoctor;
 import com.obscura.storage.doctor.NetworkStats;
 import com.obscura.storage.inventory.IInventoryAccess;
 import com.obscura.storage.inventory.IInventoryAccess.IInventoryChangeTracker;
+import com.obscura.storage.inventory.InventorySlot;
 import com.obscura.storage.inventory.NetworkInventory;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.item.BoundTerminal;
 import com.obscura.storage.menu.StorageTerminalMenu;
 import com.obscura.storage.platform.PlatformBlockEntity;
 import com.obscura.storage.util.BeaconLevelCalc;
+import com.obscura.storage.util.TerminalSyncManager;
 import com.obscura.storage.util.TickerUtil.TickableServer;
 import com.obscura.storage.util.Util;
 
@@ -61,6 +63,12 @@ public class StorageTerminalBlockEntity extends PlatformBlockEntity implements M
 	private int slotCount, freeCount;
 	/** Network Doctor: the network the item list was last read from (null when not a network). */
 	private NetworkStats doctorStats;
+	/** Game time before which a changed network does not rebuild the list again, see {@link #updateServer}. */
+	private long nextRebuild;
+	/** Rebuild on the next tick whatever {@link #nextRebuild} says: a player acted here or a menu opened. */
+	private boolean rebuildNow = true;
+	/** The access the list was last read from: another one (terminal reconnected) rebuilds at once. */
+	private IInventoryAccess lastAccess;
 
 	public StorageTerminalBlockEntity(BlockPos pos, BlockState state) {
 		super(Content.terminalBE.get(), pos, state);
@@ -107,16 +115,37 @@ public class StorageTerminalBlockEntity extends PlatformBlockEntity implements M
 		itemsDirty = false;
 	}
 
+	/**
+	 * The list goes to the client on the next tick, not after up to {@link TerminalSyncManager#SYNC_INTERVAL}
+	 * ticks: for a menu that just opened, and after every take or insert through this terminal.
+	 */
+	public void requestRebuild() {
+		rebuildNow = true;
+	}
+
 	public StoredItemStack pullStack(StoredItemStack stack, long max) {
 		if (stack == null)return null;
+		rebuildNow = true;
 		IInventoryAccess ii = itemCache.getAccess(level, worldPosition);
-		ItemStack ex = ii.pullMatchingStack(stack.getStack(), max);
+		ItemStack ex;
+		try {
+			ex = ii.pullMatchingStack(stack.getStack(), max);
+		} finally {
+			// Items no inventory took back drop here, also when an inventory failed with an exception: they must
+			// not wait for another network's next take. Not pushed, that could fail the same way.
+			for (ItemStack o : InventorySlot.takeOrphans())dropItem(o);
+		}
 		if (ex.isEmpty())return null;
+		if (!ItemStack.isSameItemSameComponents(ex, stack.getStack())) {
+			pushOrDrop(ex);
+			return null;
+		}
 		return new StoredItemStack(ex);
 	}
 
 	public StoredItemStack pushStack(StoredItemStack stack) {
 		if (stack == null)return null;
+		rebuildNow = true;
 		IInventoryAccess ii = itemCache.getAccess(level, worldPosition);
 		ItemStack r = ii.pushStack(stack.getActualStack());
 		if (r.isEmpty())return null;
@@ -144,17 +173,37 @@ public class StorageTerminalBlockEntity extends PlatformBlockEntity implements M
 	public void updateServer() {
 		if(updateItems) {
 			IInventoryAccess ii = itemCache.getAccess(level, worldPosition);
-			NetworkStats stats = doctorStats = NetworkDoctor.statsOf(ii);
-			long t0 = NetworkDoctor.begin(stats);
-			try {
-				refreshItems(ii);
-			} finally {
-				NetworkDoctor.end(stats, level.getGameTime(), t0);
+			// While the network keeps changing, the list is rebuilt at most every SYNC_INTERVAL ticks. A change
+			// waits at most that long, and the first change after a quiet spell is not delayed.
+			if (rebuildNow || ii != lastAccess || level.getGameTime() >= nextRebuild) {
+				refreshItemsTimed(ii);
+				// Only here: a refresh from refreshItemsNow may reuse a scan from before a take in the same tick
+				rebuildNow = false;
+				lastAccess = ii;
+				updateItems = false;
 			}
-			updateItems = false;
 		}
 		if(level.getGameTime() % 40 == (worldPosition.hashCode() & 0x7FFFFFFF) % 40) {
 			beaconLevel = findBeaconLevel(level, worldPosition);
+		}
+	}
+
+	/**
+	 * Server: rebuilds the list now if the network changed since its last scan, whatever the interval says. A scan
+	 * from earlier in this tick is reused, so it leaves a pending {@link #requestRebuild} for the next tick. For anything that
+	 * decides from a menu's copy of the list what can be taken or crafted (see StorageTerminalMenu#syncItemsNow).
+	 */
+	public void refreshItemsNow() {
+		refreshItemsTimed(itemCache.getAccess(level, worldPosition));
+	}
+
+	private void refreshItemsTimed(IInventoryAccess ii) {
+		NetworkStats stats = doctorStats = NetworkDoctor.statsOf(ii);
+		long t0 = NetworkDoctor.begin(stats);
+		try {
+			refreshItems(ii);
+		} finally {
+			NetworkDoctor.end(stats, level.getGameTime(), t0);
 		}
 	}
 
@@ -164,6 +213,7 @@ public class StorageTerminalBlockEntity extends PlatformBlockEntity implements M
 		long ct = tr.getChangeTracker(level);
 		if (changeTracker != ct) {
 			changeTracker = ct;
+			nextRebuild = level.getGameTime() + TerminalSyncManager.SYNC_INTERVAL;
 
 			// OPT-008: Reuse existing map to reduce GC pressure
 			if (Config.get().runMultithreaded) {

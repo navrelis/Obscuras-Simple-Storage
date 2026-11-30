@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -276,19 +277,45 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IChangeN
 		return slot.getNotifier() == this;
 	}
 
+	/** Points this tracker at the storage behind its access right now, called before a slot is handed out. */
+	protected void followAccess() {}
+
+	/** {@link PlatformInventoryAccess#sourceOf} this tracker's access, null when it has none. */
+	protected Object source() {
+		return null;
+	}
+
+	@Override
+	public boolean isUsable(InventorySlot slot) {
+		return Objects.equals(slot.getSource(), source());
+	}
+
+	/** Compares the underlying slot: the storage around it can be a new wrapper on every lookup. */
+	@Override
+	public boolean isCurrent(InventorySlot slot) {
+		Storage<ItemVariant> h = storage;
+		if (h == null || !owns(slot) || slot.getView() == null || !isUsable(slot))return false;
+		Object kept = slot.getView().getUnderlyingView();
+		for (StorageView<ItemVariant> v : h) {
+			if (v.getUnderlyingView().equals(kept))return true;
+		}
+		return false;
+	}
+
 	@Override
 	public InventorySlot findSlot(ItemPredicate filter, boolean findEmpty) {
 		return findSlot(filter, findEmpty, Collections.emptySet());
 	}
 
 	private InventorySlot findSlot(ItemPredicate filter, boolean findEmpty, Set<StorageView<ItemVariant>> seen) {
+		followAccess();
 		Storage<ItemVariant> h = storage;
 		if (h == null)return null;
 		for (var slot : h) {
 			if (slot.isResourceBlank()) {
 				if (findEmpty) {
 					if (seen.contains(slot.getUnderlyingView()))continue;
-					return new InventorySlot(getSlotHandler(h), getSlotHandler(slot), this, seen);
+					return new InventorySlot(getSlotHandler(h), getSlotHandler(slot), this, seen, source());
 				}
 				continue;
 			}
@@ -298,7 +325,7 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IChangeN
 			if(filter.test(new StoredItemStack(iv.toStack(), slot.getAmount(), slot.hashCode()))) {
 				try (Transaction tr = Transaction.openOuter()) {
 					if (slot.extract(iv, 1, tr) == 1)
-						return new InventorySlot(getSlotHandler(h), getSlotHandler(slot), this, seen);
+						return new InventorySlot(getSlotHandler(h), getSlotHandler(slot), this, seen, source());
 				}
 			}
 			continue;
@@ -322,6 +349,7 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IChangeN
 	}
 
 	private InventorySlot findSlotDest(StoredItemStack forStack, Set<StorageView<ItemVariant>> seen) {
+		followAccess();
 		Storage<ItemVariant> h = storage;
 		if (h == null)return null;
 		if (!checkFilter(forStack))return null;
@@ -329,7 +357,7 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IChangeN
 		try (Transaction tr = Transaction.openOuter()) {
 			long c = h.insert(iv, forStack.getQuantity(), tr);
 			if (c > 0)
-				return new InventorySlot(getSlotHandler(h), null, this, seen);
+				return new InventorySlot(getSlotHandler(h), null, this, seen, source());
 		}
 		return null;
 	}
@@ -376,12 +404,44 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IChangeN
 			return null;
 		}
 		offThreadUseMemo = prepareMemo(fs);
+		if (offThreadUseMemo && memoUnchanged(h)) {
+			// Same outcome as an off-thread pass that finds nothing (finishOffThreadProcess with no
+			// entries), without copying the slots. The getChangeTracker call that follows returns
+			// right away.
+			lastUpdate = level.getGameTime();
+			recordVersion(h, ver, dv, fs);
+			return null;
+		}
 		offThreadStorage = h;
 		offThreadDerivedVersion = dv;
 		offThreadFilterStamp = fs;
 		InventoryImage im = new InventoryImage(ver);
 		for (StorageView<ItemVariant> is : h)im.addStack(is);
 		return im;
+	}
+
+	/**
+	 * Whether a scan with the memo would change nothing at all: every non-empty slot matches its memo
+	 * entry, every empty slot has neither a memo nor a tracked entry, and no tracked entry or memo
+	 * entry is left over (the same counts updateChange and processOffThread use for their stale-slot
+	 * sweep). Server thread only; reads the live storage like getChangeTracker and allocates nothing
+	 * but the iterator.
+	 */
+	private boolean memoUnchanged(Storage<ItemVariant> h) {
+		int known = 0, memoKnown = 0;
+		for (StorageView<ItemVariant> is : h) {
+			StorageView<ItemVariant> uv = is.getUnderlyingView();
+			SlotMemo m = memo.get(uv);
+			boolean tracked = lastItems.containsKey(uv);
+			if (is.isResourceBlank()) {
+				if (m != null || tracked)return false;
+			} else {
+				if (m == null || m.amount() != is.getAmount() || !m.variant().equals(is.getResource()))return false;
+				memoKnown++;
+				if (tracked)known++;
+			}
+		}
+		return known == lastItems.size() && memoKnown == memo.size();
 	}
 
 	@Override

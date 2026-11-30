@@ -4,10 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.obscura.storage.Content;
+import com.obscura.storage.StorageMod;
 import com.obscura.storage.block.AbstractInventoryHopperBlock;
 import com.obscura.storage.doctor.NetworkDoctor;
 import com.obscura.storage.doctor.NetworkStats;
@@ -231,8 +233,10 @@ public class BasicInventoryHopperBlockEntity extends AbstractInventoryHopperBloc
 		} else cooldown = midCd();
 		if (waiting == 2)return;
 
-		boolean topWasNull = topSlot == null;
 		if(hasFilter)filterPred.updateState();
+		// The search after a slot (waiting == 3) only uses its position
+		if (topSlot != null && waiting != 3 && !canReuseTopSlot(tt))topSlot = null;
+		boolean topWasNull = topSlot == null;
 		if (topSlot == null || waiting == 3)
 			topSlot = tt.findSlotAfter(topSlot, hasFilter ? filterPred : ALWAYS_TRUE, false, true);
 
@@ -268,12 +272,30 @@ public class BasicInventoryHopperBlockEntity extends AbstractInventoryHopperBloc
 			return;
 		}
 
-		if (topSlot.transferTo(1, bottomSlot)) {
+		if (moveOne(topSlot, bottomSlot)) {
 			cooldown = cooldownAfterMove(baseCd());
 		} else {
 			waiting = 3;
 			cooldown = baseCd();
 		}
+	}
+
+	/**
+	 * Whether the kept slot is still one a new search could find. Its inventory may have been replaced, or it may hold
+	 * another item now: a scan earlier in this tick reports neither.
+	 */
+	private boolean canReuseTopSlot(IInventoryChangeTracker tt) {
+		if (!tt.isCurrent(topSlot))return false;
+		ItemStack is = topSlot.getStack();
+		return filterPred == null || is.isEmpty() || filterPred.test(is);
+	}
+
+	/** Moves one item. What neither side takes in the end (NeoForge has no transactions) drops here, it never vanishes. */
+	private boolean moveOne(InventorySlot from, InventorySlot to) {
+		return from.transferCount(1, to, stack -> {
+			StorageMod.LOGGER.warn("Hopper at {}: no inventory took {}, dropping it", worldPosition, stack);
+			Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, stack);
+		}) > 0;
 	}
 
 	/** Matching items in the target, only called by Keep Stock right before a move. */
@@ -315,7 +337,7 @@ public class BasicInventoryHopperBlockEntity extends AbstractInventoryHopperBloc
 		}, src -> {
 			ItemStack s = src.getStack();
 			return s.isEmpty() ? null : bt.findSlotDest(new StoredItemStack(s, 1));
-		}, (src, dst) -> src.transferTo(1, dst));
+		}, this::moveOne);
 
 		// The regular state machine is not used in Pulse mode, start it fresh when switching back
 		topSlot = null;

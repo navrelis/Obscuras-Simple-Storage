@@ -82,6 +82,7 @@ public class StorageTerminalMenu extends RecipeBookMenu<CraftingInput, CraftingR
 		this.te = te;
 		this.pinv = inv;
 		this.sync = new TerminalSyncManager(inv.player.registryAccess());
+		if (te != null)te.requestRebuild();// opening is never delayed by the sync interval
 		addStorageSlots();
 		addDataSlot(DataSlots.create(v -> sorting = v, () -> te != null ? te.getSorting() : 0).onUpdate(this::updateGui));
 		addDataSlot(DataSlots.create(v -> modes = v, () -> te != null ? te.getModes() : 0).onUpdate(this::updateGui));
@@ -280,6 +281,17 @@ public class StorageTerminalMenu extends RecipeBookMenu<CraftingInput, CraftingR
 		super.broadcastChanges();
 	}
 
+	/**
+	 * Server: brings the terminal's list and this player's copy of it ({@link #sync}) up to the network's latest scan
+	 * (a scan from earlier in this tick is reused) and sends the player the difference. Call it before anything decides from that copy what can be taken or
+	 * crafted: while the network keeps changing it can be a few ticks old.
+	 */
+	public void syncItemsNow() {
+		if (te == null || !(pinv.player instanceof ServerPlayer sp))return;
+		te.refreshItemsNow();
+		sync.update(te.getChangeCount(), te.getStacks(), sp, null);
+	}
+
 	public final void receiveClientNBTPacket(CompoundTag message) {
 		clientSyncCount++;
 		if(sync.receiveUpdate(pinv.player.registryAccess(), message)) {
@@ -359,7 +371,8 @@ public class StorageTerminalMenu extends RecipeBookMenu<CraftingInput, CraftingR
 
 	@Override
 	public void receive(CompoundTag message) {
-		if(pinv.player.isSpectator())return;
+		// Like vanilla clicks: the terminal may be gone or out of reach since the menu was last checked
+		if(pinv.player.isSpectator() || !stillValid(pinv.player))return;
 		if(message.contains("s")) {
 			String search = message.getString("s");
 			if (search.length() > 256) search = search.substring(0, 256);
@@ -434,7 +447,9 @@ public class StorageTerminalMenu extends RecipeBookMenu<CraftingInput, CraftingR
 						if (ItemStack.isSameItemSameComponents(stack, clicked.getStack()) && stack.getCount() + 1 <= stack.getMaxStackSize()) {
 							StoredItemStack pulled = te.pullStack(clicked, 1);
 							if (pulled != null) {
-								stack.grow(1);
+								// Only grow the cursor by the same item; anything else goes back
+								if (ItemStack.isSameItemSameComponents(stack, pulled.getStack()))stack.grow((int) pulled.getQuantity());
+								else te.pushOrDrop(pulled.getActualStack());
 							}
 						}
 					} else {

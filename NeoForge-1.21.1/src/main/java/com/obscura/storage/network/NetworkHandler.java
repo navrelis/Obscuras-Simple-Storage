@@ -60,7 +60,7 @@ public class NetworkHandler {
 		context.enqueueWork(() -> {
 			ServerPlayer sender = (ServerPlayer) context.player();
 			if(sender.isSpectator())return;
-			if(sender.containerMenu instanceof IDataReceiver d) {
+			if(sender.containerMenu instanceof IDataReceiver d && sender.containerMenu.stillValid(sender)) {
 				d.receive(packet.tag());
 			}
 		});

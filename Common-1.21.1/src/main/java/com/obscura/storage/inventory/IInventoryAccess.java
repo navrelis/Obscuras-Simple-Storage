@@ -19,6 +19,13 @@ public interface IInventoryAccess extends IChangeTrackerAccess, IProxy {
 		long ex = 0;
 		while (ex < max && (slot = tr.findSlotAfter(slot, ip, false, false)) != null) {
 			ItemStack e = slot.extract((int) (max - ex));
+			// A slot that gave nothing must not become the result: growing ItemStack.EMPTY loses what follows
+			if (e.isEmpty())continue;
+			// Never merge another item or other components into the result, whatever the platform gave
+			if (!ItemStack.isSameItemSameComponents(e, st)) {
+				InventorySlot.orphan(e);
+				continue;
+			}
 			if (ext == null)ext = e;
 			else ext.grow(e.getCount());
 			ex += e.getCount();
@@ -62,6 +69,14 @@ public interface IInventoryAccess extends IChangeTrackerAccess, IProxy {
 
 	public static interface IChangeNotifier {
 		void onSlotChanged(InventorySlot slot);
+
+		/**
+		 * Asked right before anything is taken out of or put into {@code slot}: false once the inventory it was
+		 * found in was removed or replaced, also when that was only half a double chest.
+		 */
+		default boolean isUsable(InventorySlot slot) {
+			return true;
+		}
 	}
 
 	public static interface IInventoryChangeTracker {
@@ -77,6 +92,24 @@ public interface IInventoryAccess extends IChangeTrackerAccess, IProxy {
 		/** Whether {@code slot} was handed out by this tracker (by one of its members, for a network). */
 		default boolean owns(InventorySlot slot) {
 			return false;
+		}
+
+		/**
+		 * Whether a kept {@code slot} still belongs to the inventory behind this tracker. The block may have been
+		 * replaced by one with the same contents, which is no change: the slot would still use the removed block.
+		 */
+		default boolean isCurrent(InventorySlot slot) {
+			return false;
+		}
+
+		/**
+		 * Call right after {@link #getChangeTracker}: whether nothing this tracker streams changed since the
+		 * scan that value comes from. A single inventory's tracker moves its value with every change, so it
+		 * always is; a network is not when a member changed after the network's scan in the same tick (an
+		 * item moved through an {@link InventorySlot}).
+		 */
+		default boolean unchangedSinceScan(Level level) {
+			return true;
 		}
 
 		/**
@@ -113,6 +146,15 @@ public interface IInventoryAccess extends IChangeTrackerAccess, IProxy {
 
 			public void setDelegate(IInventoryChangeTracker delegate) {
 				this.delegate = delegate;
+			}
+
+			public IInventoryChangeTracker getDelegate() {
+				return delegate;
+			}
+
+			@Override
+			public boolean unchangedSinceScan(Level level) {
+				return delegate.unchangedSinceScan(level);
 			}
 
 			@Override
@@ -158,6 +200,11 @@ public interface IInventoryAccess extends IChangeTrackerAccess, IProxy {
 			@Override
 			public boolean owns(InventorySlot slot) {
 				return delegate != null && delegate.owns(slot);
+			}
+
+			@Override
+			public boolean isCurrent(InventorySlot slot) {
+				return delegate != null && delegate.isCurrent(slot);
 			}
 
 			@Override

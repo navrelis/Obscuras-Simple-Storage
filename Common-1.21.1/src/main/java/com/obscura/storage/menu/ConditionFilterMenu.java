@@ -17,6 +17,7 @@ public class ConditionFilterMenu extends AbstractFilteredMenu {
 	public int required, excluded;
 	private BooleanSupplier isValid;
 	private Runnable refresh;
+	private Runnable onChange;
 
 	public ConditionFilterMenu(int wid, Inventory pinv, ItemStack stack, BooleanSupplier isValid, Runnable refresh) {
 		this(wid, pinv);
@@ -42,6 +43,11 @@ public class ConditionFilterMenu extends AbstractFilteredMenu {
 		addDataSlot(DataSlots.create(v -> excluded = v, () -> current().excluded()));
 	}
 
+	/** Called after each click, which is already in the item; the refresh only runs when the menu closes. */
+	public void onChange(Runnable onChange) {
+		this.onChange = onChange;
+	}
+
 	private ConditionFilterComponent current() {
 		return stack == null ? ConditionFilterComponent.EMPTY : stack.getOrDefault(Content.conditionFilterComponent.get(), ConditionFilterComponent.EMPTY);
 	}
@@ -57,6 +63,7 @@ public class ConditionFilterMenu extends AbstractFilteredMenu {
 		int state = ConditionFilterComponent.buttonState(id);
 		if (condition < 0 || state < 0)return false;
 		stack.set(Content.conditionFilterComponent.get(), current().withState(condition, state));
+		if (onChange != null)onChange.run();
 		return true;
 	}
 

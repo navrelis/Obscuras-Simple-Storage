@@ -12,7 +12,7 @@ public class BlockFilterAttachment implements INBTSerializable<CompoundTag> {
 	private final BlockFilter filter;
 
 	public BlockFilterAttachment(IAttachmentHolder holder) {
-		filter = new BlockFilter(((BlockEntity) holder).getBlockPos());
+		filter = new BlockFilter((BlockEntity) holder);
 	}
 
 	@Override

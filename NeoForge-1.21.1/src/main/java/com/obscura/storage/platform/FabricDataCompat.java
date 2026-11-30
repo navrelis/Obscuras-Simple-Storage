@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.block.entity.BlockFilterAttachment;
-import com.obscura.storage.migration.LegacyBlockFilters;
 import com.obscura.storage.migration.LegacyIds;
 
 /**
@@ -131,23 +130,4 @@ public final class FabricDataCompat {
 			be.put(ATTACHMENTS, att);
 		}
 	}
-	/**
-	 * Where {@link LegacyBlockFilters} puts the filters of a world upgraded from Minecraft 1.20.1: the data
-	 * attachment entry NeoForge reads when the block entity loads. A block entity with a filter in either
-	 * form (attachment or Fabric's Cardinal Components entry, any key) already has one.
-	 */
-	public static final LegacyBlockFilters.Target LEGACY_TARGET = new LegacyBlockFilters.Target() {
-		@Override
-		public boolean hasFilter(CompoundTag beTag) {
-			if (beTag.contains(ATTACHMENTS, Tag.TAG_COMPOUND) && findFilter(beTag.getCompound(ATTACHMENTS)) != null)return true;
-			return findCcaFilterData(beTag) != null;
-		}
-
-		@Override
-		public void putFilter(CompoundTag beTag, CompoundTag filter) {
-			CompoundTag att = beTag.contains(ATTACHMENTS, Tag.TAG_COMPOUND) ? beTag.getCompound(ATTACHMENTS) : new CompoundTag();
-			att.put(FILTER_ID, filter);
-			beTag.put(ATTACHMENTS, att);
-		}
-	};
 }

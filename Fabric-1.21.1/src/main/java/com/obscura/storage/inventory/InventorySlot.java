@@ -1,8 +1,10 @@
 package com.obscura.storage.inventory;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -20,12 +22,21 @@ import com.google.common.base.Predicates;
 import com.obscura.storage.inventory.IInventoryAccess.IChangeNotifier;
 
 public class InventorySlot implements Storage<ItemVariant> {
+	/** Server thread only, see {@link #orphan}. */
+	private static final List<ItemStack> ORPHANS = new ArrayList<>();
 	private StorageView<ItemVariant> view;
 	private Storage<ItemVariant> parent;
 	private IChangeNotifier ch;
 	private Set<StorageView<ItemVariant>> seen;
+	/** What this slot belonged to when it was found, see {@link IChangeNotifier#isUsable}. */
+	private final Object source;
 
 	public InventorySlot(Storage<ItemVariant> parent, StorageView<ItemVariant> h, IChangeNotifier notif, Set<StorageView<ItemVariant>> seen) {
+		this(parent, h, notif, seen, null);
+	}
+
+	public InventorySlot(Storage<ItemVariant> parent, StorageView<ItemVariant> h, IChangeNotifier notif, Set<StorageView<ItemVariant>> seen, Object source) {
+		this.source = source;
 		this.parent = parent;
 		this.ch = notif;
 		this.view = h;
@@ -36,7 +47,13 @@ public class InventorySlot implements Storage<ItemVariant> {
 		return view == null ? ItemStack.EMPTY : view.getResource().toStack((int) view.getAmount());
 	}
 
+	/** Checked before a transaction is opened. */
+	private boolean isUsable() {
+		return ch.isUsable(this);
+	}
+
 	public ItemStack insert(ItemStack stack) {
+		if (!isUsable())return stack;
 		try (Transaction tr = Transaction.openOuter()) {
 			long ins = insert(ItemVariant.of(stack), stack.getCount(), tr);
 			if (ins == 0)return stack;
@@ -50,8 +67,28 @@ public class InventorySlot implements Storage<ItemVariant> {
 		}
 	}
 
+	/**
+	 * Items that came out of an inventory but are not what was asked for and could not be put back. Whoever started
+	 * the extraction and has a place in the world collects them with {@link #takeOrphans} in the same
+	 * call (in a finally block) and drops them, so they never vanish. A slot here always extracts the resource it holds, so on Fabric only the
+	 * shared merge checks can hand on an orphan.
+	 */
+	public static void orphan(ItemStack stack) {
+		if (stack.isEmpty())return;
+		com.obscura.storage.StorageMod.LOGGER.warn("Item extraction gave {} instead of the item asked for, handing it on", stack);
+		ORPHANS.add(stack);
+	}
+
+	/** The {@link #orphan}s since the last call, and forgets them. */
+	public static List<ItemStack> takeOrphans() {
+		if (ORPHANS.isEmpty())return List.of();
+		List<ItemStack> l = new ArrayList<>(ORPHANS);
+		ORPHANS.clear();
+		return l;
+	}
+
 	public ItemStack extract(int i) {
-		if (view == null)return ItemStack.EMPTY;
+		if (view == null || !isUsable())return ItemStack.EMPTY;
 		try (Transaction tr = Transaction.openOuter()) {
 			var r = view.getResource();
 			long ex = view.extract(r, i, tr);
@@ -65,6 +102,7 @@ public class InventorySlot implements Storage<ItemVariant> {
 	}
 
 	public boolean transferTo(int i, InventorySlot to) {
+		if (!isUsable() || !to.isUsable())return false;
 		try (Transaction tr = Transaction.openOuter()) {
 			long t = StorageUtil.move(this, to, Predicates.alwaysTrue(), i, tr);
 			if (t > 0) {
@@ -84,7 +122,7 @@ public class InventorySlot implements Storage<ItemVariant> {
 	 * were. The NeoForge twin needs it.
 	 */
 	public int transferCount(int i, InventorySlot to, Consumer<ItemStack> orphans) {
-		if (i <= 0)return 0;
+		if (i <= 0 || !isUsable() || !to.isUsable())return 0;
 		try (Transaction tr = Transaction.openOuter()) {
 			long t = StorageUtil.move(this, to, Predicates.alwaysTrue(), i, tr);
 			if (t > 0) {
@@ -129,6 +167,10 @@ public class InventorySlot implements Storage<ItemVariant> {
 	/** The tracker that handed this slot out. */
 	public IChangeNotifier getNotifier() {
 		return ch;
+	}
+
+	Object getSource() {
+		return source;
 	}
 
 	public Set<StorageView<ItemVariant>> getSeen() {

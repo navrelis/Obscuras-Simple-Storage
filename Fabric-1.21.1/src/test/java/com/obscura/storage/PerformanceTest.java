@@ -320,14 +320,18 @@ public class PerformanceTest {
 		Level level = DoubleChestTrackerTest.fakeLevel(clock);
 		@SuppressWarnings("deprecation")
 		CountingTracker tr = new CountingTracker(acc.get());
+		int[] images = {0};
 		Runnable tick = () -> {
 			clock.tick();
 			tr.refresh(acc.get());// a new wrapper every tick, like the real lookup
 			if (offThread) {
+				// What MultiInventoryAccess does: no image means nothing to process off-thread
 				InventoryImage im = tr.prepForOffThread(level);
-				assertNotNull(im, "vanilla storages have no usable version, the contents are compared");
-				InvState st = tr.processOffThread(im);
-				tr.finishOffThreadProcess(level, st);
+				if (im != null) {
+					images[0]++;
+					InvState st = tr.processOffThread(im);
+					tr.finishOffThreadProcess(level, st);
+				} else tr.getChangeTracker(level);
 			} else tr.getChangeTracker(level);
 		};
 		tick.run();
@@ -336,9 +340,11 @@ public class PerformanceTest {
 		for (int t = 0; t < 50; t++)tick.run();
 		assertEquals(slots, tr.slowPath, "idle polls must not create an ItemStack or ask the filter for any slot");
 		assertEquals(stamp, tr.getChangeTracker(level));
+		if (offThread)assertEquals(1, images[0], "idle polls must not copy the slots for the off-thread pass");
 
 		toChange.setItem(2, new ItemStack(Items.DIAMOND, 5));
 		tick.run();
+		if (offThread)assertEquals(2, images[0], "a changed inventory is still copied and processed off-thread");
 		assertEquals(slots + 1, tr.slowPath, "only the changed slot takes the slow path");
 		assertNotEquals(stamp, tr.getChangeTracker(level));
 		assertEquals(5, count(tr, Items.DIAMOND));
@@ -454,9 +460,8 @@ public class PerformanceTest {
 
 		slot.version++;// version moved, contents did not
 		clock.tick();
-		im = tr.prepForOffThread(level);
-		assertNotNull(im);
-		tr.finishOffThreadProcess(level, tr.processOffThread(im));
+		// The contents match the memo, so the no-change pass runs on the server thread, without an image.
+		assertNull(tr.prepForOffThread(level));
 
 		clock.tick();
 		assertNull(tr.prepForOffThread(level), "the version read in the last pass must be the one compared against");

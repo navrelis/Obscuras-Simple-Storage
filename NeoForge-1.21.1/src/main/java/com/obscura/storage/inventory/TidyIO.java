@@ -147,6 +147,12 @@ public final class TidyIO {
 		// Execute: exactly what fits
 		ItemStack ex = sh.extractItem(srcSlot, planned, false);
 		if (ex.isEmpty())return MoveResult.NONE;
+		if (!ItemStack.isSameItemSameComponents(ex, expect)) {
+			// Not what was simulated: never into the destination, its filters were asked for another item
+			ex = putBack(ex, sh, srcRaw, srcSlot, null, overflow);
+			if (!ex.isEmpty())drop(srcBase, ex);
+			return MoveResult.NONE;
+		}
 		int moved = 0, filled = 0;
 		ItemStack left = ex.copy();
 		for (int i = 0; i < n && !left.isEmpty(); i++) {
@@ -169,12 +175,12 @@ public final class TidyIO {
 		return new MoveResult(moved, filled, emptied);
 	}
 
-	/** Returns a remainder: source slot, source inventory, destination, network. What is left could not go anywhere. */
+	/** Returns a remainder: source slot, source inventory, destination (unless null), network. What is left could not go anywhere. */
 	private static ItemStack putBack(ItemStack left, IItemHandler sh, IItemHandler srcRaw, int srcSlot, IItemHandler dh, IInventoryAccess overflow) {
 		left = sh.insertItem(srcSlot, left, false);
 		if (!left.isEmpty())left = srcRaw.insertItem(srcSlot, left, false);
 		for (int i = 0; i < srcRaw.getSlots() && !left.isEmpty(); i++)left = srcRaw.insertItem(i, left, false);
-		for (int i = 0; i < dh.getSlots() && !left.isEmpty(); i++)left = dh.insertItem(i, left, false);
+		if (dh != null)for (int i = 0; i < dh.getSlots() && !left.isEmpty(); i++)left = dh.insertItem(i, left, false);
 		if (!left.isEmpty() && overflow != null)left = overflow.pushStack(left);
 		return left;
 	}

@@ -110,10 +110,9 @@ public class InventoryConfiguratorItem extends PlatformItem implements ILeftClic
 				} else if (useOn != null && c.selecting() && !(player.isSecondaryUseActive() && rclk)) {
 					if (rclk) {
 						if (!useOn.equals(pos)) {
-							if (!f.getConnectedBlocks().remove(useOn))
+							if (!f.removeConnected(useOn))
 								f.addConnected(level, useOn);
 							c.setSelection(f.getConnectedBlocks());
-							level.blockEntityChanged(pos);
 							return;
 						}
 					} else if (!player.isSecondaryUseActive()) {
@@ -127,7 +126,6 @@ public class InventoryConfiguratorItem extends PlatformItem implements ILeftClic
 
 							if (bb.getXsize() * bb.getYsize() * bb.getZsize() < 64) {
 								BlockPos.betweenClosedStream(bb).forEach(p -> f.addConnected(level, p));
-								level.blockEntityChanged(pos);
 								c.massSelectEnd(f.getConnectedBlocks());
 							} else {
 								player.displayClientMessage(Component.translatable("chat.obscuras_storage.area_too_big"), true);

@@ -63,7 +63,8 @@ public class BasicInventoryHopperBlock extends AbstractInventoryHopperBlock {
 			BlockEntity te = world.getBlockEntity(pos);
 			if(te instanceof BasicInventoryHopperBlockEntity h) {
 				if(!h.getFilter().isEmpty() && h.getFilter().getItem() instanceof IItemFilter) {
-					popResource(world, pos, h.getFilter());
+					// Not popResource, which deletes it when the game rule doTileDrops is off
+					Containers.dropItemStack(world, pos.getX(), pos.getY(), pos.getZ(), h.getFilter());
 				}
 				h.setFilter(is.copy());
 				if(is.getItem() instanceof IItemFilter) {

@@ -5,14 +5,20 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import com.obscura.storage.block.entity.BlockFilterAttachment;
 import com.obscura.storage.platform.Platform;
@@ -55,6 +61,8 @@ public interface PlatformInventoryAccess extends IInventoryAccess {
 
 	public static class BlockInventoryAccess implements PlatformInventoryAccess {
 		private boolean valid;
+		/** The block this access belongs to. Once it is gone nobody is told about changes here any more, see {@link #get}. */
+		private IValidInfo owner;
 		private BlockCapabilityCache<IItemHandler, Direction> itemCache;
 		private IInventoryChangeTracker.Delegate tracker = new IInventoryChangeTracker.Delegate();
 		/**
@@ -72,7 +80,14 @@ public interface PlatformInventoryAccess extends IInventoryAccess {
 
 		public void onLoad(Level level, BlockPos worldPosition, Direction side, IValidInfo isValid) {
 			valid = true;
-			itemCache = BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, (ServerLevel) level, worldPosition, side, () -> valid && isValid.isObjectValid(), this::onInvalid);
+			owner = isValid;
+			itemCache = BlockCapabilityCache.create(Capabilities.ItemHandler.BLOCK, (ServerLevel) level, worldPosition, side, this::keepListening, this::onInvalid);
+		}
+
+		/** Answering false ends the cache's listener for good: the access stays invalid until the next {@link #onLoad}. */
+		private boolean keepListening() {
+			if (valid && !owner.isObjectValid())valid = false;
+			return valid;
 		}
 
 		protected void onInvalid() {
@@ -87,7 +102,13 @@ public interface PlatformInventoryAccess extends IInventoryAccess {
 				// Handlers that carry their own tracker keep using it.
 				tracker.setDelegate(a.tracker());
 			} else {
-				if (ownTracker == null)ownTracker = new InventoryChangeTracker(itemHandler);
+				if (ownTracker == null)ownTracker = new InventoryChangeTracker(itemHandler) {
+
+					@Override
+					protected void followAccess() {
+						refresh(BlockInventoryAccess.this.get(), BlockInventoryAccess.this.face());
+					}
+				};
 				ownTracker.refresh(itemHandler, face());
 				tracker.setDelegate(ownTracker);
 			}
@@ -112,11 +133,58 @@ public interface PlatformInventoryAccess extends IInventoryAccess {
 			return face;
 		}
 
+		/**
+		 * The handler, or null when there is none. Also null once the owner was removed: another network can keep this
+		 * access for a few ticks (linked connectors), but the cache would throw after the next invalidation, or look the
+		 * handler up without a listener and keep it after its block is gone. Also null while its chunk, or the chunk
+		 * of the other half of a double chest, is not completely loaded. That is checked before the cache is asked: the
+		 * lookup could load the other half's chunk, or the cache would keep "nothing there" after the chunk came back.
+		 */
 		@Deprecated
 		@Override
 		public IItemHandler get() {
 			var c = itemCache;
-			return c == null || !valid ? null : c.getCapability();
+			if (c == null || !valid || !owner.isObjectValid())return null;
+			LevelChunk chunk = fullChunk(c.level(), c.pos());
+			if (chunk == null)return null;
+			BlockPos other = otherHalfPos(c.pos(), chunk.getBlockState(c.pos()));
+			if (other != null && fullChunk(c.level(), other) == null)return null;
+			IItemHandler h = c.getCapability();
+			BlockEntity gone = removedHalf(h);
+			if (gone == null)return h;
+			// The cache only watches this half. Never load the other half's chunk for the new lookup.
+			BlockPos p = gone.getBlockPos();
+			if (c.level().getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4) == null)return null;
+			c.level().invalidateCapabilities(c.pos());
+			h = c.getCapability();
+			return removedHalf(h) == null ? h : null;
+		}
+
+		/**
+		 * The chunk at {@code pos}, or null when it is not completely loaded. Above ticket level 33 a chunk can stay in
+		 * memory, but the game no longer marks it as unsaved ({@code hasChunk} is its own check for that), so items
+		 * moved there would be lost or doubled. Never loads a chunk or waits for one.
+		 */
+		private static LevelChunk fullChunk(ServerLevel level, BlockPos pos) {
+			int x = pos.getX() >> 4, z = pos.getZ() >> 4;
+			return level.getChunkSource().hasChunk(x, z) ? level.getChunkSource().getChunkNow(x, z) : null;
+		}
+
+		/** The position of the other half when {@code state} is half of a double chest, else null. */
+		private static BlockPos otherHalfPos(BlockPos pos, BlockState state) {
+			if (!(state.getBlock() instanceof ChestBlock) || state.getValue(ChestBlock.TYPE) == ChestType.SINGLE)return null;
+			return pos.relative(ChestBlock.getConnectedDirection(state));
+		}
+
+		/** The removed half of the double chest behind {@code h}; null when both are there, or for anything else. */
+		private static BlockEntity removedHalf(IItemHandler h) {
+			if (!(h instanceof InvWrapper w) || !(w.getInv() instanceof CompoundContainer cc))return null;
+			BlockEntity gone = removed(cc.container1);
+			return gone != null ? gone : removed(cc.container2);
+		}
+
+		private static BlockEntity removed(Container half) {
+			return half instanceof BlockEntity be && be.isRemoved() ? be : null;
 		}
 
 		public static boolean hasInventoryAt(Level level, BlockPos pos, BlockState state, Direction direction) {
@@ -227,7 +295,10 @@ public interface PlatformInventoryAccess extends IInventoryAccess {
 	}
 
 	public static BlockFilter getBlockFilterAt(Level level, BlockPos p, boolean make) {
-		BlockEntity be = level.getBlockEntity(p);
+		return getBlockFilter(level.getBlockEntity(p), make);
+	}
+
+	public static BlockFilter getBlockFilter(BlockEntity be, boolean make) {
 		if (be == null || (!make && !be.hasData(Platform.BLOCK_FILTER)))return null;
 		return be.getData(Platform.BLOCK_FILTER).getFilter();
 	}

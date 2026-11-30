@@ -26,6 +26,11 @@ public class PlatformMultiInventoryAccess extends MultiInventoryAccess implement
 	private int[] offsets = new int[0];
 	/** Index into {@link #connected} of the member at the same position in {@link #offsets}. */
 	private int[] members = new int[0];
+	/**
+	 * By index into {@link #connected}: left out of the table although it had slots right before a retry, so it only
+	 * reads this table (a view of this network) and another refresh can't help.
+	 */
+	private boolean[] onlyReadsThisTable = new boolean[0];
 	private int invSize, offsetsSize;
 	// Per thread: a network can be read from a worker thread (terminal search) while the server
 	// thread uses it, and a plain flag set by one would make the other see an empty inventory.
@@ -264,6 +269,39 @@ public class PlatformMultiInventoryAccess extends MultiInventoryAccess implement
 		super.clear();
 		invSize = 0;
 		offsetsSize = 0;
+	}
+
+	@Override
+	protected boolean setConnected(List<IInventoryAccess> list) {
+		boolean changed = true;
+		try {
+			changed = super.setConnected(list);
+		} finally {
+			// New members (or an error): no old marks.
+			if (changed)onlyReadsThisTable = new boolean[connected.size()];
+		}
+		if (changed)return true;
+		// Same members: a member whose chunk wasn't fully loaded at the last build must get back into the table. Only
+		// unmarked left-out members with slots now are retried: refreshing for a view of this network on every build
+		// would add its slots again each time. members is ascending, so one merge pass finds the left-out ones.
+		boolean[] retried = null;
+		for (int i = 0, k = 0; i < connected.size(); i++) {
+			if (k < offsetsSize && members[k] == i)k++;
+			else if (!onlyReadsThisTable[i] && memberHandler(i).getSlots() > 0) {
+				if (retried == null)retried = new boolean[connected.size()];
+				retried[i] = true;
+			}
+		}
+		if (retried == null)return false;
+		refresh();
+		// With the new table: a member in it loses its mark, a retried one still left out gets one. No new slot counts.
+		for (int i = 0, k = 0; i < connected.size(); i++) {
+			if (k < offsetsSize && members[k] == i) {
+				k++;
+				onlyReadsThisTable[i] = false;
+			} else if (retried[i])onlyReadsThisTable[i] = true;
+		}
+		return false;
 	}
 
 	@Override

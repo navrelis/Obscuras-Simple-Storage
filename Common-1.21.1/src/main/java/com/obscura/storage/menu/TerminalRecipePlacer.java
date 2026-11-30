@@ -44,8 +44,12 @@ class TerminalRecipePlacer extends ServerPlaceRecipe<CraftingInput, CraftingReci
 			if(st != null) {
 				if (slotToFill.getItem().isEmpty()) {
 					slotToFill.set(st.getActualStack());
+				} else if (ItemStack.isSameItemSameComponents(slotToFill.getItem(), st.getStack())) {
+					slotToFill.getItem().grow((int) st.getQuantity());
 				} else {
-					slotToFill.getItem().grow(1);
+					// Only grow the grid stack by the same item; anything else goes back
+					this.te.pushOrDrop(st.getActualStack());
+					return -1;
 				}
 				return -1;
 			}

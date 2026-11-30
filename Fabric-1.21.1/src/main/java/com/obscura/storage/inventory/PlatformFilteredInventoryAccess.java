@@ -35,6 +35,11 @@ public class PlatformFilteredInventoryAccess extends FilteringStorage<ItemVarian
 		this.tracker = new InventoryChangeTracker(acc.getPlatformHandler()) {
 
 			@Override
+			protected Object source() {
+				return PlatformInventoryAccess.sourceOf(acc);
+			}
+
+			@Override
 			protected boolean checkFilter(StoredItemStack stack) {
 				return filter.getItemPred().test(stack);
 			}

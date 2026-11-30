@@ -1,8 +1,10 @@
 package com.obscura.storage;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,6 +16,7 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.event.level.BlockEvent.BreakEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
@@ -80,7 +83,7 @@ public class ServerEvents {
 		TidyManager.clear();
 	}
 
-	/** After every chunk was saved: the 1.20.1 filters that were applied leave their file. */
+	/** After every chunk was saved: the 1.20.1 filters that are safe in their chunks leave their file. */
 	@SubscribeEvent
 	public static void onServerStopped(ServerStoppedEvent event) {
 		LegacyBlockFilters.save();
@@ -136,14 +139,21 @@ public class ServerEvents {
 	@SubscribeEvent
 	public static void onChunkSave(ChunkDataEvent.Save event) {
 		FabricDataCompat.onChunkSave(event.getData());
+		LegacyBlockFilters.onChunkWrite(event.getChunk(), event.getData());
 	}
 
 	/** Fired on the chunk IO thread; only edits the chunk's NBT. */
 	@SubscribeEvent
 	public static void onChunkLoad(ChunkDataEvent.Load event) {
 		FabricDataCompat.onChunkLoad(event.getData());
-		// Inventory Configurator filters of a world upgraded from Minecraft 1.20.1, see LegacyBlockFilters
 		if (event.getLevel() instanceof Level level)
-			LegacyBlockFilters.inject(level.dimension(), event.getChunk().getPos(), event.getData(), FabricDataCompat.LEGACY_TARGET);
+			LegacyBlockFilters.onChunkRead(level.dimension(), event.getChunk(), event.getData());
+	}
+
+	/** Inventory Configurator filters of a world upgraded from Minecraft 1.20.1 (Fabric: ServerChunkEvents.CHUNK_LOAD). */
+	@SubscribeEvent
+	public static void onChunkLoaded(ChunkEvent.Load event) {
+		if (event.getLevel() instanceof ServerLevel level && event.getChunk() instanceof LevelChunk chunk)
+			LegacyBlockFilters.onChunkLoaded(level, chunk);
 	}
 }

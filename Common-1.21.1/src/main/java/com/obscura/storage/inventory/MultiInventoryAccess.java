@@ -282,6 +282,11 @@ public abstract class MultiInventoryAccess implements IInventoryAccess {
 		for (int i = 0;i<connected.size();i++) {
 			ItemStack p = connected.get(i).pullMatchingStack(st, max - c);
 			if (p.isEmpty())continue;
+			// Never add another item or other components to the result
+			if (!ItemStack.isSameItemSameComponents(p, st)) {
+				InventorySlot.orphan(p);
+				continue;
+			}
 			if (res.isEmpty())res = p;
 			c += p.getCount();
 			if (c >= max)break;
@@ -472,10 +477,27 @@ public abstract class MultiInventoryAccess implements IInventoryAccess {
 			return lastChange;
 		}
 
+		/**
+		 * A member whose value moved since this tick's scan changed its stacks after it (an item moved
+		 * through one of its slots); the network's own value only shows that at the next scan.
+		 */
+		@Override
+		public boolean unchangedSinceScan(Level level) {
+			int size = connected.size();
+			if (lastUpdate != level.getGameTime() || size != lastConnectedSize)return false;
+			for (int i = 0;i<size;i++) {
+				IInventoryChangeTracker tr = connected.get(i).tracker();
+				if (tr.getChangeTracker(level) != trackers[i] || !tr.unchangedSinceScan(level))return false;
+			}
+			return true;
+		}
+
 		/** The actual change scan of {@link #getChangeTracker}, once per tick. */
 		private long scanForChanges(Level level) {
 			int size = connected.size();
-			if (size > trackers.length || size < trackers.length / 4) {
+			// Shrink only above the minimum capacity of 8: at 8, a network of one inventory (1 < 8 / 4) or none would
+			// reallocate and report a change on every scan, and never mark its scan as done.
+			if (size > trackers.length || (size < trackers.length / 4 && trackers.length > 8)) {
 				// Exponential growth: round up to next power of 2, minimum 8
 				int newCap = Math.max(size, 8);
 				newCap = Integer.highestOneBit(newCap - 1) << 1;
@@ -627,6 +649,12 @@ public abstract class MultiInventoryAccess implements IInventoryAccess {
 		@Override
 		public boolean owns(InventorySlot slot) {
 			return ownerIndex(slot) >= 0;
+		}
+
+		@Override
+		public boolean isCurrent(InventorySlot slot) {
+			int i = ownerIndex(slot);
+			return i >= 0 && connected.get(i).tracker().isCurrent(slot);
 		}
 	}
 

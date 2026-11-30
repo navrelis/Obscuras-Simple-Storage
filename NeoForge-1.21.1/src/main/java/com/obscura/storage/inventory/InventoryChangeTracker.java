@@ -66,7 +66,8 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IMultiTh
 	/**
 	 * Points this tracker at the handler currently behind its access (a capability can be re-created,
 	 * e.g. when a chest becomes a double chest). The remembered contents are kept: the next scan diffs
-	 * the new handler against them slot by slot and reports exactly what differs.
+	 * the new handler against them slot by slot. The new handler itself is a change too, even with equal
+	 * contents: whoever kept a slot of the old one must look again.
 	 */
 	public void refresh(IItemHandler h) {
 		refresh(h, null);
@@ -74,7 +75,10 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IMultiTh
 
 	/** {@link #refresh(IItemHandler)}, also telling which container face {@code h} is (see {@link #face}). */
 	void refresh(IItemHandler h, PlatformMultiInventoryAccess.Face face) {
-		if (handler() != h)itemHandler = new WeakReference<>(h);
+		if (handler() != h) {
+			itemHandler = new WeakReference<>(h);
+			lastChange = System.nanoTime();
+		}
 		this.face = face;
 	}
 
@@ -224,23 +228,49 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IMultiTh
 		return slot != null && slot.getNotifier() == this;
 	}
 
+	/** Points this tracker at the handler behind its access right now, called before a slot is handed out or used. */
+	protected void followAccess() {}
+
+	@Override
+	public boolean isUsable(InventorySlot slot) {
+		followAccess();
+		IItemHandler h = handler();
+		return h != null && slot.getHandler() == getSlotHandler(h) && slot.getId() < h.getSlots();
+	}
+
+	@Override
+	public boolean isCurrent(InventorySlot slot) {
+		return owns(slot) && isUsable(slot);
+	}
+
 	@Override
 	public InventorySlot findSlot(ItemPredicate filter, boolean findEmpty) {
 		return findSlotFrom(0, filter, findEmpty);
 	}
 
+	/**
+	 * Searches the remembered contents (the last scan), then checks the live slot: it may hold another item by now
+	 * (changed after the scan in the same tick), or the handler may have fewer slots. A slot whose live contents
+	 * (through the filter and the keep-last limit) no longer match is taken in at once and skipped.
+	 */
 	private InventorySlot findSlotFrom(int start, ItemPredicate filter, boolean findEmpty) {
+		followAccess();
 		IItemHandler h = handler();
 		if (h == null)return null;
+		IItemHandler sh = getSlotHandler(h);
 		StoredItemStack[] items = lastItems;
-		for (int i = start; i < items.length; i++) {
+		int slots = Math.min(items.length, h.getSlots());
+		for (int i = start; i < slots; i++) {
 			StoredItemStack is = items[i];
 			if (is == null) {
-				if (findEmpty)return new InventorySlot(getSlotHandler(h), this, i);
+				if (findEmpty)return new InventorySlot(sh, this, i);
 				continue;
 			}
 			if (is.getQuantity() < 1)continue;// keep-last: nothing to take here
-			if (filter.test(is))return new InventorySlot(getSlotHandler(h), this, i);
+			if (!filter.test(is))continue;
+			ItemStack live = sh.getStackInSlot(i);
+			if (!live.isEmpty() && filter.test(new StoredItemStack(live)))return new InventorySlot(sh, this, i, live.copyWithCount(1));
+			if (updateChange(i, h.getStackInSlot(i)))lastChange = System.nanoTime();
 		}
 		return null;
 	}
@@ -265,6 +295,7 @@ public class InventoryChangeTracker implements IInventoryChangeTracker, IMultiTh
 	}
 
 	private InventorySlot findSlotDestFrom(int start, StoredItemStack forStack) {
+		followAccess();
 		IItemHandler h = handler();
 		if (h == null)return null;
 		if (!checkFilter(forStack))return null;

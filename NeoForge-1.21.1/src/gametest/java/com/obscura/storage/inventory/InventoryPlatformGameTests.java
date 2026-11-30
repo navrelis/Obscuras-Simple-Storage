@@ -1,5 +1,7 @@
 package com.obscura.storage.inventory;
 
+import java.util.Set;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -7,8 +9,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.obscura.storage.gametest.GameTestUtil.*;
@@ -185,5 +190,119 @@ public class InventoryPlatformGameTests {
 			h.assertValueEqual(terminalCount(te, Items.SUGAR), 2L, "ingredient seen through the bottom face");
 			h.assertValueEqual(te.getSlotCount(), 5, "5 slots in total, the 3 shared ones counted once");
 		});
+	}
+	// ---- Taking from a slot the tracker remembers, after the handler changed under it ----
+
+	/** An access around a bare handler, like a block's, without a block. */
+	private static PlatformInventoryAccess stub(IItemHandler handler) {
+		InventoryChangeTracker tr = new InventoryChangeTracker(handler);
+		return new PlatformInventoryAccess() {
+			@Override
+			public IInventoryChangeTracker tracker() {
+				return tr;
+			}
+
+			@Deprecated
+			@Override
+			public IItemHandler get() {
+				return handler;
+			}
+
+			@Override
+			public IInventoryAccess getRootHandler(Set<IProxy> dejaVu) {
+				return this;
+			}
+		};
+	}
+
+	private static int countIn(IItemHandler h, Item item) {
+		int n = 0;
+		for (int i = 0; i < h.getSlots(); i++)if (h.getStackInSlot(i).is(item))n += h.getStackInSlot(i).getCount();
+		return n;
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40)
+	public void pullFromAHandlerThatGotSmaller(GameTestHelper h) {
+		ItemStackHandler inv = new ItemStackHandler(27);
+		inv.setStackInSlot(20, new ItemStack(Items.DIAMOND, 7));
+		PlatformInventoryAccess acc = stub(inv);
+		h.startSequence()
+		.thenExecute(() -> {
+			acc.tracker().getChangeTracker(h.getLevel());
+			inv.setSize(5);// empties it
+			inv.setStackInSlot(0, new ItemStack(Items.DIAMOND, 3));
+			ItemStack got = acc.pullMatchingStack(new ItemStack(Items.DIAMOND), 64);
+			h.assertTrue(got.isEmpty() || got.is(Items.DIAMOND), "only diamonds may come out: " + got);
+			h.assertValueEqual(got.getCount() + countIn(inv, Items.DIAMOND), 3, "diamonds taken + left");
+			h.assertTrue(InventorySlot.takeOrphans().isEmpty(), "nothing orphaned");
+		})
+		.thenIdle(1)
+		.thenExecute(() -> {
+			acc.tracker().getChangeTracker(h.getLevel());
+			h.assertValueEqual(acc.tracker().countItems(new StoredItemStack(new ItemStack(Items.DIAMOND))), (long) countIn(inv, Items.DIAMOND), "the next scan sees the smaller handler");
+		})
+		.thenSucceed();
+	}
+
+	/** Its real extraction turns the diamonds into cobblestone first, unlike its simulation; it may refuse to take anything back. */
+	private static final class LyingHandler extends ItemStackHandler {
+		private final boolean takeBack;
+
+		LyingHandler(boolean takeBack) {
+			super(3);
+			this.takeBack = takeBack;
+		}
+
+		@Override
+		public ItemStack extractItem(int slot, int amount, boolean simulate) {
+			ItemStack in = getStackInSlot(slot);
+			if (!simulate && in.is(Items.DIAMOND))setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, in.getCount()));
+			return super.extractItem(slot, amount, simulate);
+		}
+
+		@Override
+		public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+			return takeBack ? super.insertItem(slot, stack, simulate) : stack;
+		}
+	}
+
+	private static void lyingHandler(GameTestHelper h, boolean takeBack) {
+		LyingHandler inv = new LyingHandler(takeBack);
+		inv.setStackInSlot(0, new ItemStack(Items.DIAMOND, 5));
+		PlatformInventoryAccess acc = stub(inv);
+		acc.tracker().getChangeTracker(h.getLevel());
+		InventorySlot.takeOrphans();
+		ItemStack got = acc.pullMatchingStack(new ItemStack(Items.DIAMOND), 64);
+		h.assertTrue(got.isEmpty() || got.is(Items.DIAMOND), "only diamonds may come out: " + got);
+		int orphans = 0;
+		for (ItemStack o : InventorySlot.takeOrphans())orphans += o.getCount();
+		h.assertValueEqual(got.getCount() + countIn(inv, Items.DIAMOND) + countIn(inv, Items.COBBLESTONE) + orphans, 5, "items out + in the handler + handed on as orphans");
+		h.assertValueEqual(orphans, takeBack ? 0 : 5, "orphans");
+		h.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40)
+	public void pullFromAHandlerThatGivesSomethingElse(GameTestHelper h) {
+		lyingHandler(h, true);
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40)
+	public void pullFromAHandlerThatGivesSomethingElseAndRefusesItBack(GameTestHelper h) {
+		lyingHandler(h, false);
+	}
+
+	/** A slot that gives nothing (emptied after the scan) before one that gives something: nothing may vanish. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40)
+	public void pullAfterAnEmptiedSlotKeepsItems(GameTestHelper h) {
+		ItemStackHandler inv = new ItemStackHandler(3);
+		inv.setStackInSlot(0, new ItemStack(Items.DIAMOND, 5));
+		inv.setStackInSlot(1, new ItemStack(Items.DIAMOND, 5));
+		PlatformInventoryAccess acc = stub(inv);
+		acc.tracker().getChangeTracker(h.getLevel());
+		inv.setStackInSlot(0, ItemStack.EMPTY);
+		ItemStack got = acc.pullMatchingStack(new ItemStack(Items.DIAMOND), 64);
+		h.assertTrue(got.is(Items.DIAMOND) && got.getCount() == 5, "the 5 diamonds of the second slot: " + got);
+		h.assertValueEqual(countIn(inv, Items.DIAMOND), 0, "diamonds left");
+		h.succeed();
 	}
 }

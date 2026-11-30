@@ -11,6 +11,9 @@
       "com.obscura.storage.gametest.NetworkGameTests",
       "com.obscura.storage.gametest.HopperGameTests",
       "com.obscura.storage.gametest.DeviceGameTests",
+      "com.obscura.storage.gametest.TerminalSafetyGameTests",
+      "com.obscura.storage.gametest.OpenCrateGameTests",
+      "com.obscura.storage.gametest.FilterDropGameTests",
       "com.obscura.storage.gametest.BuildersReachGameTests",
       "com.obscura.storage.gametest.MigrationGameTests",
       "com.obscura.storage.gametest.DoctorGameTests",
@@ -20,9 +23,19 @@
       "com.obscura.storage.gametest.FilterBlockGameTests",
       "com.obscura.storage.gametest.TidyGameTests",
       "com.obscura.storage.gametest.Upgrade1201GameTests",
-      "com.obscura.storage.gametest.HighlightNetworkGameTests"
+      "com.obscura.storage.gametest.LegacyFilterCrashGameTests",
+      "com.obscura.storage.gametest.ConfiguratorSaveGameTests",
+      "com.obscura.storage.gametest.EdgeChunkGameTests",
+      "com.obscura.storage.gametest.HighlightNetworkGameTests",
+      "com.obscura.storage.gametest.TerminalSyncGameTests",
+      "com.obscura.storage.gametest.StaleSlotGameTests",
+      "com.obscura.storage.gametest.RemovedBlockGameTests",
+      "com.obscura.storage.gametest.RemovedSourceGameTests"
     ]
   },
+  "mixins": [
+    "obscuras_storage_gametest.mixins.json"
+  ],
   "depends": {
     "obscuras_storage": "*",
     "fabric-gametest-api-v1": "*"

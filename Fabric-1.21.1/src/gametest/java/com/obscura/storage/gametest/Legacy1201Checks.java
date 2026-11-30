@@ -16,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
@@ -376,14 +377,14 @@ public final class Legacy1201Checks {
 	}
 
 	/**
-	 * Inventory Configurator filters of the 1.20.1 saved data file: moved into the chunk NBT of their block
-	 * entity on chunk load, read with all settings and the (upgraded) filter item; entries without a block
-	 * entity stay in the file; a file without entries is renamed to .migrated.
+	 * Inventory Configurator filters of the 1.20.1 saved data file: put on their block entity once the chunk
+	 * is loaded, read with all settings and the (upgraded) filter item, saved with the block entity and noted
+	 * in the chunk NBT; entries without a block entity stay in the file; a file without entries is renamed
+	 * to .migrated. What happens in a crash: LegacyFilterCrashChecks.
 	 *
-	 * @param target   the loader's chunk NBT format of a block filter
 	 * @param filterOf the loader's block filter of a loaded block entity (null without one)
 	 */
-	public static void blockFilterFile(GameTestHelper h, BlockPos chestRel, LegacyBlockFilters.Target target, Function<BlockEntity, BlockFilter> filterOf) {
+	public static void blockFilterFile(GameTestHelper h, BlockPos chestRel, Function<BlockEntity, BlockFilter> filterOf) {
 		Path dir = null;
 		try {
 			dir = Files.createTempDirectory("obscura-filters-1201");
@@ -398,19 +399,19 @@ public final class Legacy1201Checks {
 					+ ",priority:" + Priority.HIGHEST.ordinal() + ",keepLast:1b}";
 			CompoundTag root = nbt("{DataVersion:3465,data:{filters:["
 					+ "{dim:\"" + dim + "\",x:" + chest.getX() + ",y:" + chest.getY() + ",z:" + chest.getZ() + ",data:" + filterData + "},"
-					+ "{dim:\"" + dim + "\",x:" + noBe.getX() + ",y:" + noBe.getY() + ",z:" + noBe.getZ() + ",data:" + filterData + "}]}}");
+					+ "{dim:\"" + dim + "\",x:" + noBe.getX() + ",y:" + noBe.getY() + ",z:" + noBe.getZ() + ",data:" + filterData + "},"
+					+ "{dim:\"not a dimension\",data:{}}]}}");
 			// Before v5.0.0 the file had the old name; it is read under either
 			Path file = dir.resolve(LegacyBlockFilters.LEGACY_FILE_NAME);
 			NbtIo.writeCompressed(root, file);
 
 			assertEq(h, LegacyBlockFilters.load(dir), 2, "filters read from the 1.20.1 file");
+			LegacyBlockFilters.onChunkLoaded(h.getLevel(), chunk);
 			CompoundTag chunkTag = ChunkSerializer.write(h.getLevel(), chunk);
+			LegacyBlockFilters.onChunkWrite(chunk, chunkTag);
+			assertEq(h, List.of(chunkTag.getLongArray(LegacyBlockFilters.USED_TAG).length, chunkTag.getLongArray(LegacyBlockFilters.USED_TAG)[0]), List.of(1, chest.asLong()), "used filters in the chunk NBT");
 			CompoundTag entry = blockEntityTag(chunkTag, chest);
 			h.assertTrue(entry != null, "chest missing from the chunk NBT");
-			h.assertFalse(target.hasFilter(entry), "the chest already has a filter: " + entry);
-			LegacyBlockFilters.inject(h.getLevel().dimension(), chunk.getPos(), chunkTag, target);
-			h.assertTrue(target.hasFilter(entry), "filter not put into the chunk NBT: " + entry);
-			assertEq(h, LegacyBlockFilters.pending(), 1, "filters still waiting");
 
 			BlockEntity be = BlockEntity.loadStatic(chest, h.getLevel().getBlockState(chest), entry, reg(h));
 			BlockFilter f = be == null ? null : filterOf.apply(be);
@@ -421,22 +422,27 @@ public final class Legacy1201Checks {
 			h.assertTrue(f.getConnectedBlocks().contains(chest) && f.getConnectedBlocks().contains(chest.east()), "connected blocks " + f.getConnectedBlocks());
 			assertItemFilter(h, f.filter.getItem(0), Items.DIAMOND);
 
-			// Loading the chunk again (another load of the same file after a crash) never applies twice
-			LegacyBlockFilters.inject(h.getLevel().dimension(), chunk.getPos(), chunkTag, target);
-			assertEq(h, LegacyBlockFilters.pending(), 1, "filters still waiting after a second load");
-
+			// Nothing leaves the file in the run that applied it, only once a later run read it from the chunk
+			LegacyBlockFilters.save();
+			assertEq(h, LegacyBlockFilters.load(dir), 2, "filters in the file after the first run");
+			LegacyBlockFilters.onChunkRead(h.getLevel().dimension(), chunk, chunkTag);
 			LegacyBlockFilters.save();
 			h.assertTrue(Files.isRegularFile(file), "file with the remaining filter missing");
-			assertEq(h, LegacyBlockFilters.load(dir), 1, "remaining filters after save");
-			// The block entity shows up: last filter applied, the file is retired
-			CompoundTag fake = new CompoundTag();
-			ListTag list = new ListTag();
-			CompoundTag barrel = nbt("{id:\"minecraft:barrel\",x:" + noBe.getX() + ",y:" + noBe.getY() + ",z:" + noBe.getZ() + "}");
-			list.add(barrel);
-			fake.put("block_entities", list);
-			LegacyBlockFilters.inject(h.getLevel().dimension(), chunk.getPos(), fake, target);
-			h.assertTrue(target.hasFilter(barrel), "second filter not applied");
-			assertEq(h, LegacyBlockFilters.pending(), 0, "filters waiting");
+			assertEq(h, NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompound("data").getList("filters", 10).size(), 2, "entries left, with the broken one");
+			assertEq(h, LegacyBlockFilters.load(dir), 1, "remaining filters after the second run");
+			// The block entity shows up: last filter applied, then the file is retired
+			BlockState old = h.getLevel().getBlockState(noBe);
+			h.getLevel().setBlockAndUpdate(noBe, Blocks.BARREL.defaultBlockState());
+			LegacyBlockFilters.onChunkLoaded(h.getLevel(), chunk);
+			BlockFilter second = BlockFilter.getFilterAt(h.getLevel(), noBe);
+			h.assertTrue(second != null, "second filter not applied");
+			assertItemFilter(h, second.filter.getItem(0), Items.DIAMOND);
+			chunkTag = ChunkSerializer.write(h.getLevel(), chunk);
+			LegacyBlockFilters.onChunkWrite(chunk, chunkTag);
+			h.getLevel().setBlockAndUpdate(noBe, old);
+			LegacyBlockFilters.save();
+			assertEq(h, LegacyBlockFilters.load(dir), 1, "remaining filters after the third run");
+			LegacyBlockFilters.onChunkRead(h.getLevel().dimension(), chunk, chunkTag);
 			LegacyBlockFilters.save();
 			h.assertFalse(Files.exists(file), "1.20.1 file still active");
 			h.assertTrue(Files.isRegularFile(dir.resolve(LegacyBlockFilters.LEGACY_FILE_NAME + LegacyFiles.MIGRATED_SUFFIX)), "1.20.1 file not kept as .migrated");

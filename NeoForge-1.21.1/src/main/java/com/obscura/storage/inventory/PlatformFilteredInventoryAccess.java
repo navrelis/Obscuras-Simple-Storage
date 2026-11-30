@@ -23,6 +23,11 @@ public class PlatformFilteredInventoryAccess implements IInventoryAccess, IPrior
 		this.tracker = new InventoryChangeTracker(acc.getPlatformHandler()) {
 
 			@Override
+			protected void followAccess() {
+				refreshHandler();
+			}
+
+			@Override
 			protected boolean checkFilter(ItemStack stack) {
 				return filter.getItemPred().test(stack);
 			}

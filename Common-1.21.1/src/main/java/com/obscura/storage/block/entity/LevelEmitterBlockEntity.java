@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -39,6 +40,62 @@ public class LevelEmitterBlockEntity extends PlatformBlockEntity implements Tick
 	private long changeTracker = Long.MIN_VALUE;
 	private long lastStateChangeTick = Long.MIN_VALUE;
 	private static final int HYSTERESIS_TICKS = 4;
+	private final CountCache countCache = new CountCache();
+
+	/**
+	 * The last count and what it was taken from. It is reused only while the tracker value, the
+	 * tracker that holds the stacks, the access (network connection), the filter, the threshold and
+	 * the mode are all the same as then, and nothing changed since the tracker's scan; anything else
+	 * counts again. A tracker reports a new value whenever its stacks change, the contract the
+	 * terminal relies on to rebuild its list too.
+	 */
+	public static final class CountCache {
+		private boolean valid;
+		private long tracker;
+		private IInventoryAccess access;
+		private IInventoryChangeTracker source;
+		private StoredItemStack filter;
+		private int count;
+		private boolean lessThan, analog;
+		private long value;
+
+		/**
+		 * How many items matching {@code filter} the stacks of {@code tr} hold. {@code tr} is the tracker of
+		 * {@code access}, and {@code tracker} is what its getChangeTracker returned this tick.
+		 */
+		public long get(Level level, long tracker, IInventoryAccess access, IInventoryChangeTracker tr, StoredItemStack filter, int count, boolean lessThan, boolean analog) {
+			IInventoryChangeTracker source = source(tr);
+			if (valid && tracker == this.tracker && access == this.access && source == this.source && filter == this.filter
+					&& count == this.count && lessThan == this.lessThan && analog == this.analog && tr.unchangedSinceScan(level))return value;
+			value = tr.streamWrappedStacks(false)
+					.filter(filter::equalItem)
+					.mapToLong(StoredItemStack::getQuantity)
+					.sum();
+			this.tracker = tracker;
+			this.access = access;
+			this.source = source;
+			this.filter = filter;
+			this.count = count;
+			this.lessThan = lessThan;
+			this.analog = analog;
+			valid = true;
+			return value;
+		}
+
+		/** The next {@link #get} counts again. Drops the references to the old network. */
+		public void invalidate() {
+			valid = false;
+			access = null;
+			source = null;
+			filter = null;
+		}
+
+		/** The tracker that holds the stacks: a block's tracker is a Delegate whose target can change. */
+		private static IInventoryChangeTracker source(IInventoryChangeTracker tr) {
+			while (tr instanceof IInventoryChangeTracker.Delegate d)tr = d.getDelegate();
+			return tr;
+		}
+	}
 
 	public LevelEmitterBlockEntity(BlockPos pos, BlockState state) {
 		super(Content.levelEmitterBE.get(), pos, state);
@@ -57,6 +114,7 @@ public class LevelEmitterBlockEntity extends PlatformBlockEntity implements Tick
 				// The block was rotated in place (same block entity), point the cache at the new face.
 				cachedFacing = facing;
 				topCache.onLoad(level, targetPos, facing, this);
+				countCache.invalidate();
 			}
 			IInventoryAccess access = topCache.getAccess(level, targetPos);
 			NetworkStats stats = NetworkDoctor.statsOf(access);
@@ -65,10 +123,7 @@ public class LevelEmitterBlockEntity extends PlatformBlockEntity implements Tick
 			try {
 				IInventoryChangeTracker tr = access.tracker();
 				changeTracker = tr.getChangeTracker(level);
-				counter = tr.streamWrappedStacks(false)
-						.filter(getFilter()::equalItem)
-						.mapToLong(StoredItemStack::getQuantity)
-						.sum();
+				counter = countCache.get(level, changeTracker, access, tr, getFilter(), count, lessThan, analog);
 			} finally {
 				NetworkDoctor.end(stats, level.getGameTime(), t0);
 			}
@@ -77,7 +132,7 @@ public class LevelEmitterBlockEntity extends PlatformBlockEntity implements Tick
 			} else if(lessThan ? counter < count : counter > count) {
 				currSignal = RedstoneSignals.MAX;
 			}
-		}
+		} else countCache.invalidate();
 		if(currSignal != signal) {
 			if (lastStateChangeTick == Long.MIN_VALUE || level.getGameTime() - lastStateChangeTick >= HYSTERESIS_TICKS) {
 				lastStateChangeTick = level.getGameTime();
@@ -180,6 +235,7 @@ public class LevelEmitterBlockEntity extends PlatformBlockEntity implements Tick
 	public void onLoad() {
 		super.onLoad();
 		if (!level.isClientSide) {
+			countCache.invalidate();// loaded or reloaded: always count again
 			BlockState state = level.getBlockState(worldPosition);
 			Direction facing = state.getValue(BlockStateProperties.FACING);
 			cachedFacing = facing;

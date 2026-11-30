@@ -337,7 +337,13 @@ public abstract class AbstractFilterBlockEntity extends PlatformBlockEntity impl
 			else if (!ItemStack.isSameItemSameComponents(batch, cur))continue;
 			// A copy: a slot may hand out its live stack, which changes when it is extracted from
 			ItemStack ref = cur.copyWithCount(1);
-			ItemStack ex = slot.extract(max - batch.getCount());
+			ItemStack ex;
+			try {
+				ex = slot.extract(max - batch.getCount());
+			} finally {
+				// Also after an exception, and not pushed: see StorageTerminalBlockEntity#pullStack
+				for (ItemStack o : InventorySlot.takeOrphans())dropAtBlock(o);
+			}
 			if (ex.isEmpty())continue;
 			if (!ItemStack.isSameItemSameComponents(ex, ref)) {
 				giveBack(source, ex);

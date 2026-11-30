@@ -10,11 +10,14 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
 import com.google.common.collect.MapMaker;
@@ -31,9 +34,13 @@ import com.obscura.storage.util.Priority;
 
 public class BlockFilter implements IFilter {
 	private BlockPos pos;
+	/** The block entity this filter is saved with; null for one that is only read. */
+	private final BlockEntity holder;
 	private Direction side;
 	private Set<BlockPos> connected;
 	public SimpleContainer filter = new SimpleContainer(1);
+	/** Copy of the filter item when it was loaded or last changed, see {@link #markItemChanged}. */
+	private ItemStack knownItem = ItemStack.EMPTY;
 	private boolean skip, keepLast;
 	private Priority priority;
 	private ItemFilter itemFilter = ItemFilter.TRUE;
@@ -74,7 +81,16 @@ public class BlockFilter implements IFilter {
 	private static volatile int configEpoch;
 
 	public BlockFilter(BlockPos pos) {
+		this(pos, null);
+	}
+
+	public BlockFilter(BlockEntity holder) {
+		this(holder.getBlockPos(), holder);
+	}
+
+	private BlockFilter(BlockPos pos, BlockEntity holder) {
 		this.pos = pos;
+		this.holder = holder;
 		side = Direction.DOWN;
 		priority = Priority.NORMAL;
 		connected = new HashSet<>();
@@ -91,6 +107,26 @@ public class BlockFilter implements IFilter {
 		configEpoch++;
 	}
 
+	/**
+	 * Marks the chunk of the block entity this filter is saved with, whichever block was clicked: a chunk that
+	 * is not marked is not saved, not even when the server stops. Call it whenever the saved data changes.
+	 * Never loads a chunk. A filter whose block entity is gone is not saved any more.
+	 */
+	public void markUnsaved() {
+		if (holder == null || holder.isRemoved() || !(holder.getLevel() instanceof ServerLevel level))return;
+		LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (chunk != null)chunk.setUnsaved(true);
+	}
+
+	/** Like {@link #markUnsaved}, if the filter item or its settings changed: containers also report clicks without a change. */
+	public void markItemChanged() {
+		ItemStack item = filter.getItem(0);
+		if (ItemStack.matches(knownItem, item))return;
+		knownItem = item.copy();
+		markUnsaved();
+	}
+
+	/** To change them, use {@link #addConnected}, {@link #removeConnected} or {@link #clearConnected}. */
 	public Set<BlockPos> getConnectedBlocks() {
 		return connected;
 	}
@@ -135,15 +171,18 @@ public class BlockFilter implements IFilter {
 		skip = tag.getBoolean("skip");
 		side = Direction.byName(tag.getString("side"));
 		// LegacyData: filters converted from the 1.20.1 saved data hold a 1.20.1 item stack
-		filter.setItem(0, LegacyData.parseItemStack(provider, tag.getCompound("filter")));
+		ItemStack item = LegacyData.parseItemStack(provider, tag.getCompound("filter"));
+		knownItem = item.copy();// Loading is not a change
+		filter.setItem(0, item);
 		priority = Priority.VALUES[Math.abs(tag.getInt("priority")) % Priority.VALUES.length];
 		keepLast = tag.getBoolean("keepLast");
 		multiblockFilled = true;
 	}
 
 	public void dropContents(LevelAccessor level, BlockPos pos2) {
-		if (level instanceof Level lvl) {
-			filter.removeAllItems().forEach(f -> Block.popResource(lvl, pos2, f));
+		if (level instanceof Level lvl && !lvl.isClientSide) {
+			// Not popResource, which deletes it when the game rule doTileDrops is off
+			filter.removeAllItems().forEach(f -> Containers.dropItemStack(lvl, pos2.getX(), pos2.getY(), pos2.getZ(), f));
 		}
 	}
 
@@ -220,6 +259,7 @@ public class BlockFilter implements IFilter {
 	}
 
 	public void setPriority(Priority priority) {
+		if (this.priority != priority)markUnsaved();
 		this.priority = priority;
 		bumpConfigEpoch();
 	}
@@ -230,11 +270,13 @@ public class BlockFilter implements IFilter {
 	}
 
 	public void setSkip(boolean skip) {
+		if (this.skip != skip)markUnsaved();
 		this.skip = skip;
 		bumpConfigEpoch();
 	}
 
 	public void setSide(Direction side) {
+		if (this.side != side)markUnsaved();
 		this.side = side;
 		bumpConfigEpoch();
 	}
@@ -242,8 +284,23 @@ public class BlockFilter implements IFilter {
 	public void addConnected(Level level, BlockPos pos) {
 		if (!this.pos.equals(pos))
 			PlatformInventoryAccess.removeBlockFilterAt(level, pos);
-		connected.add(pos.immutable());
+		if (connected.add(pos.immutable()))markUnsaved();
 		bumpConfigEpoch();
+	}
+
+	/** @return whether the block was connected */
+	public boolean removeConnected(BlockPos pos) {
+		if (!connected.remove(pos))return false;
+		markUnsaved();
+		return true;
+	}
+
+	/** Only this filter's own block stays connected. */
+	public void clearConnected() {
+		if (connected.size() == 1 && connected.contains(pos))return;
+		connected.clear();
+		connected.add(pos);
+		markUnsaved();
 	}
 
 	@Override
@@ -252,11 +309,13 @@ public class BlockFilter implements IFilter {
 	}
 
 	public void setKeepLast(boolean keepLast) {
+		if (this.keepLast != keepLast)markUnsaved();
 		this.keepLast = keepLast;
 		bumpConfigEpoch();
 	}
 
 	public void markFilterDirty() {
+		markItemChanged();
 		filterNeedsUpdate = true;
 		wrapDirty = true;
 		bumpConfigEpoch();
@@ -266,6 +325,7 @@ public class BlockFilter implements IFilter {
 		if (multiblockFilled)return;
 		MultiblockInventoryAPI.EVENT.invoker().detectMultiblocks(level, pos, level.getBlockState(pos), p -> addConnected(level, p));
 		multiblockFilled = true;
+		markUnsaved();// Only a new filter gets here
 	}
 
 	@Override

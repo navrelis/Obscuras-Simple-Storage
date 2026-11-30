@@ -11,6 +11,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
@@ -26,6 +27,7 @@ import com.google.common.collect.Lists;
 
 import com.obscura.storage.Content;
 import com.obscura.storage.block.entity.CraftingTerminalBlockEntity;
+import com.obscura.storage.block.entity.CraftingTerminalBlockEntity.Steps;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.platform.NeoForgeMenu;
 import com.obscura.storage.util.IAutoFillTerminal;
@@ -41,6 +43,8 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 	private final CraftingContainer craftMatrix;
 	private final ResultContainer craftResult;
 	private Slot craftingResultSlot;
+	/** The last result taken out of its slot. During Q nothing else has it until it is dropped. */
+	private ItemStack takenResult = ItemStack.EMPTY;
 	private final List<ContainerListener> listeners = Lists.newArrayList();
 
 	@Override
@@ -97,12 +101,50 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 			super(pinv.player, craftMatrix, craftResult, 0, x, y);
 		}
 
+		/** Clicks and Q take the result with this. */
+		@Override
+		public ItemStack remove(int amount) {
+			if (te != null && hasItem())((CraftingTerminalBlockEntity) te).prepareCraft();
+			return takenResult = super.remove(amount);
+		}
+
 		@Override
 		public void onTake(Player thePlayer, ItemStack stack) {
-			this.checkTakeAchievements(stack);
-			if (!pinv.player.getCommandSenderWorld().isClientSide) {
-				((CraftingTerminalBlockEntity) te).craft(thePlayer);
+			if (pinv.player.getCommandSenderWorld().isClientSide) {
+				this.checkTakeAchievements(stack);
+				return;
 			}
+			CraftingTerminalBlockEntity ct = (CraftingTerminalBlockEntity) te;
+			// The player has the result already, so the ingredients must be used up, also when a listener fails
+			Steps steps = new Steps(ct.getBlockPos());
+			steps.run(() -> this.checkTakeAchievements(stack));
+			ct.craft(thePlayer);
+			steps.end();
+		}
+	}
+
+	@Override
+	public void clicked(int slotId, int button, ClickType type, Player player) {
+		if (te == null || slotId != craftingResultSlot.index) {
+			super.clicked(slotId, button, type, player);
+			return;
+		}
+		CraftingTerminalBlockEntity ct = (CraftingTerminalBlockEntity) te;
+		// A number key (or 40, the offhand) gives the player the result before it uses the slot
+		boolean swap = type == ClickType.SWAP && (button >= 0 && button < 9 || button == 40) && craftingResultSlot.hasItem()
+				&& player.getInventory().getItem(button).isEmpty() && craftingResultSlot.mayPickup(player);
+		if (swap)ct.prepareCraft();
+		takenResult = ItemStack.EMPTY;
+		try {
+			super.clicked(slotId, button, type, player);
+		} catch (Throwable e) {
+			if (type == ClickType.THROW)ct.keepUndropped(takenResult);
+			// The inventory failed, but it has the stack that is still in the result slot: it stays only there
+			if (swap && craftingResultSlot.hasItem() && player.getInventory().getItem(button) == craftingResultSlot.getItem())
+				craftingResultSlot.set(craftingResultSlot.getItem().copyAndClear());
+			throw e;
+		} finally {
+			takenResult = ItemStack.EMPTY;
 		}
 	}
 
@@ -125,29 +167,7 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 			itemstack = itemstack1.copy();
 			if (index == 0) {
 				if(te == null)return ItemStack.EMPTY;
-
-				if (!((CraftingTerminalBlockEntity)te).canCraft() || !this.moveItemStackTo(itemstack1, 10, 46, true)) {
-					return ItemStack.EMPTY;
-				}
-
-				slot.onQuickCraft(itemstack1, itemstack);
-
-				if (itemstack1.isEmpty()) {
-					slot.set(ItemStack.EMPTY);
-				} else {
-					slot.setChanged();
-				}
-
-				if (itemstack1.getCount() == itemstack.getCount()) {
-					return ItemStack.EMPTY;
-				}
-
-				slot.onTake(playerIn, itemstack1);
-				if (index == 0) {
-					playerIn.drop(itemstack1, false);
-				}
-
-				return itemstack;
+				return shiftCraft(playerIn, (CraftingTerminalBlockEntity) te, slot, itemstack1, itemstack);
 			} else if (index > 0 && index < 10) {
 				if(te == null)return ItemStack.EMPTY;
 				ItemStack stack = ((CraftingTerminalBlockEntity) te).pushStack(itemstack);
@@ -158,6 +178,53 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 			slot.onTake(playerIn, itemstack1);
 		}
 		return ItemStack.EMPTY;
+	}
+
+	/** Moves the result into the inventory as far as it fits, uses up the ingredients and drops the rest. */
+	private ItemStack shiftCraft(Player playerIn, CraftingTerminalBlockEntity ct, Slot slot, ItemStack rest, ItemStack result) {
+		if (!ct.canCraft() || !hasRoom(rest)) {
+			return ItemStack.EMPTY;
+		}
+		ct.prepareCraft();
+
+		Steps steps = new Steps(ct.getBlockPos());
+		int before = countInInventory(result);
+		if (!steps.run(() -> this.moveItemStackTo(rest, 10, 46, true))) {
+			// It can fail with a part on its way to a slot: the inventory says what arrived, all else is still here
+			rest.setCount(result.getCount() - (countInInventory(result) - before));
+		}
+		steps.run(() -> slot.onQuickCraft(rest, result));
+
+		if (rest.getCount() == result.getCount()) {
+			steps.end();
+			return ItemStack.EMPTY;
+		}
+
+		slot.set(ItemStack.EMPTY);// from here on only this method has the rest
+		steps.run(() -> slot.onTake(playerIn, rest));
+		steps.run(() -> ct.dropFromPlayer(playerIn, rest));
+		steps.end();
+		return result;
+	}
+
+	/** Whether {@link #moveItemStackTo} can move any of this stack into the inventory. */
+	private boolean hasRoom(ItemStack stack) {
+		for (int i = 10; i < 46; i++) {
+			Slot slot = slots.get(i);
+			ItemStack st = slot.getItem();
+			if (st.isEmpty() ? slot.mayPlace(stack) : stack.isStackable() && ItemStack.isSameItemSameComponents(stack, st)
+					&& st.getCount() < slot.getMaxStackSize(st))return true;
+		}
+		return false;
+	}
+
+	private int countInInventory(ItemStack stack) {
+		int n = 0;
+		for (int i = 10; i < 46; i++) {
+			ItemStack st = slots.get(i).getItem();
+			if (ItemStack.isSameItemSameComponents(stack, st))n += st.getCount();
+		}
+		return n;
 	}
 
 	public void onCraftMatrixChanged() {
@@ -232,19 +299,21 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 	@SuppressWarnings("unchecked")
 	@Override
 	public void handlePlacement(boolean p_40119_, RecipeHolder<?> p_300860_, ServerPlayer p_40121_) {
+		syncItemsNow();// the placement counts what the network holds from this player's list
 		new TerminalRecipePlacer(this, (CraftingTerminalBlockEntity) te, p_40121_).recipeClicked(p_40121_, (RecipeHolder<CraftingRecipe>) p_300860_, p_40119_);
 	}
 
 	@Override
 	public void receive(CompoundTag message) {
 		super.receive(message);
-		if(message.contains("fill") && te != null && !pinv.player.isSpectator()) {
+		if(message.contains("fill") && te != null && !pinv.player.isSpectator() && stillValid(pinv.player)) {
 			var id = ResourceLocation.tryParse(message.getString("fill"));
 			if (id != null) {
 				var recipe = pinv.player.level().getRecipeManager().byKey(id).orElse(null);
 				// The id comes from the client: only accept crafting recipes that fit the 3x3 grid.
 				if (recipe != null && recipe.value() instanceof CraftingRecipe cr &&
 						cr.getType() == RecipeType.CRAFTING && cr.canCraftInDimensions(3, 3)) {
+					syncItemsNow();// the filler picks its candidates from this player's list
 					new TerminalCraftingFiller((CraftingTerminalBlockEntity) te, pinv.player, sync).placeRecipe(cr);
 				}
 			}

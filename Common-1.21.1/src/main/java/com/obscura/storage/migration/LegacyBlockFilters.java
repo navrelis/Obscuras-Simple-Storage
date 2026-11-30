@@ -1,13 +1,11 @@
 package com.obscura.storage.migration;
 
 import java.io.IOException;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -25,11 +23,21 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+import com.google.common.collect.MapMaker;
 
 import com.obscura.storage.StorageMod;
+import com.obscura.storage.inventory.BlockFilter;
+import com.obscura.storage.inventory.PlatformInventoryAccess;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 
 /**
  * The Inventory Configurator settings of a world upgraded from Minecraft 1.20.1.
@@ -42,52 +50,73 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
  * block component, NeoForge: a data attachment) and never reads that file, so without this every filter,
  * and the filter item in it, would be gone.
  *
- * <p>The file is read once when the server starts ({@link #load}), before any chunk is loaded. Whenever a
- * chunk is read from disk ({@link #inject}, called by the loader's chunk load hook before the chunk's block
- * entities are created), the filters of that chunk are written into the NBT of their block entities in the
- * loader's format; the block entities then load them like their own. The filter item is upgraded when the
- * filter is read (BlockFilter#deserializeNBT, {@link LegacyData}).
+ * <p>The file is read once when the server starts ({@link #load}), before any chunk is loaded. Once a chunk
+ * is completely loaded ({@link #onChunkLoaded}), its filters are put on their block entities. Not when its
+ * NBT is read: a chunk that is only read as a neighbour is never saved, and its block entities are never
+ * created. The filter item is upgraded when the filter is read (BlockFilter#deserializeNBT,
+ * {@link LegacyData}).
  *
- * <p>Applied entries leave the file when the server stopped ({@link #save}), after all chunks were saved:
- * the remaining ones are written back, and once none is left the file is renamed to
- * {@code <name>.migrated}. After a crash the file still has every entry; a block entity that already has a
- * filter (saved with the injected one) keeps it, so nothing is applied twice. Entries whose position has no
- * block entity stay in the file and are logged.
+ * <p>The chunk file and this file can't be written together, so after a crash either can be the newer one.
+ * That is why the chunk itself knows which filters it got: their positions ({@link #USED_TAG}) are saved in
+ * the same NBT as its block entities, and every later save writes them again ({@link #onChunkRead},
+ * {@link #onChunkWrite}), even when the file is gone or can't be read. A filter is applied if, and only if,
+ * its position is not in there. The file may never be newer than the chunk: an entry leaves it only when
+ * the server stopped ({@link #save}) and the first read of its chunk in this run already had the position,
+ * so it was on disk before. Once no filter waits, the file is renamed to {@code <name>.migrated}. Filters
+ * that can't be applied (no block entity, an item that can't be read) stay in the file and are logged.
  */
 public final class LegacyBlockFilters {
 	/** The 1.20.1 file (BlockFilterData.ID of the 1.20.1 builds). */
 	public static final String FILE_NAME = StorageMod.modid + "_block_filters.dat";
 	/** The same file as versions before v5.0.0 named it. */
 	public static final String LEGACY_FILE_NAME = LegacyIds.OLD_NAMESPACE + "_block_filters.dat";
+	/** In the chunk NBT: positions (long array) whose 1.20.1 filter is used. The same on both loaders. */
+	public static final String USED_TAG = StorageMod.modid + ":used_1201_filters";
 
 	private static final Logger LOGGER = LogManager.getLogger(StorageMod.modid);
 	private static final String LIST_TAG = "filters";
-	private static final String BLOCK_ENTITIES = "block_entities";
 
-	/** How a loader keeps a block filter in the NBT of a block entity. */
-	public interface Target {
-		/** Whether {@code blockEntity} (a block entity's NBT) already has a block filter. */
-		boolean hasFilter(CompoundTag blockEntity);
+	private static final class Entry {
+		final BlockPos pos;
+		final CompoundTag raw;
+		/** Whether its chunk was read in this run. */
+		boolean read;
+		/** Whether the first read had its position in {@link #USED_TAG}: it is on disk. */
+		boolean confirmed;
 
-		/** Stores {@code filter} (BlockFilter NBT) in {@code blockEntity} the way the loader reads it. */
-		void putFilter(CompoundTag blockEntity, CompoundTag filter);
+		Entry(BlockPos pos, CompoundTag raw) {
+			this.pos = pos;
+			this.raw = raw;
+		}
 	}
-
-	private record Entry(BlockPos pos, CompoundTag raw) {}
 
 	private static final class State {
 		final Path file;
-		final Map<ResourceKey<Level>, Long2ObjectMap<List<Entry>>> pending = new HashMap<>();
-		int remaining;
-		boolean changed;
+		/** Not changed after {@link #load}. */
+		final Map<ResourceKey<Level>, Long2ObjectMap<List<Entry>>> entries = new HashMap<>();
+		/** Entries without a valid dimension or data; kept when the file is written. */
+		final List<CompoundTag> broken = new ArrayList<>();
 
 		State(Path file) {
 			this.file = file;
 		}
+
+		List<Entry> at(ResourceKey<Level> dim, ChunkPos pos) {
+			Long2ObjectMap<List<Entry>> byChunk = entries.get(dim);
+			List<Entry> list = byChunk == null ? null : byChunk.get(pos.toLong());
+			return list == null ? List.of() : list;
+		}
 	}
 
-	/** Null while no 1.20.1 filter is waiting (the usual case: one volatile read per chunk load). */
+	/** Null while there is no 1.20.1 file (the usual case). */
 	private static volatile State state;
+
+	/**
+	 * The {@link #USED_TAG} of each chunk object (weak, by identity). It belongs to the object, not to the
+	 * position: a chunk that is generated again because it could not be read has none. The arrays are never
+	 * changed, a chunk may be saved on another thread.
+	 */
+	private static final Map<ChunkAccess, long[]> USED = new MapMaker().weakKeys().makeMap();
 
 	private LegacyBlockFilters() {}
 
@@ -95,7 +124,7 @@ public final class LegacyBlockFilters {
 	 * Reads the 1.20.1 file from {@code dataDir} ({@code <world>/data}). Call when a server starts, before its
 	 * worlds load.
 	 *
-	 * @return the number of filters waiting to be applied
+	 * @return the number of filters in the file
 	 */
 	public static int load(Path dataDir) {
 		synchronized (LegacyBlockFilters.class) {
@@ -112,81 +141,137 @@ public final class LegacyBlockFilters {
 			}
 			State s = new State(file);
 			ListTag list = root.getCompound("data").getList(LIST_TAG, Tag.TAG_COMPOUND);
+			int count = 0;
 			for (int i = 0; i < list.size(); i++) {
 				CompoundTag t = list.getCompound(i);
 				ResourceLocation dimId = ResourceLocation.tryParse(t.getString("dim"));
 				if (dimId == null || !t.contains("data", Tag.TAG_COMPOUND)) {
 					LOGGER.warn("Skipping a broken 1.20.1 block filter entry: {}", t);
+					s.broken.add(t);
 					continue;
 				}
 				ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, dimId);
 				BlockPos pos = new BlockPos(t.getInt("x"), t.getInt("y"), t.getInt("z"));
-				s.pending.computeIfAbsent(dim, d -> new Long2ObjectOpenHashMap<>())
+				s.entries.computeIfAbsent(dim, d -> new Long2ObjectOpenHashMap<>())
 				.computeIfAbsent(ChunkPos.asLong(pos), c -> new ArrayList<>()).add(new Entry(pos, t));
-				s.remaining++;
+				count++;
 			}
-			if (s.remaining == 0) {
+			if (count == 0) {
 				markMigrated(file);
 				return 0;
 			}
-			LOGGER.info("Found {} Inventory Configurator filters of Minecraft 1.20.1 in {}, they are moved to their blocks as the chunks load", s.remaining, file);
+			LOGGER.info("Found {} Inventory Configurator filters of Minecraft 1.20.1 in {}, those not moved yet are moved to their blocks as the chunks load", count, file);
 			state = s;
-			return s.remaining;
+			return count;
 		}
 	}
 
-	/**
-	 * Writes the filters waiting for the chunk at {@code pos} of {@code dim} into the block entity entries of
-	 * {@code chunk} (chunk NBT, list {@code block_entities}). Changes the given tags in place.
-	 */
-	public static void inject(ResourceKey<Level> dim, ChunkPos pos, CompoundTag chunk, Target target) {
-		if (state == null || chunk == null)return;
+	/** The chunk NBT {@code tag} was read from disk and {@code chunk} made from it. Any thread. */
+	public static void onChunkRead(ResourceKey<Level> dim, ChunkAccess chunk, CompoundTag tag) {
+		long[] used = tag.getLongArray(USED_TAG);
+		if (used.length > 0)USED.put(unwrap(chunk), used);
+		if (state == null)return;
 		synchronized (LegacyBlockFilters.class) {
 			State s = state;
 			if (s == null)return;
-			Long2ObjectMap<List<Entry>> byChunk = s.pending.get(dim);
-			List<Entry> entries = byChunk == null ? null : byChunk.get(pos.toLong());
-			if (entries == null)return;
-			ListTag blockEntities = chunk.getList(BLOCK_ENTITIES, Tag.TAG_COMPOUND);
-			for (Iterator<Entry> it = entries.iterator(); it.hasNext();) {
-				Entry e = it.next();
-				CompoundTag be = find(blockEntities, e.pos());
-				if (be == null) {
-					LOGGER.warn("1.20.1 block filter at {} in {}: no block entity there, kept in {}", e.pos(), dim.location(), s.file.getFileName());
-					continue;
-				}
-				CompoundTag data = e.raw().getCompound("data");
-				if (target.hasFilter(be)) {
-					// Saved with this very filter before (crash before the file was updated), or configured anew
-					LOGGER.info("1.20.1 block filter at {} in {}: the block already has a filter, the old one is not applied: {}", e.pos(), dim.location(), data);
-				} else {
-					target.putFilter(be, data.copy());
-				}
-				it.remove();
-				s.remaining--;
-				s.changed = true;
+			List<Entry> entries = s.at(dim, chunk.getPos());
+			if (entries.isEmpty())return;
+			LongSet set = new LongOpenHashSet(used);
+			for (Entry e : entries) {
+				// A later read can be a save of this run that is not on disk yet
+				if (!e.read && set.contains(e.pos.asLong()))e.confirmed = true;
+				e.read = true;
 			}
-			if (entries.isEmpty())byChunk.remove(pos.toLong());
 		}
 	}
 
 	/**
-	 * Updates the file after the server stopped: the entries that were applied are removed, a file without
-	 * entries is renamed to {@code <name>.migrated}. Forgets the state.
+	 * {@code chunk} is completely loaded with its block entities, on the server thread, before it can be
+	 * saved: puts the filters it did not get yet on their blocks.
+	 */
+	public static void onChunkLoaded(Level level, LevelChunk chunk) {
+		State s = state;
+		if (s == null)return;
+		List<Entry> entries = s.at(level.dimension(), chunk.getPos());
+		if (entries.isEmpty())return;
+		long[] before = USED.get(chunk);
+		LongSet used = before == null ? new LongOpenHashSet() : new LongOpenHashSet(before);
+		boolean changed = false;
+		for (Entry e : entries) {
+			if (!used.contains(e.pos.asLong()) && apply(level, chunk, e, s.file)) {
+				used.add(e.pos.asLong());
+				changed = true;
+			}
+		}
+		if (changed) {
+			USED.put(chunk, used.toLongArray());
+			chunk.setUnsaved(true);
+		}
+	}
+
+	/** {@code tag} is about to be written to disk as the NBT of {@code chunk}. Any thread. */
+	public static void onChunkWrite(ChunkAccess chunk, CompoundTag tag) {
+		long[] used = USED.get(unwrap(chunk));
+		if (used != null)tag.putLongArray(USED_TAG, used);
+	}
+
+	/** Puts the filter of {@code e} on its block; returns whether the entry is used now. */
+	private static boolean apply(Level level, LevelChunk chunk, Entry e, Path file) {
+		CompoundTag data = e.raw.getCompound("data");
+		try {
+			// Not level.getBlockEntity, which would wait for this chunk: it is still being loaded
+			BlockEntity be = chunk.getBlockEntity(e.pos);
+			if (be == null) {
+				LOGGER.warn("1.20.1 block filter at {} in {}: no block entity there, kept in {}", e.pos, level.dimension().location(), file.getFileName());
+				return false;
+			}
+			if (PlatformInventoryAccess.getBlockFilter(be, false) != null) {
+				// Saved with this very filter by v5.1.2 or older (crash before the file was updated), or configured anew
+				LOGGER.info("1.20.1 block filter at {} in {}: the block already has a filter, the old one is not applied: {}", e.pos, level.dimension().location(), data);
+				return true;
+			}
+			// Read it completely before the block is changed
+			BlockFilter read = new BlockFilter(e.pos);
+			read.deserializeNBT(level.registryAccess(), data);
+			if (read.filter.getItem(0).isEmpty() && !LegacyData.isEmptyStack(data.getCompound("filter"))) {
+				LOGGER.error("1.20.1 block filter at {} in {}: its filter item can't be read, kept in {}: {}", e.pos, level.dimension().location(), file.getFileName(), data);
+				return false;
+			}
+			BlockFilter filter = PlatformInventoryAccess.getBlockFilter(be, true);
+			if (filter == null)return false;
+			filter.deserializeNBT(level.registryAccess(), data);
+			return true;
+		} catch (RuntimeException ex) {
+			LOGGER.error("1.20.1 block filter at {} in {} could not be applied, kept in {}: {}", e.pos, level.dimension().location(), file.getFileName(), data, ex);
+			return false;
+		}
+	}
+
+	/**
+	 * Updates the file after the server stopped and every region file was closed (which syncs it): entries
+	 * that were on disk in their chunk before this run are removed, a file without other entries is renamed
+	 * to {@code <name>.migrated}. Forgets the state.
 	 */
 	public static void save() {
 		synchronized (LegacyBlockFilters.class) {
 			State s = state;
 			state = null;
-			if (s == null || !s.changed)return;
-			if (s.remaining <= 0) {
+			if (s == null)return;
+			ListTag list = new ListTag();
+			boolean changed = false;
+			for (Long2ObjectMap<List<Entry>> byChunk : s.entries.values())
+				for (List<Entry> entries : byChunk.values())
+					for (Entry e : entries) {
+						if (e.confirmed)changed = true;
+						else list.add(e.raw);
+					}
+			if (!changed)return;
+			if (list.isEmpty()) {
 				markMigrated(s.file);
 				return;
 			}
-			ListTag list = new ListTag();
-			for (Long2ObjectMap<List<Entry>> byChunk : s.pending.values())
-				for (List<Entry> entries : byChunk.values())
-					for (Entry e : entries)list.add(e.raw());
+			int remaining = list.size();
+			list.addAll(s.broken);
 			CompoundTag data = new CompoundTag();
 			data.put(LIST_TAG, list);
 			CompoundTag root = new CompoundTag();
@@ -194,15 +279,11 @@ public final class LegacyBlockFilters {
 			root.putInt("DataVersion", LegacyData.DATA_VERSION_1_20_1);
 			try {
 				Path tmp = s.file.resolveSibling(s.file.getFileName() + ".tmp");
-				NbtIo.writeCompressed(root, tmp);
-				try {
-					Files.move(tmp, s.file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-				} catch (AtomicMoveNotSupportedException e) {
-					Files.move(tmp, s.file, StandardCopyOption.REPLACE_EXISTING);
-				}
-				LOGGER.info("{} Inventory Configurator filters of Minecraft 1.20.1 are still waiting for their block in {}", s.remaining, s.file);
+				NbtIo.writeCompressed(root, tmp);// Synced to disk before the move
+				Files.move(tmp, s.file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+				LOGGER.info("{} Inventory Configurator filters of Minecraft 1.20.1 are still in {}", remaining, s.file);
 			} catch (IOException | RuntimeException e) {
-				// The old file stays as it was: the entries are applied again, blocks that have a filter keep theirs
+				// The old file stays as it was, the chunks know which of its filters they got
 				LOGGER.error("Could not update {}", s.file, e);
 			}
 		}
@@ -215,18 +296,9 @@ public final class LegacyBlockFilters {
 		}
 	}
 
-	/** Filters that are waiting for their chunk. */
-	public static int pending() {
-		State s = state;
-		return s == null ? 0 : s.remaining;
-	}
-
-	private static CompoundTag find(ListTag blockEntities, BlockPos pos) {
-		for (int i = 0; i < blockEntities.size(); i++) {
-			CompoundTag t = blockEntities.getCompound(i);
-			if (t.getInt("x") == pos.getX() && t.getInt("y") == pos.getY() && t.getInt("z") == pos.getZ())return t;
-		}
-		return null;
+	/** The chunk that is saved later, for a full chunk that was only read so far. */
+	private static ChunkAccess unwrap(ChunkAccess chunk) {
+		return chunk instanceof ImposterProtoChunk p ? p.getWrapped() : chunk;
 	}
 
 	private static void markMigrated(Path file) {

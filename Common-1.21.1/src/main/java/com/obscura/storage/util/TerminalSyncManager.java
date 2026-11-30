@@ -35,7 +35,8 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 public class TerminalSyncManager {
 	private static final int MAX_PACKET_SIZE = 64000;
-	private static final int SYNC_INTERVAL = 5;
+	/** Ticks between two rebuilds of a terminal's item list while its network keeps changing. */
+	public static final int SYNC_INTERVAL = 5;
 	private Object2IntMap<StoredItemStack> idMap = new Object2IntOpenHashMap<>();
 	/**
 	 * Reverse of {@link #idMap}. A hash map, not an array map: every put/get on an array map is a

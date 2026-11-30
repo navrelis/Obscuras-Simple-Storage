@@ -94,8 +94,7 @@ public class InventoryConfiguratorMenu extends AbstractContainerMenu {
 
 		case 2:
 		{
-			filter.getConnectedBlocks().clear();
-			filter.getConnectedBlocks().add(filter.getMainPos());
+			filter.clearConnected();
 			ItemStack is = player.getItemInHand(hand);
 			if (is.is(Content.invConfig.get())) {
 				var c = new ConfiguratorComponent.Configurator(is, player.level().getGameTime());
@@ -122,6 +121,7 @@ public class InventoryConfiguratorMenu extends AbstractContainerMenu {
 				Slot s = slots.get(arg);
 				if (s instanceof ItemFilterSlot && s.getItem().getItem() instanceof IItemFilter f) {
 					f.openGui(s.getItem(), player, () -> s.getItem().getItem() == f, filter::markFilterDirty);
+					if (player.containerMenu instanceof ConditionFilterMenu m)m.onChange(filter::markItemChanged);
 				}
 			}
 		}
@@ -137,15 +137,6 @@ public class InventoryConfiguratorMenu extends AbstractContainerMenu {
 			break;
 		}
 
-		player.level().blockEntityChanged(pos);
-
 		return true;
-	}
-
-	@Override
-	public void removed(Player player) {
-		super.removed(player);
-		if (!player.level().isClientSide)
-			player.level().blockEntityChanged(pos);
 	}
 }

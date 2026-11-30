@@ -100,7 +100,7 @@ public final class LegacyData {
 	}
 
 	/** 1.20.1 wrote an empty stack as air with count 0; 1.21.1 would log every one of them as invalid. */
-	private static boolean isEmptyStack(CompoundTag tag) {
+	static boolean isEmptyStack(CompoundTag tag) {
 		String id = tag.getString("id");
 		if (id.isEmpty())return !tag.contains("components") && !tag.contains("count") && !tag.contains("Count");
 		ResourceLocation rl = ResourceLocation.tryParse(id);

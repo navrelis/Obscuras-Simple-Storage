@@ -76,7 +76,7 @@ public class Upgrade1201GameTests implements FabricGameTest {
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
 	public void savedDataLoads(GameTestHelper h) {
 		Legacy1201Checks.remoteConnections(h);
-		Legacy1201Checks.blockFilterFile(h, new BlockPos(2, 2, 2), BlockFilterComponent.LEGACY_TARGET, be -> {
+		Legacy1201Checks.blockFilterFile(h, new BlockPos(2, 2, 2), be -> {
 			BlockFilterComponent comp = StorageModComponents.BLOCK_FILTER.getNullable(be);
 			return comp == null ? null : comp.getFilter(false);
 		});
