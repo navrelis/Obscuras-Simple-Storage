@@ -180,6 +180,12 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     description = 'Runs the in-world GameTests on a headless server, fails when a test fails.'
     doFirst {
         delete layout.buildDirectory.dir('gametest/world')
+        // A flat world like the Fabric GameTest server: the server reads server.properties, and a normal world
+        // has water (lakes, aquifers) that can flow into a cleared test area and wash away its blocks
+        def props = layout.buildDirectory.file('gametest/server.properties').get().asFile
+        props.parentFile.mkdirs()
+        def lines = props.exists() ? props.readLines().findAll { !it.startsWith('level-type=') } : []
+        props.text = (lines + 'level-type=minecraft\\:flat').join('\n') + '\n'
         copy {
             from "src/gametest/structures"
             into layout.buildDirectory.dir('gametest/gameteststructures')

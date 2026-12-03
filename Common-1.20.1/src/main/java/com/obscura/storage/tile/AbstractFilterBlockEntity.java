@@ -148,29 +148,33 @@ public abstract class AbstractFilterBlockEntity extends BlockEntity implements T
 	 * Inventory Hopper and the Level Emitter do. A connector or interface at {@code start} counts too.
 	 *
 	 * @param self the block that asks, never walked through
-	 * @return the connector, null when the cables lead to none
+	 * @return the {@link InventoryConnectorBlockEntity}; when the cables lead to none, a channel-linked
+	 *         {@link AbstractInventoryCableConnectorBlockEntity} without one that was passed (it serves the linked
+	 *         networks itself, see {@link AbstractInventoryCableConnectorBlockEntity#getLinkStorage}); else null
 	 */
-	public static InventoryConnectorBlockEntity findConnector(Level level, BlockPos self, BlockPos start) {
+	public static BlockEntity findConnector(Level level, BlockPos self, BlockPos start) {
 		Stack<BlockPos> toCheck = new Stack<>();
 		Set<BlockPos> checkedBlocks = new HashSet<>();
 		checkedBlocks.add(self);
 		toCheck.add(start);
 		int max = Config.get().invConnectorMaxCables;
+		BlockEntity linkEnd = null;
 		while (!toCheck.isEmpty()) {
 			BlockPos cp = toCheck.pop();
 			if (!checkedBlocks.add(cp))continue;
 			if (level.isLoaded(cp)) {
 				BlockState state = level.getBlockState(cp);
 				if (state.getBlock() == Content.connector.get()) {
-					return level.getBlockEntity(cp) instanceof InventoryConnectorBlockEntity c ? c : null;
+					return level.getBlockEntity(cp) instanceof InventoryConnectorBlockEntity c ? c : linkEnd;
 				}
+				if (linkEnd == null)linkEnd = AbstractInventoryCableConnectorBlockEntity.linkEndAt(level, state, cp);
 				if (state.getBlock() instanceof IInventoryCable cable) {
 					toCheck.addAll(cable.next(level, state, cp));
 				}
 			}
 			if (checkedBlocks.size() > max)break;
 		}
-		return null;
+		return linkEnd;
 	}
 
 	/** The predicate of a ghost entry that is a filter item, like the Basic Inventory Hopper builds its own. */

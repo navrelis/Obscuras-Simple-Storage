@@ -1,5 +1,25 @@
 # Obscura's Simple Storage - Changelog
 
+## v5.1.4
+
+### Highlights
+* **Shared storage over a named Inventory Cable Connector (Fabric 1.20.1 and Forge 1.20.1).** A base that reaches shared storage over an Inventory Cable Connector with a channel name no longer needs its own Inventory Connector. Its terminals and Level Emitters, and also Inventory Hoppers, the Inventory Interface and filter blocks, now read the linked storage, like on 1.21.1.
+* The 1.21.1 builds (Fabric 1.21.1, NeoForge 1.21.1) have no code change. They are re-released as v5.1.4 only to keep the version numbers aligned.
+
+### Fixes
+* **Linked base without an Inventory Connector (Fabric 1.20.1 and Forge 1.20.1).** If a base had only cables, a terminal (or Level Emitter, Inventory Hopper, Inventory Interface or filter block) and an Inventory Cable Connector linked to other networks by channel, but no Inventory Connector of its own, the terminal stayed empty and the Level Emitter stayed off. Now the Inventory Cable Connector serves the linked networks to everything on its cables: you can see, take and insert items, and Level Emitters count them. Two such bases on the same channel don't count the shared items twice, and breaking the Inventory Cable Connector empties the base again. **Known limit:** such a base only reads the linked networks. Its own chests are not offered to the channel (1.21.1 does that). Place an Inventory Connector in the base if other bases should see its chests.
+
+### Compatibility
+* Minecraft, loader and optional mod requirements are the same as v5.1.3 (1.21.1) and v5.1.2 (1.20.1).
+* No config change and no change to the save. Replacing the v5.1.3 or v5.1.2 jar is enough.
+* Fabric 1.21.1 and NeoForge 1.21.1: nothing changes in the game. Updating is optional.
+* The v5.1.3 fixes are still only in the 1.21.1 builds.
+
+### Development
+* Version bumped to v5.1.4 on all four builds. Jar names stay `obscuras_simple_storage-<loader>-mc<version>-v5.1.4.jar`.
+* New GameTests (Fabric 1.20.1 and Forge 1.20.1) for channel links: a Level Emitter on a cable, on an Inventory Cable Connector, and in a base without an Inventory Connector; a terminal in a base without an Inventory Connector moving items both ways; two such bases on one channel (no double count); breaking the link.
+* Automated tests per build: Fabric 1.20.1 181 JUnit tests + 138 GameTests, Forge 1.20.1 104 JUnit tests + 141 GameTests. The 1.21.1 builds are unchanged.
+
 ## v5.1.3
 
 ### Highlights

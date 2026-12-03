@@ -307,7 +307,9 @@ public class FrameLabelGameTests implements FabricGameTest {
 		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
 		h.startSequence()
 		.thenWaitUntil(() -> {
-			eq(te.getSlotCount(), 54, "network ready with the cable connector's chest");
+			// getSnapshot() asks the terminal to re-read the network; getSlotCount() alone only reads the last read, which
+			// another test's Network Doctor export may have made before the cable connector's chest joined
+			eq(te.getSnapshot().getSlotCount(), 54, "network ready with the cable connector's chest");
 			eq(DoctorScan.full(be(h, CONNECTOR), h.getLevel().getServer()).details().labelled(), 1, "doctor at: labelled members");
 		})
 		.thenExecute(() -> {

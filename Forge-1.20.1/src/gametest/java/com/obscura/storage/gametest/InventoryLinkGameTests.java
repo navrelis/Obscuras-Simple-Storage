@@ -30,7 +30,9 @@ import com.obscura.storage.Content;
 import com.obscura.storage.block.AbstractStorageTerminalBlock;
 import com.obscura.storage.block.AbstractStorageTerminalBlock.TerminalPos;
 import com.obscura.storage.block.InventoryCableConnectorBlock;
+import com.obscura.storage.block.LevelEmitterBlock;
 import com.obscura.storage.tile.InventoryCableConnectorBlockEntity;
+import com.obscura.storage.tile.LevelEmitterBlockEntity;
 import com.obscura.storage.tile.StorageTerminalBlockEntity;
 import com.obscura.storage.util.RemoteConnections;
 import com.obscura.storage.util.StoredItemStack;
@@ -156,6 +158,119 @@ public class InventoryLinkGameTests {
 			clearFar(level, farConnector);
 			level.setChunkForced(cx, cz, false);
 			RemoteConnections.get(level).removeChannel(channel, owner.getUUID());
+		})
+		.thenSucceed();
+	}
+
+	/** A public channel owned by a fake player, for the connector-less cases. */
+	private static UUID channel(GameTestHelper h, FakePlayer owner) {
+		h.assertTrue(Config.get().invLinkBeaconLvl == 0, "test expects the default invLinkBeaconLvl 0 (links without a beacon)");
+		CompoundTag chTag = new CompoundTag();
+		chTag.putString(RemoteConnections.DISPLAY_NAME, "gametest connector-less link");
+		chTag.putBoolean(RemoteConnections.PUBLIC_TAG, true);
+		UUID channel = RemoteConnections.get(h.getLevel()).makeChannel(chTag, owner);
+		h.assertTrue(channel != null, "could not create a channel");
+		return channel;
+	}
+
+	/** A connector-less base: only a link connector on {@code channel} with a terminal on top, facing it. */
+	private static void buildBare(GameTestHelper h, BlockPos link, UUID channel) {
+		place(h, link, linkState());
+		h.setBlock(link.above(), terminalState());
+		((InventoryCableConnectorBlockEntity) be(h, link)).setChannel(channel);
+	}
+
+	/** A Level Emitter on a cable of a connector-less base reads A's diamonds over B's link connector. */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 800)
+	public void levelEmitterWithoutConnectorReadsLinkedNetwork(GameTestHelper h) {
+		FakePlayer owner = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "noconn-emitter-test"));
+		UUID channel = channel(h, owner);
+		BlockPos cable = new BlockPos(3, 2, 6);
+		BlockPos emitter = new BlockPos(3, 2, 7);
+		buildLocal(h, A_CHEST, A_CONNECTOR, A_TERMINAL, A_LINK, channel, new ItemStack(Items.DIAMOND, 10));
+		place(h, B_LINK, linkState());
+		place(h, cable, Content.invCable.get());
+		refreshShape(h, B_LINK);
+		((InventoryCableConnectorBlockEntity) be(h, B_LINK)).setChannel(channel);
+		h.setBlock(emitter, facing(Content.levelEmitter.get(), Direction.SOUTH));
+		LevelEmitterBlockEntity em = be(h, emitter);
+		em.setFilter(new ItemStack(Items.DIAMOND));
+		em.setAnalog(false);
+		em.setCount(5);
+		em.setLessThan(false);
+		h.startSequence()
+		.thenWaitUntil(() -> eq(h.getBlockState(emitter).getValue(LevelEmitterBlock.POWER), 15, "emitter more than 5 diamonds"))
+		.thenExecute(() -> em.setCount(15))
+		.thenIdle(45)
+		.thenWaitUntil(() -> eq(h.getBlockState(emitter).getValue(LevelEmitterBlock.POWER), 0, "emitter more than 15 diamonds"))
+		.thenExecute(() -> RemoteConnections.get(h.getLevel()).removeChannel(channel, owner.getUUID()))
+		.thenSucceed();
+	}
+
+	/** A terminal facing B's connector-less link connector pulls from and pushes into A's chest. */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 800)
+	public void terminalOnLinkWithoutConnectorMovesItems(GameTestHelper h) {
+		FakePlayer owner = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "noconn-move-test"));
+		UUID channel = channel(h, owner);
+		buildLocal(h, A_CHEST, A_CONNECTOR, A_TERMINAL, A_LINK, channel, new ItemStack(Items.DIAMOND, 10));
+		buildBare(h, B_LINK, channel);
+		StorageTerminalBlockEntity b = terminal(h, B_LINK.above());
+		h.startSequence()
+		.thenWaitUntil(() -> eq(terminalCount(b, Items.DIAMOND), 10L, "B's terminal sees A's diamonds"))
+		.thenExecute(() -> {
+			StoredItemStack pulled = b.pullStack(new StoredItemStack(new ItemStack(Items.DIAMOND)), 4);
+			h.assertTrue(pulled != null && pulled.getQuantity() == 4, "B pulls 4 diamonds from A, got " + (pulled == null ? 0 : pulled.getQuantity()));
+			eq(count(h, A_CHEST, Items.DIAMOND), 6, "diamonds left in A's chest");
+			h.assertTrue(b.pushStack(pulled) == null, "B pushes the diamonds back");
+			h.assertTrue(b.pushStack(new StoredItemStack(new ItemStack(Items.EMERALD, 3))) == null, "B inserts emeralds");
+			eq(count(h, A_CHEST, Items.DIAMOND), 10, "diamonds in A's chest after pushing back");
+			eq(count(h, A_CHEST, Items.EMERALD), 3, "emeralds B inserted land in A's chest");
+		})
+		.thenExecute(() -> RemoteConnections.get(h.getLevel()).removeChannel(channel, owner.getUUID()))
+		.thenSucceed();
+	}
+
+	/** Two connector-less bases on A's channel each see A's diamonds once, and A still sees them once. */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 800)
+	public void twoBasesWithoutConnectorDoNotDoubleCount(GameTestHelper h) {
+		FakePlayer owner = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "noconn-two-test"));
+		UUID channel = channel(h, owner);
+		BlockPos cLink = new BlockPos(3, 2, 8);
+		buildLocal(h, A_CHEST, A_CONNECTOR, A_TERMINAL, A_LINK, channel, new ItemStack(Items.DIAMOND, 10));
+		buildBare(h, B_LINK, channel);
+		buildBare(h, cLink, channel);
+		StorageTerminalBlockEntity b = terminal(h, B_LINK.above());
+		StorageTerminalBlockEntity c = terminal(h, cLink.above());
+		h.startSequence()
+		.thenWaitUntil(() -> {
+			eq(terminalCount(b, Items.DIAMOND), 10L, "B sees A's diamonds");
+			eq(terminalCount(c, Items.DIAMOND), 10L, "C sees A's diamonds");
+		})
+		.thenIdle(45)
+		.thenExecute(() -> {
+			eq(terminalCount(b, Items.DIAMOND), 10L, "B counts A's diamonds once");
+			eq(terminalCount(c, Items.DIAMOND), 10L, "C counts A's diamonds once");
+			eq(terminalCount(terminal(h, A_TERMINAL), Items.DIAMOND), 10L, "A counts its diamonds once");
+			RemoteConnections.get(h.getLevel()).removeChannel(channel, owner.getUUID());
+		})
+		.thenSucceed();
+	}
+
+	/** Breaking A's link connector cuts B off: B's terminal goes back to 0. */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 800)
+	public void breakingLinkEmptiesBaseWithoutConnector(GameTestHelper h) {
+		FakePlayer owner = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "noconn-break-test"));
+		UUID channel = channel(h, owner);
+		buildLocal(h, A_CHEST, A_CONNECTOR, A_TERMINAL, A_LINK, channel, new ItemStack(Items.DIAMOND, 10));
+		buildBare(h, B_LINK, channel);
+		StorageTerminalBlockEntity b = terminal(h, B_LINK.above());
+		h.startSequence()
+		.thenWaitUntil(() -> eq(terminalCount(b, Items.DIAMOND), 10L, "B sees A's diamonds"))
+		.thenExecute(() -> h.setBlock(A_LINK, Blocks.AIR))
+		.thenWaitUntil(() -> eq(terminalCount(b, Items.DIAMOND), 0L, "B sees nothing once A's link connector is gone"))
+		.thenExecute(() -> {
+			eq(terminalCount(terminal(h, A_TERMINAL), Items.DIAMOND), 10L, "A still sees its own diamonds");
+			RemoteConnections.get(h.getLevel()).removeChannel(channel, owner.getUUID());
 		})
 		.thenSucceed();
 	}

@@ -1,5 +1,7 @@
 package com.obscura.storage.tile;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraftforge.items.IItemHandler;
@@ -24,6 +26,8 @@ import com.obscura.storage.Content;
 import com.obscura.storage.block.InventoryCableConnectorBlock;
 import com.obscura.storage.gui.InventoryLinkMenu;
 import com.obscura.storage.util.IInventoryLink;
+import com.obscura.storage.util.IProxy;
+import com.obscura.storage.util.MergedStorage;
 import com.obscura.storage.util.NetworkChanges;
 import com.obscura.storage.util.RemoteConnections;
 import com.obscura.storage.util.RemoteConnections.Channel;
@@ -89,6 +93,38 @@ public class InventoryCableConnectorBlockEntity extends AbstractInventoryCableCo
 	@Override
 	protected IInventoryLink getLink() {
 		return isLinkMode() ? this : null;
+	}
+
+	/**
+	 * A link end with no Inventory Connector on its cables merges the local inventories of every network its channel
+	 * reaches, like the merge of {@link InventoryConnectorBlockEntity}. A network whose own inventories lead back here
+	 * (a connector of it facing this one) is left out, so the storage can't contain itself.
+	 */
+	@Override
+	protected void fillLinkStorage(MergedStorage into) {
+		if(channel == null || !(level instanceof ServerLevel sl))return;
+		Channel chn = RemoteConnections.get(sl).getChannel(channel);
+		if(chn == null)return;
+		List<InventoryConnectorBlockEntity> direct = new ArrayList<>();
+		for (IInventoryLink other : chn.findOthers(sl, worldPosition, beaconLevel)) {
+			InventoryConnectorBlockEntity net = other.getLinkedNetwork();
+			if(net != null && !net.isRemoved())direct.add(net);
+		}
+		for (InventoryConnectorBlockEntity net : InventoryConnectorBlockEntity.reachableFrom(direct)) {
+			if(!leadsTo(net.getLocalView(), into, 0))into.add(net.getLocalView());
+		}
+	}
+
+	private boolean leadsTo(IItemHandler st, MergedStorage target, int depth) {
+		if(st == this)return true;
+		IItemHandler r = IProxy.resolve(st);
+		if(r == target)return true;
+		if(depth < 4 && r instanceof MergedStorage m) {
+			for (IItemHandler part : m.getStorages()) {
+				if(leadsTo(part, target, depth + 1))return true;
+			}
+		}
+		return false;
 	}
 
 	public static int calcBeaconLevel(Level world, int x, int y, int z) {

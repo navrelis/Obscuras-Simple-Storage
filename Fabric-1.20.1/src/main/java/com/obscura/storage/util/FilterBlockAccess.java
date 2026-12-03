@@ -17,12 +17,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 
 import com.obscura.storage.block.IInventoryCable;
 import com.obscura.storage.doctor.NetworkDoctor;
 import com.obscura.storage.doctor.NetworkStats;
 import com.obscura.storage.tile.AbstractFilterBlockEntity;
+import com.obscura.storage.tile.AbstractInventoryCableConnectorBlockEntity;
 import com.obscura.storage.tile.InventoryConnectorBlockEntity;
 
 /**
@@ -64,8 +66,8 @@ public final class FilterBlockAccess {
 	private Level level;
 	private BlockPos self, pos;
 	private Direction side;
-	/** The connector the cables at {@link #pos} lead to, as of {@link #lookupTime}. */
-	private InventoryConnectorBlockEntity connector;
+	/** The connector the cables at {@link #pos} lead to, as of {@link #lookupTime} (see {@link AbstractFilterBlockEntity#findConnector}). */
+	private BlockEntity connector;
 	private boolean lookedUp;
 	private long lookupTime, lookupGeneration;
 	/** What {@link #resolve()} found, null when nothing. */
@@ -124,7 +126,9 @@ public final class FilterBlockAccess {
 				connector = AbstractFilterBlockEntity.findConnector(level, self, pos);
 			}
 			// Asked every time, the connector found earlier may stand in a chunk that was unloaded since
-			if (connector != null && level.isLoaded(connector.getBlockPos()))storage = connector.getNetworkStorage();
+			if (connector != null && level.isLoaded(connector.getBlockPos())) {
+				storage = connector instanceof InventoryConnectorBlockEntity c ? c.getNetworkStorage() : ((AbstractInventoryCableConnectorBlockEntity) connector).getLinkStorage();
+			}
 			return storage != null;
 		}
 		invalidate();

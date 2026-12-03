@@ -71,6 +71,8 @@ public class LevelEmitterBlockEntity extends BlockEntity implements TickableServ
 			scanned = true;
 			if(state.getBlock() instanceof IInventoryCable) {
 				top = null;
+				// A channel-linked cable connector without an Inventory Connector serves the linked networks itself
+				AbstractInventoryCableConnectorBlockEntity linkEnd = null;
 				toCheck.add(up);
 				while(!toCheck.isEmpty()) {
 					BlockPos cp = toCheck.pop();
@@ -85,6 +87,7 @@ public class LevelEmitterBlockEntity extends BlockEntity implements TickableServ
 								}
 								break;
 							}
+							if(linkEnd == null)linkEnd = AbstractInventoryCableConnectorBlockEntity.linkEndAt(level, state, cp);
 							if(state.getBlock() instanceof IInventoryCable) {
 								toCheck.addAll(((IInventoryCable)state.getBlock()).next(level, state, cp));
 							}
@@ -92,6 +95,7 @@ public class LevelEmitterBlockEntity extends BlockEntity implements TickableServ
 						if(checkedBlocks.size() > StorageMod.CONFIG.invConnectorMaxCables)break;
 					}
 				}
+				if(top == null && linkEnd != null)top = linkEnd.getLinkStorage();
 				toCheck.clear();
 				checkedBlocks.clear();
 			} else {

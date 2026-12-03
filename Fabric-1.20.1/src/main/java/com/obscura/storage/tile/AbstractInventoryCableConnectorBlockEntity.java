@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -38,6 +39,7 @@ import com.obscura.storage.util.FrameLabels;
 import com.obscura.storage.util.LabelledStorage;
 import com.obscura.storage.util.IInventoryLink;
 import com.obscura.storage.util.IProxy;
+import com.obscura.storage.util.MergedStorage;
 import com.obscura.storage.util.NetworkChanges;
 import com.obscura.storage.util.Priority;
 import com.obscura.storage.util.TickerUtil.TickableServer;
@@ -54,6 +56,9 @@ public class AbstractInventoryCableConnectorBlockEntity extends PaintedBlockEnti
 	private final Set<BlockPos> checkedBlocks = new HashSet<>();
 	private long lastScan, lastGeneration;
 	private boolean scanned;
+	/** What this connector serves as a link end with no Inventory Connector on its cables, empty otherwise. */
+	private final MergedStorage linkStorage = new MergedStorage();
+	private boolean linkOnly;
 
 	public AbstractInventoryCableConnectorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -136,9 +141,37 @@ public class AbstractInventoryCableConnectorBlockEntity extends PaintedBlockEnti
 		}
 		// What this connector points at may have changed with the block change that got us here, so have the network read it again
 		if(changed && found != null)found.requestRescan();
+		// A link end with no Inventory Connector serves what its channel reaches itself, like on 1.21.1
+		linkStorage.clear();
+		linkOnly = found == null && link != null;
+		if(linkOnly) {
+			fillLinkStorage(linkStorage);
+			masterW = linkStorage;
+		}
 	}
 
 	protected void initLinv() {
+	}
+
+	/** Fills the storage of a link end with no Inventory Connector on its cables, see {@link #getLinkStorage}. */
+	protected void fillLinkStorage(MergedStorage into) {
+	}
+
+	/**
+	 * What a channel-linked connector with no Inventory Connector on its cables serves: the local inventories of the
+	 * networks its channel reaches. Null for any other connector. Cable walkers use it when they find no Inventory Connector.
+	 */
+	public MergedStorage getLinkStorage() {
+		return linkOnly && !isRemoved() ? linkStorage : null;
+	}
+
+	/**
+	 * The connector at {@code pos} when it is a link end with no Inventory Connector on its cables (see
+	 * {@link #getLinkStorage}), else null. Only cable connector blocks are looked up.
+	 */
+	public static AbstractInventoryCableConnectorBlockEntity linkEndAt(Level level, BlockState state, BlockPos pos) {
+		if(!(state.getBlock() instanceof InventoryCableConnectorBlock))return null;
+		return level.getBlockEntity(pos) instanceof AbstractInventoryCableConnectorBlockEntity c && c.getLinkStorage() != null ? c : null;
 	}
 
 	/** The Inventory Connector whose network this connector works for, null when no connector is reachable over the cables. */

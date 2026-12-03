@@ -76,6 +76,8 @@ public class InventoryInterfaceBlockEntity extends BlockEntity implements Tickab
 		Set<BlockPos> checked = new HashSet<>();
 		toCheck.push(worldPosition);
 		checked.add(worldPosition);
+		// A channel-linked cable connector without an Inventory Connector serves the linked networks itself
+		AbstractInventoryCableConnectorBlockEntity linkEnd = null;
 
 		while (!toCheck.isEmpty() && checked.size() <= Config.get().invConnectorMaxCables) {
 			BlockPos current = toCheck.pop();
@@ -90,12 +92,13 @@ public class InventoryInterfaceBlockEntity extends BlockEntity implements Tickab
 						return connector.getInventory();
 					}
 				}
+				if (linkEnd == null) linkEnd = AbstractInventoryCableConnectorBlockEntity.linkEndAt(level, state, next);
 				if (state.getBlock() instanceof IInventoryCable cable) {
 					toCheck.addAll(cable.next(level, state, next));
 				}
 			}
 		}
-		return null;
+		return linkEnd != null ? linkEnd.getLinkStorage() : null;
 	}
 
 	/**

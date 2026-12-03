@@ -5,12 +5,12 @@ Developed and maintained by **Navrelis**. Mod id: `obscuras_storage`.
 ### Supported versions
 | Minecraft | Loader | Jar |
 | --- | --- | --- |
-| 1.21.1 | Fabric | `obscuras_simple_storage-fabric-mc1.21.1-v5.1.3.jar` |
-| 1.21.1 | NeoForge | `obscuras_simple_storage-neoforge-mc1.21.1-v5.1.3.jar` |
-| 1.20.1 | Fabric | `obscuras_simple_storage-fabric-mc1.20.1-v5.1.2.jar` |
-| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `obscuras_simple_storage-forge-mc1.20.1-v5.1.2.jar` |
+| 1.21.1 | Fabric | `obscuras_simple_storage-fabric-mc1.21.1-v5.1.4.jar` |
+| 1.21.1 | NeoForge | `obscuras_simple_storage-neoforge-mc1.21.1-v5.1.4.jar` |
+| 1.20.1 | Fabric | `obscuras_simple_storage-fabric-mc1.20.1-v5.1.4.jar` |
+| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `obscuras_simple_storage-forge-mc1.20.1-v5.1.4.jar` |
 
-All four builds have the same features and balance. Only the two 1.21.1 builds get the v5.1.3 fixes; the 1.20.1 builds stay at v5.1.2. The server and the clients must run the same version.
+All four builds have the same features and balance. The v5.1.3 fixes are only in the two 1.21.1 builds. The server and the clients must run the same version.
 
 ### New in v5.1.0
 - **Ejector**: takes matching items out of the storage and drops them in front of it, like a dropper. Needs redstone, with a Continuous and a Pulse mode.
@@ -85,7 +85,7 @@ Each loader is its own Gradle project; the loader-agnostic code lives in `Common
 | `Fabric-1.20.1` | `gradlew.bat build` | `gradlew.bat runGametest` |
 | `Forge-1.20.1` | `gradlew.bat build` | `gradlew.bat runGameTestServer`, and `gradlew.bat -PneoForge runGameTestServer` for NeoForge 1.20.1 |
 
-The jars are written to each project's `build/libs/` (for example `obscuras_simple_storage-fabric-mc1.21.1-v5.1.3.jar`; ignore the `-sources` jar). GameTests are not part of the release jars. `gradlew.bat runClient` starts a dev client.
+The jars are written to each project's `build/libs/` (for example `obscuras_simple_storage-fabric-mc1.21.1-v5.1.4.jar`; ignore the `-sources` jar). GameTests are not part of the release jars. `gradlew.bat runClient` starts a dev client.
 
 To build, test and collect all four release jars in one go, run the release script with PowerShell 7:
 

@@ -110,6 +110,8 @@ public abstract class AbstractInventoryHopperBlockEntity extends BlockEntity imp
 		checkedBlocks.add(worldPosition);
 		toCheck.add(start);
 		Storage<ItemVariant> found = null;
+		// A channel-linked cable connector without an Inventory Connector serves the linked networks itself
+		AbstractInventoryCableConnectorBlockEntity linkEnd = null;
 		while(!toCheck.isEmpty()) {
 			BlockPos cp = toCheck.pop();
 			if(!checkedBlocks.contains(cp)) {
@@ -123,6 +125,7 @@ public abstract class AbstractInventoryHopperBlockEntity extends BlockEntity imp
 						}
 						break;
 					}
+					if(linkEnd == null)linkEnd = AbstractInventoryCableConnectorBlockEntity.linkEndAt(level, state, cp);
 					if(state.getBlock() instanceof IInventoryCable) {
 						toCheck.addAll(((IInventoryCable)state.getBlock()).next(level, state, cp));
 					}
@@ -130,6 +133,7 @@ public abstract class AbstractInventoryHopperBlockEntity extends BlockEntity imp
 				if(checkedBlocks.size() > StorageMod.CONFIG.invConnectorMaxCables)break;
 			}
 		}
+		if(found == null && linkEnd != null)found = linkEnd.getLinkStorage();
 		return found;
 	}
 

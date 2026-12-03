@@ -322,6 +322,28 @@ public class InventoryConnectorBlockEntity extends BlockEntity implements Tickab
 	}
 
 	/**
+	 * Every network a link end without a network of its own reaches: the {@code direct} ones its channel reaches and
+	 * every network reachable over their links, each once.
+	 */
+	static List<InventoryConnectorBlockEntity> reachableFrom(List<InventoryConnectorBlockEntity> direct) {
+		Set<InventoryConnectorBlockEntity> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+		List<InventoryConnectorBlockEntity> out = new ArrayList<>();
+		for (InventoryConnectorBlockEntity d : direct) {
+			if(!seen.add(d))continue;
+			out.add(d);
+			for (InventoryConnectorBlockEntity o : LinkGraph.reachable(d, InventoryConnectorBlockEntity::linkedNetworks)) {
+				if(seen.add(o))out.add(o);
+			}
+		}
+		return out;
+	}
+
+	/** What this network provides over Inventory Links, see {@link LocalView}. */
+	LocalView getLocalView() {
+		return localView;
+	}
+
+	/**
 	 * The networks the Inventory Link ends of this network reach directly. Links work both ways, so every end of a
 	 * channel sees the same ends; {@link LinkGraph} walks them without visiting a network twice.
 	 */
