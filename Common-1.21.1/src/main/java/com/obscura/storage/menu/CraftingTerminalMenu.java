@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerListener;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.ResultSlot;
@@ -60,7 +61,15 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 	}
 
 	public CraftingTerminalMenu(int id, Inventory inv, CraftingTerminalBlockEntity te) {
-		super(Content.craftingTerminalMenu.get(), id, inv, te);
+		this(Content.craftingTerminalMenu.get(), id, inv, te);
+	}
+
+	public CraftingTerminalMenu(int id, Inventory inv) {
+		this(Content.craftingTerminalMenu.get(), id, inv);
+	}
+
+	protected CraftingTerminalMenu(MenuType<?> type, int id, Inventory inv, CraftingTerminalBlockEntity te) {
+		super(type, id, inv, te);
 		craftMatrix = te.getCraftingInv();
 		craftResult = te.getCraftResult();
 		init();
@@ -68,8 +77,8 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 		te.registerCrafting(this);
 	}
 
-	public CraftingTerminalMenu(int id, Inventory inv) {
-		super(Content.craftingTerminalMenu.get(), id, inv);
+	protected CraftingTerminalMenu(MenuType<?> type, int id, Inventory inv) {
+		super(type, id, inv);
 		craftMatrix = new TransientCraftingContainer(this, 3, 3);
 		craftResult = new ResultContainer();
 		init();

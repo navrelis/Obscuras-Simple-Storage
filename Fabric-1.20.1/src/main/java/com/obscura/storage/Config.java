@@ -16,7 +16,7 @@ import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.Excluded;
 import me.shedaniel.autoconfig.annotation.ConfigEntry.Gui.Tooltip;
 
-@me.shedaniel.autoconfig.annotation.Config(name = "obscuras_storage")
+@me.shedaniel.autoconfig.annotation.Config(name = "simple_storage_remastered")
 public class Config implements ConfigData {
 	/**
 	 * 0 = config file written before versioning existed (the key is missing). Raised to
@@ -40,6 +40,8 @@ public class Config implements ConfigData {
 	public int invLinkBeaconLvl = 0, invLinkBeaconRange = 4096, invLinkBeaconLvlSameDim = 1, invLinkBeaconLvlCrossDim = 3;
 	public List<String> blockedBlocks = new ArrayList<>(Arrays.asList("create:belt"));
 	public List<String> blockedMods = new ArrayList<>();
+	/** Machines the Inventory Connector never treats as storage, on top of the block tag #simple_storage_remastered:not_storage. */
+	public List<String> notStorageBlocks = new ArrayList<>();
 	/** Pick-block (middle click) pulls a block missing from the inventory out of storage through a carried wireless terminal. */
 	@Tooltip
 	public boolean buildersReachEnabled = true;
@@ -168,6 +170,7 @@ public class Config implements ConfigData {
 	private void reloadConfig() {
 		StorageMod.multiblockInvs = multiblockInv.stream().map(ResourceLocation::tryParse).filter(e -> e != null).map(id -> BuiltInRegistries.BLOCK.get(id)).filter(e -> e != null && e != Blocks.AIR).collect(Collectors.toSet());
 		StorageMod.blockedBlocks = blockedBlocks.stream().map(ResourceLocation::tryParse).filter(e -> e != null).map(id -> BuiltInRegistries.BLOCK.get(id)).filter(e -> e != null && e != Blocks.AIR).collect(Collectors.toSet());
+		StorageMod.notStorageBlocks = notStorageBlocks.stream().map(ResourceLocation::tryParse).filter(e -> e != null).map(id -> BuiltInRegistries.BLOCK.get(id)).filter(e -> e != null && e != Blocks.AIR).collect(Collectors.toSet());
 	}
 
 	public static Set<Block> getMultiblockInvs() {
@@ -178,6 +181,16 @@ public class Config implements ConfigData {
 	public Set<Block> getBlockedBlocks() {
 		if(StorageMod.blockedBlocks == null)StorageMod.CONFIG.reloadConfig();
 		return StorageMod.blockedBlocks;
+	}
+
+	public Set<Block> getNotStorageBlocks() {
+		if(StorageMod.notStorageBlocks == null)StorageMod.CONFIG.reloadConfig();
+		return StorageMod.notStorageBlocks;
+	}
+
+	/** The notStorageBlocks option as written (block ids), see {@link #getNotStorageBlocks()} for the resolved blocks. */
+	public List<String> getNotStorageBlockIds() {
+		return notStorageBlocks;
 	}
 
 	public List<String> getBlockedMods() {

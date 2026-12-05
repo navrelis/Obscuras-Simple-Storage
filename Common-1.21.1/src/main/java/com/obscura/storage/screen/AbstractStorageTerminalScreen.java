@@ -130,6 +130,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	private Comparator<StoredItemStack> sortComp;
 	private Object2IntMap<StoredItemStack> ghostSortMap = new Object2IntOpenHashMap<>();
 	protected PopupMenuManager popup = new PopupMenuManager(this);
+	/** v6.0 FLUID: Items/Fluids tabs, fluid grid, XP buttons. */
+	protected final TerminalFluidView fluidView = new TerminalFluidView(this, menu);
 
 	public AbstractStorageTerminalScreen(T screenContainer, Inventory inv, Component titleIn, int textureSlotCount, int guiHeight, int slotStartX, int slotStartY) {
 		super(screenContainer, inv, titleIn);
@@ -214,7 +216,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		}
 		inventoryLabelY = imageHeight - 92;
 		super.init();
-		this.searchField = new EditBox(getFont(), this.leftPos + 82, this.topPos + 6, 89, this.getFont().lineHeight, Component.translatable("narrator.obscuras_storage.terminal_search"));
+		this.searchField = new EditBox(getFont(), this.leftPos + 82, this.topPos + 6, 89, this.getFont().lineHeight, Component.translatable("narrator.simple_storage_remastered.terminal_search"));
 		this.searchField.setMaxLength(100);
 		this.searchField.setBordered(false);
 		this.searchField.setVisible(true);
@@ -223,7 +225,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		searchLast = "";
 		lastSeenQuery = "";
 		addWidget(searchField);
-		buttonSortingType = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5, Component.translatable("narrator.obscuras_storage.terminal_sort"), "sort", SortingTypes.VALUES, n -> {
+		buttonSortingType = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5, Component.translatable("narrator.simple_storage_remastered.terminal_sort"), "sort", SortingTypes.VALUES, n -> {
 			comparator = n.create(comparator.isReversed());
 			buttonSortingType.setState(n);
 			sendUpdate();
@@ -239,7 +241,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			case ITEM_GROUP -> "icons/sort_item_group";
 		});
 		buttonDirection = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18).
-				name(Component.translatable("narrator.obscuras_storage.terminal_sort_rev")).
+				name(Component.translatable("narrator.simple_storage_remastered.terminal_sort_rev")).
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/sort_desc")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/sort_asc")).
 				build(n -> {
@@ -249,13 +251,13 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 					refreshItemList = true;
 				}));
 		buttonSearchType = addRenderableWidget(new TerminalSearchModeButton(leftPos - 18, topPos + 5 + 18*2, popup, IAutoFillTerminal.hasSync() || this instanceof CraftingTerminalScreen, this::sendUpdate));
-		buttonCtrlMode = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5 + 18*3, Component.translatable("narrator.obscuras_storage.terminal_control"), "control", ControllMode.VALUES, n -> {
+		buttonCtrlMode = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5 + 18*3, Component.translatable("narrator.simple_storage_remastered.terminal_control"), "control", ControllMode.VALUES, n -> {
 			controllMode = n.ordinal();
 			buttonCtrlMode.setState(n);
 			sendUpdate();
 		}));
 		buttonGhostMode = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18*4).
-				name(Component.translatable("narrator.obscuras_storage.terminal_ghost_items")).
+				name(Component.translatable("narrator.simple_storage_remastered.terminal_ghost_items")).
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_off")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_0")).
 				build(n -> {
@@ -263,9 +265,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 					buttonGhostMode.setState(n);
 					sendUpdate();
 				}));
-		buttonGhostMode.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.ghostMode_off")), Tooltip.create(Component.translatable("tooltip.obscuras_storage.ghostMode_on")));
+		buttonGhostMode.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.ghostMode_off")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.ghostMode_on")));
 		buttonTallMode = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18*5).
-				name(Component.translatable("narrator.obscuras_storage.terminal_tall_mode")).
+				name(Component.translatable("narrator.simple_storage_remastered.terminal_tall_mode")).
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/tall_terminal_off")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/tall_terminal_on")).
 				build(n -> {
@@ -274,12 +276,13 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 					sendUpdate();
 					init();
 				}));
-		buttonTallMode.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.tallMode_off")), Tooltip.create(Component.translatable("tooltip.obscuras_storage.tallMode_on")));
+		buttonTallMode.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.tallMode_off")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.tallMode_on")));
 		// Appended under Tall Mode, so no existing button moves (the Crafting Terminal re-lays them out)
 		buttonTidy = addRenderableWidget(new TidyButton(leftPos - 18, topPos + 5 + 18*6, menu));
 		buttonHighlight = addRenderableWidget(new HighlightNetworkButton(leftPos - 18, topPos + 5 + 18*7, this::highlightNetwork));
-		buttonSortingType.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.sorting_" + s.name().toLowerCase(Locale.ROOT)));
-		buttonCtrlMode.tooltipFactory = s -> Tooltip.create(Arrays.stream(I18n.get("tooltip.obscuras_storage.ctrlMode_" + s.name().toLowerCase(Locale.ROOT)).split("\\\\")).map(Component::literal).collect(ComponentJoiner.joining(Component.empty(), Component.literal("\n"))));
+		fluidView.init(w -> addRenderableWidget(w));
+		buttonSortingType.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.sorting_" + s.name().toLowerCase(Locale.ROOT)));
+		buttonCtrlMode.tooltipFactory = s -> Tooltip.create(Arrays.stream(I18n.get("tooltip.simple_storage_remastered.ctrlMode_" + s.name().toLowerCase(Locale.ROOT)).split("\\\\")).map(Component::literal).collect(ComponentJoiner.joining(Component.empty(), Component.literal("\n"))));
 		updateSearch();
 	}
 
@@ -494,50 +497,50 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 		searchField.render(st, mouseX, mouseY, partialTicks);
 
-		if(menu.beaconLvl >= 0) {
+		if(menu.beaconLvl >= 0 && showBeaconIcon()) {
 			int x = 176;
 			int y = 24 + rowCount * 18;
 			st.renderItem(new ItemStack(Items.BEACON), leftPos + x, topPos + y);
 
 			if(isHovering(x, y, 16, 16, mouseX, mouseY)) {
 				String info;
-				if(Config.get().wirelessTermBeaconLvlCrossDim != -1 && menu.beaconLvl >= Config.get().wirelessTermBeaconLvlCrossDim)info = "\\" + I18n.get("tooltip.obscuras_storage.terminal_beacon.anywhere");
-				else if(Config.get().wirelessTermBeaconLvl != -1 && menu.beaconLvl >= Config.get().wirelessTermBeaconLvl)info = "\\" + I18n.get("tooltip.obscuras_storage.terminal_beacon.sameDim");
+				if(Config.get().wirelessTermBeaconLvlCrossDim != -1 && menu.beaconLvl >= Config.get().wirelessTermBeaconLvlCrossDim)info = "\\" + I18n.get("tooltip.simple_storage_remastered.terminal_beacon.anywhere");
+				else if(Config.get().wirelessTermBeaconLvl != -1 && menu.beaconLvl >= Config.get().wirelessTermBeaconLvl)info = "\\" + I18n.get("tooltip.simple_storage_remastered.terminal_beacon.sameDim");
 				else info = "";
-				st.renderComponentTooltip(font, Arrays.stream(I18n.get("tooltip.obscuras_storage.terminal_beacon", menu.beaconLvl, info).split("\\\\")).map(Component::literal).collect(Collectors.toList()), mouseX, mouseY);
+				st.renderComponentTooltip(font, Arrays.stream(I18n.get("tooltip.simple_storage_remastered.terminal_beacon", menu.beaconLvl, info).split("\\\\")).map(Component::literal).collect(Collectors.toList()), mouseX, mouseY);
 			}
 		}
 		if(isHovering(176, 4, 16, 10, mouseX, mouseY)) {
 			st.renderComponentTooltip(font, List.of(
-					Component.translatable("tooltip.obscuras_storage.terminal_stat.slots",
+					Component.translatable("tooltip.simple_storage_remastered.terminal_stat.slots",
 							menu.slotCount == Short.MAX_VALUE ?
-									Component.translatable("tooltip.obscuras_storage.terminal_stat.alot") : menu.slotCount
+									Component.translatable("tooltip.simple_storage_remastered.terminal_stat.alot") : menu.slotCount
 							),
-					Component.translatable("tooltip.obscuras_storage.terminal_stat.free",
+					Component.translatable("tooltip.simple_storage_remastered.terminal_stat.free",
 							menu.freeCount == Short.MAX_VALUE ?
-									Component.translatable("tooltip.obscuras_storage.terminal_stat.alot") : menu.freeCount,
+									Component.translatable("tooltip.simple_storage_remastered.terminal_stat.alot") : menu.freeCount,
 									menu.freeCount == Short.MAX_VALUE || menu.slotCount == Short.MAX_VALUE ?
 											"?" : Math.round(menu.freeCount / (float) menu.slotCount * 100)
 							),
-					Component.translatable("tooltip.obscuras_storage.terminal_stat.unique", menu.itemList.size())
+					Component.translatable("tooltip.simple_storage_remastered.terminal_stat.unique", menu.itemList.size())
 					), mouseX, mouseY);
 		}
 		if (popup.render(st, font, mouseX, mouseY)) {
 			if (this.menu.getCarried().isEmpty() && slotIDUnderMouse != -1) {
 				SlotStorage slot = getMenu().storageSlotList.get(slotIDUnderMouse);
 				if(slot.stack != null) {
-					Component locateHint = ItemLocator.isEnabled() ? Component.translatable("tooltip.obscuras_storage.locate_hint").withStyle(ChatFormatting.DARK_GRAY) : null;
+					Component locateHint = ItemLocator.isEnabled() ? Component.translatable("tooltip.simple_storage_remastered.locate_hint").withStyle(ChatFormatting.DARK_GRAY) : null;
 					List<Component> extra = new ArrayList<>(2);
 					if (slot.stack.getQuantity() > 9999) {
-						extra.add(Component.translatable("tooltip.obscuras_storage.amount", slot.stack.getQuantity()));
+						extra.add(Component.translatable("tooltip.simple_storage_remastered.amount", slot.stack.getQuantity()));
 					}
 					if (locateHint != null)extra.add(locateHint);
 					ClientUtil.setTooltip(extra.toArray(Component[]::new));
 					try {
 						st.renderTooltip(font, slot.stack.getQuantity() == 0 ? slot.stack.getStack() : slot.stack.getActualStack(), mouseX, mouseY);
 					} catch (IllegalStateException e) {
-						if (locateHint != null)ClientUtil.setTooltip(Component.translatable("tooltip.obscuras_storage.amount", slot.stack.getQuantity()), locateHint);
-						else ClientUtil.setTooltip(Component.translatable("tooltip.obscuras_storage.amount", slot.stack.getQuantity()));
+						if (locateHint != null)ClientUtil.setTooltip(Component.translatable("tooltip.simple_storage_remastered.amount", slot.stack.getQuantity()), locateHint);
+						else ClientUtil.setTooltip(Component.translatable("tooltip.simple_storage_remastered.amount", slot.stack.getQuantity()));
 						st.renderTooltip(font, slot.stack.getStack(), mouseX, mouseY);//Render with stack size 1
 					}
 					ClientUtil.setTooltip();
@@ -546,6 +549,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				this.renderTooltip(st, mouseX, mouseY);
 			}
 		} else clearTooltipForNextRenderPass();
+		fluidView.renderOverlay(st, mouseX, mouseY);
 	}
 
 	@Override
@@ -553,6 +557,10 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		super.renderLabels(st, mouseX, mouseY);
 		st.drawString(font, "i", 180, 6, 4210752, false);
 		st.pose().pushPose();
+		if (fluidView.isActive()) {
+			fluidView.drawSlots(st, mouseX, mouseY);
+			slotIDUnderMouse = -1;
+		} else
 		slotIDUnderMouse = drawSlots(st, mouseX, mouseY);
 		st.pose().popPose();
 	}
@@ -621,12 +629,13 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
 		if (popup.mouseClick(mouseX, mouseY, mouseButton))return true;
+		if (fluidView.isActive() && fluidView.mouseClicked(mouseX, mouseY))return true;
 		if (slotIDUnderMouse > -1 && mouseButton == 0 && hasAltDown() && menu.getCarried().isEmpty() && ItemLocator.isEnabled()) {
 			// Item Locator. Alt is not used by any control mode, a carried stack keeps the normal insert click.
 			StoredItemStack stack = getMenu().getSlotByID(slotIDUnderMouse).stack;
 			if (stack != null) {
 				if (stack.getQuantity() <= 0) {
-					minecraft.player.displayClientMessage(Component.translatable("chat.obscuras_storage.locate.not_found", stack.getStack().getHoverName()).withStyle(ChatFormatting.RED), true);
+					minecraft.player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.locate.not_found", stack.getStack().getHoverName()).withStyle(ChatFormatting.RED), true);
 				} else if (ItemLocatorClient.tryStartRequest()) {
 					storageSlotClick(stack, SlotAction.LOCATE, false);
 				}
@@ -792,6 +801,11 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 	public abstract ResourceLocation getGui();
 
+	/** Whether the beacon range icon is drawn below the scroll bar. */
+	protected boolean showBeaconIcon() {
+		return true;
+	}
+
 	@Override
 	protected void renderBg(GuiGraphics st, float partialTicks, int mouseX, int mouseY) {
 		if(tallMode) {
@@ -865,5 +879,6 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	@Override
 	public void getExclusionAreas(Consumer<Box> consumer) {
 		consumer.accept(new Box(leftPos - 30, topPos, 30, imageHeight));
+		fluidView.getExclusionAreas(consumer);
 	}
 }

@@ -29,7 +29,7 @@ public class DisposalBlock extends AbstractFilterBlock {
 	public void appendHoverText(ItemStack stack, BlockGetter worldIn, List<Component> tooltip,
 			TooltipFlag flagIn) {
 		// Always visible, not only with Shift held
-		tooltip.add(Component.translatable("tooltip.obscuras_storage.disposal.warning").withStyle(ChatFormatting.RED));
+		tooltip.add(Component.translatable("tooltip.simple_storage_remastered.disposal.warning").withStyle(ChatFormatting.RED));
 		super.appendHoverText(stack, worldIn, tooltip, flagIn);
 	}
 }

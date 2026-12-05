@@ -72,7 +72,7 @@ public class InventoryConnectorBlock extends BaseEntityBlock implements IInvento
 			if(tile instanceof InventoryConnectorBlockEntity) {
 				InventoryConnectorBlockEntity te = (InventoryConnectorBlockEntity) tile;
 				UsageInfo usage = te.getUsage();
-				player.displayClientMessage(Component.translatable("chat.obscuras_storage.inventory_connector.free_slots", usage.free(), usage.all(), usage.blocks()), true);
+				player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.inventory_connector.free_slots", usage.free(), usage.all(), usage.blocks()), true);
 			}
 		}
 		return InteractionResult.SUCCESS;

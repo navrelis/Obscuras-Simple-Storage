@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 
-import com.obscura.storage.migration.LegacyIds;
 import com.obscura.storage.migration.LegacySavedData;
 import com.obscura.storage.platform.SavedDataFactory;
 
@@ -34,11 +33,13 @@ public class RemoteConnections extends SavedData {
 	public static final String PUBLIC_TAG = "public";
 	public static final String DISPLAY_NAME = "name";
 	public static final String OWNER_NAME = "owner_name";
-	/** Saved data name, stored as {@code <world>/data/obscuras_storage_rc.dat}. */
-	public static final String ID = "obscuras_storage_rc";
-	/** Name used before v5.0.0, see {@link #migrateLegacyFile}. */
-	public static final String LEGACY_ID = LegacyIds.OLD_NAMESPACE + "_rc";
-	private static final LegacySavedData LEGACY = new LegacySavedData(LEGACY_ID, ID);
+	/** Saved data name, stored as {@code <world>/data/simple_storage_remastered_rc.dat}. */
+	public static final String ID = "simple_storage_remastered_rc";
+	/** Name used by the old mod id {@code namespace} (v5.x, before v5.0.0 toms_storage), see {@link #migrateLegacyFile}. */
+	public static String legacyId(String namespace) {
+		return namespace + "_rc";
+	}
+	private static final LegacySavedData LEGACY = new LegacySavedData("_rc", ID);
 	private static final SavedDataFactory<RemoteConnections> FACTORY = new SavedDataFactory<>(RemoteConnections::new, RemoteConnections::new, ID);
 	private Map<UUID, Channel> connections = new HashMap<>();
 
@@ -69,7 +70,7 @@ public class RemoteConnections extends SavedData {
 	}
 
 	/**
-	 * Inventory Link channels saved by a version before v5.0.0 live in {@code toms_storage_rc.dat}. The
+	 * Inventory Link channels saved by an older version live in {@code obscuras_storage_rc.dat} (v5.x) or {@code toms_storage_rc.dat}; the newest one is used. The
 	 * file content never changed (UUIDs, names and flags only), so it is moved to the new name once.
 	 *
 	 * @param dataDir the overworld's saved data directory ({@code <world>/data})

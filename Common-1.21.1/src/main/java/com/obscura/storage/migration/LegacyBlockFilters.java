@@ -36,6 +36,7 @@ import com.obscura.storage.inventory.PlatformInventoryAccess;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 
@@ -43,7 +44,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
  * The Inventory Configurator settings of a world upgraded from Minecraft 1.20.1.
  *
  * <p>The 1.20.1 builds keep every block's filter in one saved data file,
- * {@code <world>/data/obscuras_storage_block_filters.dat} (before v5.0.0
+ * {@code <world>/data/simple_storage_remastered_block_filters.dat} (v5.x {@code obscuras_storage_block_filters.dat}, before v5.0.0
  * {@code toms_storage_block_filters.dat}): a list of {@code {dim, x, y, z, data}} where {@code data} is the
  * BlockFilter NBT (connected blocks, side, skip, priority, keep last and the filter item as a 1.20.1 item
  * stack). This build keeps the same BlockFilter NBT on the block entity itself (Fabric: a Cardinal Components
@@ -68,10 +69,14 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 public final class LegacyBlockFilters {
 	/** The 1.20.1 file (BlockFilterData.ID of the 1.20.1 builds). */
 	public static final String FILE_NAME = StorageMod.modid + "_block_filters.dat";
-	/** The same file as versions before v5.0.0 named it. */
-	public static final String LEGACY_FILE_NAME = LegacyIds.OLD_NAMESPACE + "_block_filters.dat";
+	/** The same file as an old mod id ({@link LegacyIds#OLD_NAMESPACES}) named it. */
+	public static String legacyFileName(String namespace) {
+		return namespace + "_block_filters.dat";
+	}
 	/** In the chunk NBT: positions (long array) whose 1.20.1 filter is used. The same on both loaders. */
 	public static final String USED_TAG = StorageMod.modid + ":used_1201_filters";
+	/** {@link #USED_TAG} without the namespace, to read the entry an old mod id wrote, see {@link #readUsed}. */
+	private static final String USED_PATH = ":used_1201_filters";
 
 	private static final Logger LOGGER = LogManager.getLogger(StorageMod.modid);
 	private static final String LIST_TAG = "filters";
@@ -130,7 +135,9 @@ public final class LegacyBlockFilters {
 		synchronized (LegacyBlockFilters.class) {
 			state = null;
 			Path file = dataDir.resolve(FILE_NAME);
-			if (!Files.isRegularFile(file))file = dataDir.resolve(LEGACY_FILE_NAME);
+			for (String ns : LegacyIds.OLD_NAMESPACES) {
+				if (!Files.isRegularFile(file))file = dataDir.resolve(legacyFileName(ns));
+			}
 			if (!Files.isRegularFile(file))return 0;
 			CompoundTag root;
 			try {
@@ -166,9 +173,26 @@ public final class LegacyBlockFilters {
 		}
 	}
 
+	/**
+	 * The positions in {@link #USED_TAG} and in the same entry under an old mod id (a chunk saved by v5.x
+	 * has {@code obscuras_storage:used_1201_filters}). Missing the old entry would put filters on their
+	 * blocks a second time, over settings changed since. The next save writes them all under the new key.
+	 */
+	public static long[] readUsed(CompoundTag tag) {
+		long[] used = tag.getLongArray(USED_TAG);
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			long[] old = tag.getLongArray(ns + USED_PATH);
+			if (old.length == 0)continue;
+			LongSet set = new LongOpenHashSet(used);
+			set.addAll(LongArrayList.wrap(old));
+			used = set.toLongArray();
+		}
+		return used;
+	}
+
 	/** The chunk NBT {@code tag} was read from disk and {@code chunk} made from it. Any thread. */
 	public static void onChunkRead(ResourceKey<Level> dim, ChunkAccess chunk, CompoundTag tag) {
-		long[] used = tag.getLongArray(USED_TAG);
+		long[] used = readUsed(tag);
 		if (used.length > 0)USED.put(unwrap(chunk), used);
 		if (state == null)return;
 		synchronized (LegacyBlockFilters.class) {

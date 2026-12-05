@@ -52,7 +52,7 @@ public class SearchModesTest {
 	@DisplayName("Every search button tooltip exists in en_us")
 	void tooltipKeys() throws IOException {
 		JsonObject en;
-		try (Reader r = Files.newBufferedReader(Paths.get("..", "Common-1.20.1", "src", "main", "resources", "assets", "obscuras_storage", "lang", "en_us.json"), StandardCharsets.UTF_8)) {
+		try (Reader r = Files.newBufferedReader(Paths.get("..", "Common-1.20.1", "src", "main", "resources", "assets", "simple_storage_remastered", "lang", "en_us.json"), StandardCharsets.UTF_8)) {
 			en = JsonParser.parseReader(r).getAsJsonObject();
 		}
 		for (int t = -1; t <= SearchModes.ALL; t++) {
@@ -60,7 +60,7 @@ public class SearchModesTest {
 		}
 		for (String k : new String[] {"opt.search_auto", "opt.search_keep", "opt.search_sync", "opt.search_smart", "recipe_book",
 				"terminal_stat.slots", "terminal_stat.free", "terminal_stat.unique", "terminal_stat.alot"}) {
-			assertTrue(en.has("tooltip.obscuras_storage." + k), k);
+			assertTrue(en.has("tooltip.simple_storage_remastered." + k), k);
 		}
 	}
 }

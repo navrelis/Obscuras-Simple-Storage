@@ -13,10 +13,11 @@ import net.minecraft.resources.ResourceLocation;
 import com.obscura.storage.StorageMod;
 
 /**
- * The ids this mod used before v5.0.0. Everything the mod registered, saved or synced used to live in
- * the {@value #OLD_NAMESPACE} namespace; since v5.0.0 it lives in {@link StorageMod#modid}. The paths
- * never changed, so an old id is always the new id with the old namespace; the only exception are the
- * few entries the Minecraft 1.20.1 builds registered under another path, see {@link #renamedPath}.
+ * The ids this mod used before v6.0.0. Everything the mod registered, saved or synced used to live in
+ * the {@value #TOMS_NAMESPACE} namespace (up to v4.x), then in {@value #OBSCURA_NAMESPACE} (v5.x); since
+ * v6.0.0 it lives in {@link StorageMod#modid}. The paths never changed, so an old id is always the new id
+ * with an old namespace; the only exception are the few entries the Minecraft 1.20.1 builds registered
+ * under another path, see {@link #renamedPath}.
  *
  * <p>Worlds written by an older version are loaded through registry aliases (NeoForge: the built-in
  * {@code DeferredRegister#addAlias}; Fabric: the {@code MappedRegistryMixin}), so every old id that is
@@ -25,22 +26,29 @@ import com.obscura.storage.StorageMod;
  * saved data and config file names, key binding names) are moved by the classes in this package.
  */
 public final class LegacyIds {
-	/** Namespace (mod id) used up to v4.x. Only ever read, never written. */
-	public static final String OLD_NAMESPACE = "toms_storage";
+	/** Namespace (mod id) used up to v4.x (Tom's Simple Storage). Only ever read, never written. */
+	public static final String TOMS_NAMESPACE = "toms_storage";
+	/** Namespace (mod id) used in v5.x (Obscura's Simple Storage). Only ever read, never written. */
+	public static final String OBSCURA_NAMESPACE = "obscuras_storage";
+	/**
+	 * Every old namespace, newest first. Where data exists under more than one old name, the newest one
+	 * is used: a world that went through v5 already moved its v4 data to the v5 name.
+	 */
+	public static final List<String> OLD_NAMESPACES = List.of(OBSCURA_NAMESPACE, TOMS_NAMESPACE);
 
 	/** The id of the block filter data (Cardinal Components key on Fabric, attachment type on NeoForge). */
 	public static final String BLOCK_FILTER_PATH = "block_filter";
 
 	private LegacyIds() {}
 
-	/** {@code toms_storage:<path>} */
-	public static ResourceLocation old(String path) {
-		return ResourceLocation.fromNamespaceAndPath(OLD_NAMESPACE, path);
+	/** {@code <namespace>:<path>} */
+	public static ResourceLocation old(String namespace, String path) {
+		return ResourceLocation.fromNamespaceAndPath(namespace, path);
 	}
 
-	/** Whether {@code id} is in the old namespace. Null safe. */
+	/** Whether {@code id} is in an old namespace. Null safe. */
 	public static boolean isOld(ResourceLocation id) {
-		return id != null && OLD_NAMESPACE.equals(id.getNamespace());
+		return id != null && OLD_NAMESPACES.contains(id.getNamespace());
 	}
 
 	/** The new id of an old one: same path, new namespace. Any other id is returned unchanged. */
@@ -48,12 +56,12 @@ public final class LegacyIds {
 		return isOld(id) ? ResourceLocation.fromNamespaceAndPath(StorageMod.modid, id.getPath()) : id;
 	}
 
-	/** {@code toms_storage:block_filter} as a string, the old NBT key of the block filter. */
-	public static String oldBlockFilterKey() {
-		return OLD_NAMESPACE + ":" + BLOCK_FILTER_PATH;
+	/** The old NBT keys of the block filter ({@code obscuras_storage:block_filter}, ...), newest first. */
+	public static List<String> oldBlockFilterKeys() {
+		return OLD_NAMESPACES.stream().map(ns -> ns + ":" + BLOCK_FILTER_PATH).toList();
 	}
 
-	/** {@code obscuras_storage:block_filter} as a string, the current NBT key of the block filter. */
+	/** {@code simple_storage_remastered:block_filter} as a string, the current NBT key of the block filter. */
 	public static String blockFilterKey() {
 		return StorageMod.modid + ":" + BLOCK_FILTER_PATH;
 	}
@@ -99,12 +107,12 @@ public final class LegacyIds {
 	}
 
 	/**
-	 * Whether a by-name lookup of {@code id} may have to be redirected: an id in the old namespace, or
+	 * Whether a by-name lookup of {@code id} may have to be redirected: an id in an old namespace, or
 	 * one of the renamed 1.20.1 paths in the mod's namespace. Cheap, for the registry hooks' fast path.
 	 */
 	public static boolean mayBeLegacy(ResourceLocation id) {
 		if (id == null)return false;
-		if (OLD_NAMESPACE.equals(id.getNamespace()))return true;
+		if (isOld(id))return true;
 		return StorageMod.modid.equals(id.getNamespace()) && RENAMED_PATHS.contains(id.getPath());
 	}
 }

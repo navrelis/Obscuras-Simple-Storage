@@ -79,7 +79,7 @@ public class StorageMod implements ModInitializer {
 	// Directly reference a log4j logger.
 	public static final Logger LOGGER = LogManager.getLogger();
 
-	public static final String modid = "obscuras_storage";
+	public static final String modid = "simple_storage_remastered";
 
 	public static final Gson gson = new GsonBuilder().create();
 	public static ConfigHolder<Config> configHolder = registerConfig();
@@ -92,6 +92,7 @@ public class StorageMod implements ModInitializer {
 
 	public static boolean polymorph;
 	public static volatile Set<Block> blockedBlocks;
+	public static volatile Set<Block> notStorageBlocks;
 
 	public StorageMod() {
 	}
@@ -108,7 +109,7 @@ public class StorageMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Obscura's Simple Storage Setup starting");
+		LOGGER.info("Simple Storage Remastered Setup starting");
 		Content.init();
 
 		Platform.DATA_COMPONENT_TYPES.runRegistration();
@@ -179,6 +180,7 @@ public class StorageMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> {
 			CONFIG = LOADED_CONFIG;
 			blockedBlocks = null;
+			notStorageBlocks = null;
 			// Worlds upgraded from Minecraft 1.20.1: before any world or player data is read
 			LegacyItemComponents.setRegistries(server.registryAccess());
 			LegacyBlockFilters.load(server.getWorldPath(LevelResource.ROOT).resolve("data"));
@@ -196,7 +198,7 @@ public class StorageMod implements ModInitializer {
 			LegacyBlockFilters.save();
 			LegacyItemComponents.setRegistries(null);
 		});
-		// Network Doctor: /obscuras_storage doctor ...
+		// Network Doctor: /simple_storage_remastered doctor ...
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> DoctorCommand.register(dispatcher));
 		// Tag contents change in place on /reload; tag filters cache their resolved item sets.
 		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> TagFilter.onTagsReloaded());
@@ -207,6 +209,8 @@ public class StorageMod implements ModInitializer {
 		// Shulker Dock: 27 slots while a box is docked, 0 otherwise (Fabric resizes the wrapper per lookup)
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> InventoryStorage.of(be.getInv(), side), Content.shulkerDockBE.get());
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> PlatformItemHandler.of(be), Content.invProxyBE.get());
+		// Fluid Connector: all tanks of its network as one storage
+		net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.getNetwork().storage(), Content.fluidConnectorBE.get());
 
 		ResourceLocation at = ResourceLocation.tryBuild(modid, "left_click_item_on_block");
 		ResourceLocation rl = ResourceLocation.tryBuild(modid, "use_item_first");
@@ -248,6 +252,7 @@ public class StorageMod implements ModInitializer {
 
 		configHolder.registerSaveListener((a, b) -> {
 			blockedBlocks = null;
+			notStorageBlocks = null;
 			return InteractionResult.PASS;
 		});
 

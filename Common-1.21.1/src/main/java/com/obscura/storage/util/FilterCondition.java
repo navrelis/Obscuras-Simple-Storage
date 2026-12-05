@@ -30,11 +30,11 @@ public enum FilterCondition {
 	}
 
 	public String nameKey() {
-		return "tooltip.obscuras_storage.condition." + id;
+		return "tooltip.simple_storage_remastered.condition." + id;
 	}
 
 	public String descKey() {
-		return "tooltip.obscuras_storage.condition." + id + ".desc";
+		return "tooltip.simple_storage_remastered.condition." + id + ".desc";
 	}
 
 	public static FilterCondition byIndex(int i) {

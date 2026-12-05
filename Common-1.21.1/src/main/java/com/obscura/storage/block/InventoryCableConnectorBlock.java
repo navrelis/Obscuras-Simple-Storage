@@ -290,7 +290,7 @@ public class InventoryCableConnectorBlock extends BaseEntityBlock implements IIn
 				player.openMenu(be);
 				return InteractionResult.SUCCESS;
 			} else {
-				player.displayClientMessage(Component.translatable("chat.obscuras_storage.inv_link_access_denied"), true);
+				player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.inv_link_access_denied"), true);
 				return InteractionResult.PASS;
 			}
 		}

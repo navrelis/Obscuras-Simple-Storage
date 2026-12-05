@@ -27,7 +27,7 @@ public abstract class AbstractFilterBlockScreen<T extends AbstractFilterBlockMen
 	/** @param texture file name of the sheet in textures/gui, without the extension */
 	protected AbstractFilterBlockScreen(T screenContainer, Inventory inv, Component titleIn, String texture) {
 		super(screenContainer, inv, titleIn);
-		this.gui = new ResourceLocation("obscuras_storage", "textures/gui/" + texture + ".png");
+		this.gui = new ResourceLocation("simple_storage_remastered", "textures/gui/" + texture + ".png");
 	}
 
 	@Override
@@ -54,11 +54,11 @@ public abstract class AbstractFilterBlockScreen<T extends AbstractFilterBlockMen
 	 * The next icon button of the column left of the panel. The caller sets its icon and tooltip
 	 * factories and its first state.
 	 *
-	 * @param narration key below narrator.obscuras_storage
+	 * @param narration key below narrator.simple_storage_remastered
 	 */
 	protected GuiButton addButton(String narration, OnPress pressable) {
 		GuiButton b = addRenderableWidget(new GuiButton(leftPos - 18, topPos + 5 + 18 * buttons++, 0, pressable));
-		b.setMessage(Component.translatable("narrator.obscuras_storage." + narration));
+		b.setMessage(Component.translatable("narrator.simple_storage_remastered." + narration));
 		return b;
 	}
 
@@ -68,12 +68,12 @@ public abstract class AbstractFilterBlockScreen<T extends AbstractFilterBlockMen
 	}
 
 	protected static ResourceLocation iconTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/" + id + ".png");
 	}
 
 	/** A button tooltip, lines separated by a backslash in the language file. */
 	protected static Tooltip tooltip(String key, Object... args) {
-		return Tooltip.create(Arrays.stream(I18n.get("tooltip.obscuras_storage." + key, args).split("\\\\")).map(Component::literal).collect(ComponentJoiner.joining(Component.empty(), Component.literal("\n"))));
+		return Tooltip.create(Arrays.stream(I18n.get("tooltip.simple_storage_remastered." + key, args).split("\\\\")).map(Component::literal).collect(ComponentJoiner.joining(Component.empty(), Component.literal("\n"))));
 	}
 
 	protected static String lower(Enum<?> e) {

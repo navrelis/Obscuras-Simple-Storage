@@ -260,7 +260,7 @@ public class HopperModesTest {
 	@DisplayName("All hopper mode texts have en_us entries")
 	void langKeys() throws IOException {
 		// Shared assets live in the Common project (tests run from the Fabric-1.21.1 directory)
-		Path lang = Path.of("../Common-1.21.1/src/main/resources/assets/obscuras_storage/lang/en_us.json");
+		Path lang = Path.of("../Common-1.21.1/src/main/resources/assets/simple_storage_remastered/lang/en_us.json");
 		JsonObject json;
 		try (Reader r = Files.newBufferedReader(lang, StandardCharsets.UTF_8)) {
 			json = JsonParser.parseReader(r).getAsJsonObject();
@@ -268,6 +268,6 @@ public class HopperModesTest {
 		for (HopperMode m : HopperMode.values())
 			assertNotNull(json.get(m.getTranslationKey()), m.getTranslationKey());
 		for (String k : List.of("hopper_status", "hopper_mode_amount", "hopper_mode_amount_no_filter", "inventory_hopper_modes"))
-			assertNotNull(json.get("tooltip.obscuras_storage." + k), k);
+			assertNotNull(json.get("tooltip.simple_storage_remastered." + k), k);
 	}
 }

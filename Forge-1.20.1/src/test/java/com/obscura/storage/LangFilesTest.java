@@ -30,7 +30,7 @@ import com.obscura.storage.migration.LegacyIds;
 /** The language files are read by vanilla's own (limited) formatter. */
 @DisplayName("Language files")
 public class LangFilesTest {
-	private static final Path LANG_DIR = Paths.get("..", "Common-1.20.1", "src", "main", "resources", "assets", "obscuras_storage", "lang");
+	private static final Path LANG_DIR = Paths.get("..", "Common-1.20.1", "src", "main", "resources", "assets", "simple_storage_remastered", "lang");
 	/** Every % in a string must be %s, %n$s or %%, vanilla's formatter knows nothing else (no %d). */
 	private static final Pattern PLACEHOLDER = Pattern.compile("%(?:\\d+\\$)?[a-zA-Z%]");
 
@@ -88,15 +88,15 @@ public class LangFilesTest {
 	void linkTooltipKeys() throws IOException {
 		JsonObject en = parseStrict(LANG_DIR.resolve("en_us.json"));
 		for (String k : new String[] {"", ".beacon", ".beacon0", ".beacon1", ".beacon2"}) {
-			assertTrue(en.has("tooltip.obscuras_storage.inventory_cable_connector_link" + k), k);
+			assertTrue(en.has("tooltip.simple_storage_remastered.inventory_cable_connector_link" + k), k);
 		}
-		assertEquals(1, en.get("tooltip.obscuras_storage.inventory_cable_connector_link.beacon1").getAsString().split("%s", -1).length - 1);
+		assertEquals(1, en.get("tooltip.simple_storage_remastered.inventory_cable_connector_link.beacon1").getAsString().split("%s", -1).length - 1);
 	}
 
 	@Test
 	@DisplayName("The Inventory Link label uses the 1.21.1 key in every language, the old key is gone")
 	void beaconLabelKey() throws IOException {
-		String key = "label.obscuras_storage.inventory_connector.beacon_level";
+		String key = "label.simple_storage_remastered.inventory_connector.beacon_level";
 		assertTrue(parseStrict(LANG_DIR.resolve("en_us.json")).has(key));
 		for (Path p : files()) {
 			JsonObject o = parseStrict(p);
@@ -110,7 +110,7 @@ public class LangFilesTest {
 	void menuTitleKeys() throws IOException {
 		JsonObject en = parseStrict(LANG_DIR.resolve("en_us.json"));
 		for (String k : new String[] {"storage_terminal", "crafting_terminal", "level_emitter", "inventory_connector", "filing_cabinet"}) {
-			assertTrue(en.has("menu.obscuras_storage." + k), k);
+			assertTrue(en.has("menu.simple_storage_remastered." + k), k);
 		}
 		for (Path p : files()) {
 			for (String k : parseStrict(p).keySet()) {
@@ -132,7 +132,7 @@ public class LangFilesTest {
 				String v = e.getValue().getAsString();
 				assertFalse(OLD_BRAND.matcher(v).find(), p.getFileName() + " " + e.getKey() + ": " + v);
 				assertFalse(OLD_BRAND.matcher(e.getKey()).find(), p.getFileName() + " " + e.getKey());
-				assertFalse(e.getKey().contains(LegacyIds.OLD_NAMESPACE), p.getFileName() + " " + e.getKey());
+				for (String ns : LegacyIds.OLD_NAMESPACES)assertFalse(e.getKey().contains(ns), p.getFileName() + " " + e.getKey());
 			}
 		}
 	}

@@ -82,16 +82,16 @@ public class ConditionFilterScreen extends AbstractFilteredScreen<ConditionFilte
 		tt.add(Component.translatable(c.nameKey()).withStyle(ChatFormatting.WHITE));
 		tt.add(Component.translatable(c.descKey()).withStyle(ChatFormatting.GRAY));
 		ChatFormatting color = state == ConditionFilterComponent.STATE_REQUIRED ? ChatFormatting.GREEN : state == ConditionFilterComponent.STATE_EXCLUDED ? ChatFormatting.RED : ChatFormatting.YELLOW;
-		tt.add(Component.translatable("tooltip.obscuras_storage.condition_state", Component.translatable(stateKey(state))).withStyle(color));
-		tt.add(Component.translatable("tooltip.obscuras_storage.condition_click").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+		tt.add(Component.translatable("tooltip.simple_storage_remastered.condition_state", Component.translatable(stateKey(state))).withStyle(color));
+		tt.add(Component.translatable("tooltip.simple_storage_remastered.condition_click").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 		return tt;
 	}
 
 	private static String stateKey(int state) {
 		return switch (state) {
-		case ConditionFilterComponent.STATE_REQUIRED -> "tooltip.obscuras_storage.condition_state.required";
-		case ConditionFilterComponent.STATE_EXCLUDED -> "tooltip.obscuras_storage.condition_state.excluded";
-		default -> "tooltip.obscuras_storage.condition_state.ignore";
+		case ConditionFilterComponent.STATE_REQUIRED -> "tooltip.simple_storage_remastered.condition_state.required";
+		case ConditionFilterComponent.STATE_EXCLUDED -> "tooltip.simple_storage_remastered.condition_state.excluded";
+		default -> "tooltip.simple_storage_remastered.condition_state.ignore";
 		};
 	}
 

@@ -118,6 +118,18 @@ public class ConfigMigrationTest {
 		assertEquals(2048, bad.invConnectorMaxCables, "out of range values are reset to the default");
 	}
 
+	@Test
+	@DisplayName("notStorageBlocks: empty by default, read from the config file, missing key in an old file stays empty")
+	void notStorageBlocks() {
+		assertEquals(java.util.List.of(), new Config().notStorageBlocks);
+		CommentedConfig cfg = new TomlParser().parse("notStorageBlocks = [\"minecraft:dropper\", \"mymod:crusher\"]");
+		Config.commonSpec.correct(cfg);
+		assertEquals(java.util.List.of("minecraft:dropper", "mymod:crusher"), cfg.get("notStorageBlocks"));
+		CommentedConfig old = new TomlParser().parse("blockedMods = [\"create\"]");
+		Config.commonSpec.correct(old);
+		assertEquals(java.util.List.of(), old.get("notStorageBlocks"));
+	}
+
 	private static Config readServer(String... lines) {
 		CommentedConfig cfg = new TomlParser().parse(String.join("\n", lines));
 		Config.serverSpec.correct(cfg);

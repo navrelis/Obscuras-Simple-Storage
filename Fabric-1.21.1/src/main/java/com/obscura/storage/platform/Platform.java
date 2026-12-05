@@ -60,7 +60,7 @@ public class Platform {
 
 	private static final ResourceKey<CreativeModeTab> ITEM_GROUP = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.tryBuild(StorageMod.modid, "tab"));
 
-	public static final CreativeModeTab STORAGE_MOD_TAB = FabricItemGroup.builder().title(Component.translatable("itemGroup.obscuras_storage.tab")).icon(() -> new ItemStack(Content.terminal.get())).displayItems((p, out) -> {
+	public static final CreativeModeTab STORAGE_MOD_TAB = FabricItemGroup.builder().title(Component.translatable("itemGroup.simple_storage_remastered.tab")).icon(() -> new ItemStack(Content.terminal.get())).displayItems((p, out) -> {
 		tabItems.forEach(out::accept);
 	}).build();
 
@@ -69,6 +69,8 @@ public class Platform {
 	}
 
 	public static boolean vivecraft = FabricLoader.getInstance().isModLoaded("vivecraft");
+	/** Open Parties and Claims, used only through compat/opac/OpacCompat. */
+	public static final boolean opac = FabricLoader.getInstance().isModLoaded("openpartiesandclaims");
 	/** How this loader finds the item inventory of a block, named by the Network Doctor. */
 	public static final String INVENTORY_API = "Fabric Transfer API (ItemStorage.SIDED)";
 

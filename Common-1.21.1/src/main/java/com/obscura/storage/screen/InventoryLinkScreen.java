@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -27,22 +28,26 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
 import com.obscura.storage.StorageMod;
+import com.obscura.storage.inventory.ChannelVisibility;
 import com.obscura.storage.menu.InventoryLinkMenu;
 import com.obscura.storage.menu.InventoryLinkMenu.LinkChannel;
 import com.obscura.storage.network.NetworkHandler;
 import com.obscura.storage.screen.widget.IconButton;
 import com.obscura.storage.screen.widget.ListWidget;
-import com.obscura.storage.screen.widget.ToggleButton;
+import com.obscura.storage.screen.widget.EnumCycleButton;
 import com.obscura.storage.util.IDataReceiver;
 
 public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMenu> implements IDataReceiver {
 	private static final ResourceLocation gui = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/inventory_link.png");
 	private static final ResourceLocation privateChannel = ResourceLocation.tryBuild(StorageMod.modid, "icons/lock_on");
 	private static final ResourceLocation publicChannel = ResourceLocation.tryBuild(StorageMod.modid, "icons/lock_off");
+	private static final ResourceLocation partyChannel = ResourceLocation.tryBuild(StorageMod.modid, "icons/lock_party");
 	private EditBox textF;
 	private Map<UUID, LinkChannel> connections = new HashMap<>();
 	private IconButton createBtn, deleteBtn;
-	private ToggleButton publicBtn;
+	private EnumCycleButton<ChannelVisibility> publicBtn;
+	/** Whether the server offers party channels (Open Parties and Claims is loaded there). */
+	private boolean partyAvailable;
 	private List<LinkChannel> sortedList = new ArrayList<>();
 	private ListHandler channelsList;
 	protected float currentScroll;
@@ -57,6 +62,7 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 	public void receive(CompoundTag tag) {
 		ListTag list = tag.getList("list", Tag.TAG_COMPOUND);
 		LinkChannel.loadAll(list, connections);
+		partyAvailable = tag.getBoolean("party");
 		if(tag.contains("selected")) {
 			var sel = tag.getUUID("selected");
 			var selC = connections.get(sel);
@@ -69,7 +75,7 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 		} else {
 			channelsList.setSelected(null);
 		}
-		Comparator<LinkChannel> cmp = Comparator.comparing(e -> e.publicChannel);
+		Comparator<LinkChannel> cmp = Comparator.comparing(e -> e.visibility);
 		cmp = cmp.thenComparing(e -> e.displayName);
 		sortedList = connections.values().stream().sorted(cmp).collect(Collectors.toList());
 		update();
@@ -85,7 +91,7 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 	@Override
 	protected void renderLabels(GuiGraphics st, int p_97809_, int p_97810_) {
 		st.drawString(font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
-		st.drawString(font, I18n.get("label.obscuras_storage.inventory_connector.beacon_level", menu.beaconLvl), this.titleLabelX, this.titleLabelY + 10, 4210752, false);
+		st.drawString(font, I18n.get("label.simple_storage_remastered.inventory_connector.beacon_level", menu.beaconLvl), this.titleLabelX, this.titleLabelY + 10, 4210752, false);
 	}
 
 	@Override
@@ -101,23 +107,26 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 		deleteBtn = addRenderableWidget(new IconButton(leftPos + 138, topPos + 24, Component.translatable(""), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
 			sendEdit(channelsList.getSelected(), null);
 		}));
-		publicBtn = addRenderableWidget(ToggleButton.builder(leftPos + 155, topPos + 24).
-				iconOff(privateChannel).
-				iconOn(publicChannel).
-				build(s -> {
-					var sel = channelsList.getSelected();
-					if(sel != null && sel.owner.equals(minecraft.player.getUUID())) {
-						sel.publicChannel = s;
-						sendEdit(sel, sel);
-					}
-				}));
-		publicBtn.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_link.private")), Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_link.public")));
+		publicBtn = addRenderableWidget(new EnumCycleButton<>(leftPos + 155, topPos + 24, Component.translatable("narrator.simple_storage_remastered.inv_link_visibility"), "", ChannelVisibility.VALUES, s -> {
+			// Party is skipped when the server has no party mod
+			ChannelVisibility next = publicBtn.getState().next(partyAvailable, hasShiftDown());
+			var sel = channelsList.getSelected();
+			if(sel == null) {
+				publicBtn.setState(next);
+			} else if(sel.owner.equals(minecraft.player.getUUID())) {
+				sel.visibility = next;
+				publicBtn.setState(next);
+				sendEdit(sel, sel);
+			}
+		}));
+		publicBtn.icon = InventoryLinkScreen::visibilityIcon;
+		publicBtn.tooltipFactory = v -> Tooltip.create(visibilityName(v));
 
 		channelsList = new ListHandler(leftPos + 12, topPos + 42);
 		channelsList.setList(() -> sortedList);
 		addRenderableWidget(channelsList);
 
-		textF = new EditBox(font, leftPos + 13, topPos + 28, 105, font.lineHeight, Component.translatable("narrator.obscuras_storage.inventory_link_channel"));
+		textF = new EditBox(font, leftPos + 13, topPos + 28, 105, font.lineHeight, Component.translatable("narrator.simple_storage_remastered.inventory_link_channel"));
 		textF.setMaxLength(50);
 		textF.setBordered(false);
 		textF.setVisible(true);
@@ -135,6 +144,18 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 		});
 		addRenderableWidget(textF);
 		update();
+	}
+
+	private static ResourceLocation visibilityIcon(ChannelVisibility v) {
+		return switch (v) {
+		case PUBLIC -> publicChannel;
+		case PARTY -> partyChannel;
+		case PRIVATE -> privateChannel;
+		};
+	}
+
+	private static Component visibilityName(ChannelVisibility v) {
+		return Component.translatable("tooltip.simple_storage_remastered.inv_link." + v.name().toLowerCase(Locale.ROOT));
 	}
 
 	private void sendEdit(LinkChannel id, LinkChannel ch) {
@@ -155,13 +176,13 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 		var sel = channelsList.getSelected();
 		if(sel != null) {
 			deleteBtn.active = true;
-			publicBtn.setState(sel.publicChannel);
+			publicBtn.setState(sel.visibility);
 			boolean owner = sel.owner.equals(minecraft.player.getUUID());
 			publicBtn.active = owner;
 			createBtn.active = false;
 		} else {
 			deleteBtn.active = false;
-			publicBtn.setState(false);
+			publicBtn.setState(ChannelVisibility.PRIVATE);
 			createBtn.active = !textF.getValue().trim().isEmpty();
 		}
 	}
@@ -216,11 +237,11 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 			List<Component> tt = new ArrayList<>();
 			if (!data.ownerName.isEmpty()) {
 				boolean owner = data.owner.equals(minecraft.player.getUUID());
-				tt.add(Component.translatable("tooltip.obscuras_storage.inventory_connector.channel.owner" + (owner ? ".self" : ""), data.ownerName));
+				tt.add(Component.translatable("tooltip.simple_storage_remastered.inventory_connector.channel.owner" + (owner ? ".self" : ""), data.ownerName));
 			} else {
-				tt.add(Component.translatable("tooltip.obscuras_storage.inventory_connector.channel.owner.unknown"));
+				tt.add(Component.translatable("tooltip.simple_storage_remastered.inventory_connector.channel.owner.unknown"));
 			}
-			tt.add(Component.translatable("tooltip.obscuras_storage.inv_link." + (data.publicChannel ? "public" : "private")));
+			tt.add(visibilityName(data.visibility));
 
 			graphics.renderTooltip(font, tt, Optional.empty(), mouseX, mouseY);
 		}
@@ -228,7 +249,7 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 		@Override
 		protected void renderEntry(GuiGraphics st, int x, int y, int width, int height, LinkChannel id, int mouseX,
 				int mouseY, float pt) {
-			st.blitSprite(id.publicChannel ? publicChannel : privateChannel, x + width - 16, y, 16, 16);
+			st.blitSprite(visibilityIcon(id.visibility), x + width - 16, y, 16, 16);
 		}
 
 		@Override

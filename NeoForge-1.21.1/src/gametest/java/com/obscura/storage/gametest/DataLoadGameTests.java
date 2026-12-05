@@ -48,8 +48,8 @@ public class DataLoadGameTests {
 		h.assertTrue(lootFiles > 0, "no loot table files found");
 		h.assertValueEqual(lootOwn, (long) lootFiles, "loaded loot tables vs loot table files");
 
-		h.assertTrue(BuiltInRegistries.BLOCK.getTag(StorageTags.TRIMS).map(t -> t.size() > 0).orElse(false), "block tag obscuras_storage:trims is empty");
-		h.assertTrue(BuiltInRegistries.BLOCK.getTag(StorageTags.INV_CONNECTOR_SKIP).isPresent(), "block tag obscuras_storage:inventory_connector_skip missing");
+		h.assertTrue(BuiltInRegistries.BLOCK.getTag(StorageTags.TRIMS).map(t -> t.size() > 0).orElse(false), "block tag simple_storage_remastered:trims is empty");
+		h.assertTrue(BuiltInRegistries.BLOCK.getTag(StorageTags.INV_CONNECTOR_SKIP).isPresent(), "block tag simple_storage_remastered:inventory_connector_skip missing");
 		h.succeed();
 	}
 }

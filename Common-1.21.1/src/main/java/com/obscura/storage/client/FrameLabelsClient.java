@@ -176,17 +176,17 @@ public final class FrameLabelsClient {
 		}
 		Component items = itemsText(l.items());
 		if (known && (flags & FrameLabels.CONNECTED) == 0) {
-			messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.label", items).withStyle(ChatFormatting.GRAY)
-					.append(" ").append(Component.translatable("tooltip.obscuras_storage.config_overlay.label.not_connected").withStyle(ChatFormatting.RED)));
+			messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.label", items).withStyle(ChatFormatting.GRAY)
+					.append(" ").append(Component.translatable("tooltip.simple_storage_remastered.config_overlay.label.not_connected").withStyle(ChatFormatting.RED)));
 			return;
 		}
-		MutableComponent line = Component.translatable("tooltip.obscuras_storage.config_overlay.label", items.copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.AQUA);
+		MutableComponent line = Component.translatable("tooltip.simple_storage_remastered.config_overlay.label", items.copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.AQUA);
 		if ((flags & FrameLabels.OVERRIDDEN) != 0) {
-			messages.add(line.append(" ").append(Component.translatable("tooltip.obscuras_storage.config_overlay.label.overridden").withStyle(ChatFormatting.DARK_GRAY)));
+			messages.add(line.append(" ").append(Component.translatable("tooltip.simple_storage_remastered.config_overlay.label.overridden").withStyle(ChatFormatting.DARK_GRAY)));
 		} else {
 			messages.add(line);
 			// Until the server's status arrived it is not known whether the label is in effect
-			if (known)messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.label.info", items).withStyle(ChatFormatting.GRAY));
+			if (known)messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.label.info", items).withStyle(ChatFormatting.GRAY));
 		}
 	}
 
@@ -197,7 +197,7 @@ public final class FrameLabelsClient {
 			if (i > 0)names.append(", ");
 			names.append(items.get(i).getHoverName());
 		}
-		if (items.size() > n)return Component.translatable("tooltip.obscuras_storage.config_overlay.label.more", names, items.size() - n);
+		if (items.size() > n)return Component.translatable("tooltip.simple_storage_remastered.config_overlay.label.more", names, items.size() - n);
 		return names;
 	}
 }

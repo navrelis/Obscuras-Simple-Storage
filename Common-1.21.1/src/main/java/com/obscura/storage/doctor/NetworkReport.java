@@ -50,12 +50,14 @@ public record NetworkReport(String dimension, int x, int y, int z, int inventori
 
 	/** Why a block is skipped. The codes are part of the export format and name the lang keys. */
 	public static final class Reasons {
-		/** In the block tag #obscuras_storage:inventory_connector_skip. */
+		/** In the block tag #simple_storage_remastered:inventory_connector_skip. */
 		public static final String SKIP_TAG = "skip_tag";
 		/** Listed in the blockedBlocks config. */
 		public static final String CONFIG_BLOCK = "config_block";
 		/** Its mod is listed in the blockedMods config. */
 		public static final String CONFIG_MOD = "config_mod";
+		/** A machine: in the block tag #simple_storage_remastered:not_storage or the notStorageBlocks config. */
+		public static final String NOT_STORAGE = "not_storage";
 		/** Excluded with the Inventory Configurator. */
 		public static final String EXCLUDED = "excluded";
 		/** Has a block entity but no item inventory on the touching side. */

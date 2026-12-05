@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "obscuras_storage_gametest",
+  "id": "simple_storage_remastered_gametest",
   "version": "1.0.0",
-  "name": "Obscura's Simple Storage GameTests",
+  "name": "Simple Storage Remastered GameTests",
   "description": "In-world automated tests, development only. Never shipped in the release jar.",
   "license": "MIT",
   "environment": "*",
@@ -21,6 +21,7 @@
       "com.obscura.storage.gametest.FrameLabelGameTests",
       "com.obscura.storage.gametest.ShulkerDockGameTests",
       "com.obscura.storage.gametest.FilterBlockGameTests",
+      "com.obscura.storage.gametest.ExtractorGameTests",
       "com.obscura.storage.gametest.TidyGameTests",
       "com.obscura.storage.gametest.Upgrade1201GameTests",
       "com.obscura.storage.gametest.LegacyFilterCrashGameTests",
@@ -28,16 +29,21 @@
       "com.obscura.storage.gametest.EdgeChunkGameTests",
       "com.obscura.storage.gametest.HighlightNetworkGameTests",
       "com.obscura.storage.gametest.TerminalSyncGameTests",
+      "com.obscura.storage.gametest.WorkshopGameTests",
       "com.obscura.storage.gametest.StaleSlotGameTests",
       "com.obscura.storage.gametest.RemovedBlockGameTests",
-      "com.obscura.storage.gametest.RemovedSourceGameTests"
+      "com.obscura.storage.gametest.RemovedSourceGameTests",
+      "com.obscura.storage.gametest.OpacGameTests",
+      "com.obscura.storage.gametest.FurnaceFuelGameTests",
+      "com.obscura.storage.gametest.ExporterKeepGameTests",
+      "com.obscura.storage.gametest.FluidGameTests"
     ]
   },
   "mixins": [
-    "obscuras_storage_gametest.mixins.json"
+    "simple_storage_remastered_gametest.mixins.json"
   ],
   "depends": {
-    "obscuras_storage": "*",
+    "simple_storage_remastered": "*",
     "fabric-gametest-api-v1": "*"
   }
 }

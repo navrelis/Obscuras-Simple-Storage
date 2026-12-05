@@ -33,7 +33,7 @@ import com.google.gson.stream.JsonReader;
 @DisplayName("Shulker Dock resources")
 public class ShulkerDockResourcesTest {
 	private static final Path RES = Paths.get("..", "Common-1.21.1", "src", "main", "resources");
-	private static final Path ASSETS = RES.resolve("assets").resolve("obscuras_storage");
+	private static final Path ASSETS = RES.resolve("assets").resolve("simple_storage_remastered");
 	private static final Path DATA = RES.resolve("data");
 	private static final List<String> BOXES = List.of("none", "shulker", "white", "orange", "magenta", "light_blue",
 			"yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black");
@@ -51,7 +51,7 @@ public class ShulkerDockResourcesTest {
 	}
 
 	private static String model(String box) {
-		return "obscuras_storage:block/shulker_dock" + (box.equals("none") ? "" : box.equals("shulker") ? "_box" : "_box_" + box);
+		return "simple_storage_remastered:block/shulker_dock" + (box.equals("none") ? "" : box.equals("shulker") ? "_box" : "_box_" + box);
 	}
 
 	@Test
@@ -75,11 +75,11 @@ public class ShulkerDockResourcesTest {
 	void modelsResolve() throws IOException {
 		Set<String> models = new HashSet<>();
 		for (String box : BOXES)models.add(model(box));
-		models.add("obscuras_storage:item/shulker_dock");
+		models.add("simple_storage_remastered:item/shulker_dock");
 		for (String m : models)checkModel(m, new ArrayList<>());
 		for (String box : BOXES) {
 			if (box.equals("none"))continue;
-			JsonObject m = parseStrict(ASSETS.resolve("models/" + model(box).substring("obscuras_storage:".length()) + ".json"));
+			JsonObject m = parseStrict(ASSETS.resolve("models/" + model(box).substring("simple_storage_remastered:".length()) + ".json"));
 			String inner = m.getAsJsonObject("textures").get("inner").getAsString();
 			assertEquals(box.equals("shulker") ? "minecraft:block/shulker_box" : "minecraft:block/" + box + "_shulker_box", inner, box);
 		}
@@ -89,8 +89,8 @@ public class ShulkerDockResourcesTest {
 		assertFalse(chain.contains(model), "parent loop " + chain);
 		chain.add(model);
 		if (model.equals("minecraft:block/block"))return;
-		assertTrue(model.startsWith("obscuras_storage:"), "unexpected parent " + model);
-		JsonObject m = parseStrict(ASSETS.resolve("models/" + model.substring("obscuras_storage:".length()) + ".json"));
+		assertTrue(model.startsWith("simple_storage_remastered:"), "unexpected parent " + model);
+		JsonObject m = parseStrict(ASSETS.resolve("models/" + model.substring("simple_storage_remastered:".length()) + ".json"));
 		if (m.has("textures")) {
 			for (var e : m.getAsJsonObject("textures").entrySet()) {
 				String t = e.getValue().getAsString();
@@ -98,8 +98,8 @@ public class ShulkerDockResourcesTest {
 				if (t.startsWith("minecraft:")) {
 					assertTrue(t.matches("minecraft:block/([a-z_]+_)?shulker_box"), "unexpected vanilla texture " + t);
 				} else {
-					assertTrue(t.startsWith("obscuras_storage:"), "texture namespace " + t);
-					Path png = ASSETS.resolve("textures/" + t.substring("obscuras_storage:".length()) + ".png");
+					assertTrue(t.startsWith("simple_storage_remastered:"), "texture namespace " + t);
+					Path png = ASSETS.resolve("textures/" + t.substring("simple_storage_remastered:".length()) + ".png");
 					assertTrue(Files.isRegularFile(png), "missing texture " + png);
 				}
 			}
@@ -111,20 +111,20 @@ public class ShulkerDockResourcesTest {
 	@Test
 	@DisplayName("Recipe, advancement, loot table and tags")
 	void dataFiles() throws IOException {
-		JsonObject recipe = parseStrict(DATA.resolve("obscuras_storage/recipe/shulker_dock.json"));
+		JsonObject recipe = parseStrict(DATA.resolve("simple_storage_remastered/recipe/shulker_dock.json"));
 		assertEquals("minecraft:crafting_shapeless", recipe.get("type").getAsString());
-		assertEquals("obscuras_storage:shulker_dock", recipe.getAsJsonObject("result").get("id").getAsString());
+		assertEquals("simple_storage_remastered:shulker_dock", recipe.getAsJsonObject("result").get("id").getAsString());
 		JsonArray ing = recipe.getAsJsonArray("ingredients");
 		assertEquals(4, ing.size(), "ingredients");
-		assertEquals("[{\"item\":\"minecraft:barrel\"},{\"item\":\"obscuras_storage:inventory_cable\"},{\"tag\":\"c:ingots/iron\"},{\"tag\":\"c:ingots/iron\"}]", ing.toString());
+		assertEquals("[{\"item\":\"minecraft:barrel\"},{\"item\":\"simple_storage_remastered:inventory_cable\"},{\"tag\":\"c:ingots/iron\"},{\"tag\":\"c:ingots/iron\"}]", ing.toString());
 
-		JsonObject adv = parseStrict(DATA.resolve("obscuras_storage/advancement/recipes/decorations/shulker_dock.json"));
-		assertEquals("obscuras_storage:shulker_dock", adv.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString());
+		JsonObject adv = parseStrict(DATA.resolve("simple_storage_remastered/advancement/recipes/decorations/shulker_dock.json"));
+		assertEquals("simple_storage_remastered:shulker_dock", adv.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString());
 
-		JsonObject loot = parseStrict(DATA.resolve("obscuras_storage/loot_table/blocks/shulker_dock.json"));
-		assertTrue(loot.toString().contains("\"name\":\"obscuras_storage:shulker_dock\""), "loot drops the dock");
+		JsonObject loot = parseStrict(DATA.resolve("simple_storage_remastered/loot_table/blocks/shulker_dock.json"));
+		assertTrue(loot.toString().contains("\"name\":\"simple_storage_remastered:shulker_dock\""), "loot drops the dock");
 
-		JsonArray dockable = parseStrict(DATA.resolve("obscuras_storage/tags/item/dockable.json")).getAsJsonArray("values");
+		JsonArray dockable = parseStrict(DATA.resolve("simple_storage_remastered/tags/item/dockable.json")).getAsJsonArray("values");
 		assertEquals(17, dockable.size(), "dockable boxes");
 		Set<String> ids = new HashSet<>();
 		for (JsonElement e : dockable)ids.add(e.getAsString());
@@ -134,6 +134,6 @@ public class ShulkerDockResourcesTest {
 		}
 
 		JsonArray axe = parseStrict(DATA.resolve("minecraft/tags/block/mineable/axe.json")).getAsJsonArray("values");
-		assertTrue(axe.toString().contains("\"obscuras_storage:shulker_dock\""), "mineable with an axe");
+		assertTrue(axe.toString().contains("\"simple_storage_remastered:shulker_dock\""), "mineable with an axe");
 	}
 }

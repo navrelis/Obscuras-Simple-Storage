@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "simple_storage_remastered:basic_inventory_hopper",
+    "simple_storage_remastered:exporter",
+    "simple_storage_remastered:extractor",
+    "simple_storage_remastered:ejector",
+    "simple_storage_remastered:disposal",
+    "simple_storage_remastered:painted_trim",
+    "simple_storage_remastered:storage_terminal",
+    "simple_storage_remastered:crafting_terminal",
+    "simple_storage_remastered:workshop_terminal",
+    "minecraft:beacon",
+    "minecraft:ender_chest",
+    "minecraft:moving_piston",
+    "minecraft:comparator"
+  ]
+}

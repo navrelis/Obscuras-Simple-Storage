@@ -1,0 +1,42 @@
+{
+  "criteria": {
+    "inv_changed-ender_pearl": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:ender_pearl"
+            ]
+          }
+        ]
+      }
+    },
+    "inv_changed-diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "forge:gems/diamond"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "simple_storage_remastered:inventory_cable_connector",
+      "simple_storage_remastered:inventory_cable_connector_framed",
+      "simple_storage_remastered:inventory_cable_connector_framed_clean",
+      "simple_storage_remastered:inventory_connector",
+      "simple_storage_remastered:inventory_interface",
+      "simple_storage_remastered:wireless_terminal"
+    ]
+  },
+  "requirements": [
+    [
+      "inv_changed-ender_pearl",
+      "inv_changed-diamond"
+    ]
+  ]
+}

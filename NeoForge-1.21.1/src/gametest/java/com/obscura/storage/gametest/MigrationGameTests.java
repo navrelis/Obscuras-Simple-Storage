@@ -33,7 +33,8 @@ import com.obscura.storage.migration.LegacyIds;
 import com.obscura.storage.platform.Platform;
 
 /**
- * Worlds, configs and saved data written before v5.0.0 (mod id {@code toms_storage}) load in this
+ * Worlds, configs and saved data written under an old mod id ({@code obscuras_storage} of v5.x,
+ * {@code toms_storage} before v5.0.0; each test covers both) load in this
  * version: registry aliases, block entities, item stacks, the block filter attachment (also on vanilla
  * block entities through the chunk NBT), the Inventory Link saved data and the config files.
  */
@@ -46,7 +47,9 @@ public class MigrationGameTests {
 	public void oldRegistryIdsResolve(GameTestHelper h) {
 		LegacyMigrationChecks.checkVanillaRegistries(h);
 		h.assertValueEqual(LegacyMigrationChecks.checkRegistry(h, NeoForgeRegistries.ATTACHMENT_TYPES), 1, "attachment types");
-		h.assertTrue(NeoForgeRegistries.ATTACHMENT_TYPES.get(LegacyIds.old(LegacyIds.BLOCK_FILTER_PATH)) == Platform.BLOCK_FILTER.get(), "old attachment id");
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			h.assertTrue(NeoForgeRegistries.ATTACHMENT_TYPES.get(LegacyIds.old(ns, LegacyIds.BLOCK_FILTER_PATH)) == Platform.BLOCK_FILTER.get(), "old attachment id " + ns);
+		}
 		h.succeed();
 	}
 
@@ -65,7 +68,7 @@ public class MigrationGameTests {
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
 	public void oldBlockEntitiesLoad(GameTestHelper h) {
 		BlockPos cabinet = new BlockPos(2, 2, 2);
-		// The cabinet also carries a block filter: its attachment is saved as toms_storage:block_filter
+		// The cabinet also carries a block filter: its attachment is saved as <old ns>:block_filter
 		h.setBlock(cabinet, Content.filingCabinet.get());
 		BlockFilter f = BlockFilter.getOrCreateFilterAt(h.getLevel(), h.absolutePos(cabinet));
 		h.assertTrue(f != null, "no block filter at the cabinet");
@@ -92,31 +95,33 @@ public class MigrationGameTests {
 		CompoundTag entry = blockEntityTag(chunkTag, abs);
 		h.assertTrue(entry != null, "chest missing from the chunk NBT");
 
-		// 1. an old NeoForge world: the attachment under the old key
-		CompoundTag oldNeo = (CompoundTag) LegacyMigrationChecks.toLegacy(entry);
-		oldNeo.remove("cardinal_components");
-		LegacyMigrationChecks.assertLegacyOnly(h, oldNeo);
-		assertFilterLoads(h, abs, oldNeo, reg);
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			// 1. an old NeoForge world: the attachment under the old key
+			CompoundTag oldNeo = (CompoundTag) LegacyMigrationChecks.toLegacy(entry, ns);
+			oldNeo.remove("cardinal_components");
+			LegacyMigrationChecks.assertLegacyOnly(h, oldNeo, ns);
+			assertFilterLoads(h, abs, oldNeo, reg);
 
-		// 2. an old Fabric world: only the Cardinal Components entry, under the old key, through the chunk hook
-		CompoundTag oldFabric = (CompoundTag) LegacyMigrationChecks.toLegacy(entry);
-		oldFabric.remove("neoforge:attachments");
-		LegacyMigrationChecks.assertLegacyOnly(h, oldFabric);
-		CompoundTag fakeChunk = new CompoundTag();
-		ListTag list = new ListTag();
-		list.add(oldFabric);
-		fakeChunk.put("block_entities", list);
-		NeoForge.EVENT_BUS.post(new ChunkDataEvent.Load(chunk, fakeChunk, ChunkType.LEVELCHUNK));
-		h.assertTrue(oldFabric.getCompound("neoforge:attachments").contains(LegacyIds.blockFilterKey(), Tag.TAG_COMPOUND), "the old Fabric filter was not turned into the attachment: " + oldFabric);
-		assertFilterLoads(h, abs, oldFabric, reg);
+			// 2. an old Fabric world: only the Cardinal Components entry, under the old key, through the chunk hook
+			CompoundTag oldFabric = (CompoundTag) LegacyMigrationChecks.toLegacy(entry, ns);
+			oldFabric.remove("neoforge:attachments");
+			LegacyMigrationChecks.assertLegacyOnly(h, oldFabric, ns);
+			CompoundTag fakeChunk = new CompoundTag();
+			ListTag list = new ListTag();
+			list.add(oldFabric);
+			fakeChunk.put("block_entities", list);
+			NeoForge.EVENT_BUS.post(new ChunkDataEvent.Load(chunk, fakeChunk, ChunkType.LEVELCHUNK));
+			h.assertTrue(oldFabric.getCompound("neoforge:attachments").contains(LegacyIds.blockFilterKey(), Tag.TAG_COMPOUND), "the old Fabric filter was not turned into the attachment: " + oldFabric);
+			assertFilterLoads(h, abs, oldFabric, reg);
 
-		// 3. the same through the block entity hook (the mod's own block entities)
-		CompoundTag oldFabricBe = (CompoundTag) LegacyMigrationChecks.toLegacy(entry);
-		oldFabricBe.remove("neoforge:attachments");
-		oldFabricBe.putString("id", LegacyIds.old("filing_cabinet").toString());
-		BlockPos cab = new BlockPos(5, 2, 5);
-		h.setBlock(cab, Content.filingCabinet.get());
-		assertFilterLoads(h, h.absolutePos(cab), oldFabricBe, reg);
+			// 3. the same through the block entity hook (the mod's own block entities)
+			CompoundTag oldFabricBe = (CompoundTag) LegacyMigrationChecks.toLegacy(entry, ns);
+			oldFabricBe.remove("neoforge:attachments");
+			oldFabricBe.putString("id", LegacyIds.old(ns, "filing_cabinet").toString());
+			BlockPos cab = new BlockPos(5, 2, 5);
+			h.setBlock(cab, Content.filingCabinet.get());
+			assertFilterLoads(h, h.absolutePos(cab), oldFabricBe, reg);
+		}
 		h.succeed();
 	}
 
@@ -140,18 +145,28 @@ public class MigrationGameTests {
 			dir = Files.createTempDirectory("obscura-config-migration");
 			String server = "configVersion = 0\nwirelessReach = 16\n";
 			String common = "blockedMods = [\"create\"]\n";
-			Files.writeString(dir.resolve("toms_storage-server.toml"), server, StandardCharsets.UTF_8);
-			Files.writeString(dir.resolve("toms_storage-common.toml"), common, StandardCharsets.UTF_8);
-			h.assertValueEqual(LegacyConfigFiles.fileName(ModConfig.Type.SERVER), "obscuras_storage-server.toml", "server file name");
-			h.assertTrue(LegacyConfigFiles.migrateDir(dir), "nothing migrated");
-			h.assertValueEqual(Files.readString(dir.resolve("obscuras_storage-server.toml")), server, "server config content");
-			h.assertValueEqual(Files.readString(dir.resolve("obscuras_storage-common.toml")), common, "common config content");
-			h.assertTrue(Files.exists(dir.resolve("toms_storage-server.toml" + LegacyFiles.MIGRATED_SUFFIX)), "old server file not kept");
-			h.assertFalse(Files.exists(dir.resolve("toms_storage-server.toml")), "old server file still active");
-			// Runs once: an old file that shows up again never replaces the new one
-			Files.writeString(dir.resolve("toms_storage-server.toml"), "wirelessReach = 99\n", StandardCharsets.UTF_8);
-			h.assertFalse(LegacyConfigFiles.migrateDir(dir), "migrated over an existing file");
-			h.assertValueEqual(Files.readString(dir.resolve("obscuras_storage-server.toml")), server, "the new file was overwritten");
+			h.assertValueEqual(LegacyConfigFiles.fileName(ModConfig.Type.SERVER), "simple_storage_remastered-server.toml", "server file name");
+			for (String ns : LegacyIds.OLD_NAMESPACES) {
+				Path d = Files.createDirectories(dir.resolve(ns));
+				Files.writeString(d.resolve(ns + "-server.toml"), server, StandardCharsets.UTF_8);
+				Files.writeString(d.resolve(ns + "-common.toml"), common, StandardCharsets.UTF_8);
+				h.assertTrue(LegacyConfigFiles.migrateDir(d), ns + ": nothing migrated");
+				h.assertValueEqual(Files.readString(d.resolve("simple_storage_remastered-server.toml")), server, ns + ": server config content");
+				h.assertValueEqual(Files.readString(d.resolve("simple_storage_remastered-common.toml")), common, ns + ": common config content");
+				h.assertTrue(Files.exists(d.resolve(ns + "-server.toml" + LegacyFiles.MIGRATED_SUFFIX)), ns + ": old server file not kept");
+				h.assertFalse(Files.exists(d.resolve(ns + "-server.toml")), ns + ": old server file still active");
+				// Runs once: an old file that shows up again never replaces the new one
+				Files.writeString(d.resolve(ns + "-server.toml"), "wirelessReach = 99\n", StandardCharsets.UTF_8);
+				h.assertFalse(LegacyConfigFiles.migrateDir(d), ns + ": migrated over an existing file");
+				h.assertValueEqual(Files.readString(d.resolve("simple_storage_remastered-server.toml")), server, ns + ": the new file was overwritten");
+			}
+			// Both old names (a v4 install updated to v5): the v5 file is used, the v4 file stays untouched
+			Path both = Files.createDirectories(dir.resolve("both"));
+			Files.writeString(both.resolve("obscuras_storage-server.toml"), server, StandardCharsets.UTF_8);
+			Files.writeString(both.resolve("toms_storage-server.toml"), "wirelessReach = 99\n", StandardCharsets.UTF_8);
+			h.assertTrue(LegacyConfigFiles.migrateDir(both), "newest old file not migrated");
+			h.assertValueEqual(Files.readString(both.resolve("simple_storage_remastered-server.toml")), server, "the v5 file was not used");
+			h.assertTrue(Files.exists(both.resolve("toms_storage-server.toml")), "v4 file touched");
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		} finally {

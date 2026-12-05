@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=north": { "model": "simple_storage_remastered:block/extractor" },
+    "facing=east": { "model": "simple_storage_remastered:block/extractor", "y": 90 },
+    "facing=south": { "model": "simple_storage_remastered:block/extractor", "y": 180 },
+    "facing=west": { "model": "simple_storage_remastered:block/extractor", "y": 270 },
+    "facing=up": { "model": "simple_storage_remastered:block/extractor", "x": 270 },
+    "facing=down": { "model": "simple_storage_remastered:block/extractor", "x": 90 }
+  }
+}

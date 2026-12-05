@@ -341,9 +341,10 @@ public class InventoryLinkGameTests implements FabricGameTest {
 		.thenWaitUntil(() -> eq(terminalCount(b, Items.DIAMOND), 10L, "B sees A's diamonds"))
 		.thenExecute(() -> h.setBlock(A_LINK, Blocks.AIR))
 		.thenWaitUntil(() -> eq(terminalCount(b, Items.DIAMOND), 0L, "B sees nothing once A's link connector is gone"))
+		// A's terminal was never read before: the first read only asks for a refresh, so wait for it
+		.thenWaitUntil(() -> eq(terminalCount(terminal(h, A_TERMINAL), Items.DIAMOND), 10L, "A still sees its own diamonds"))
 		.thenExecute(() -> {
 			eq(diamonds((InventoryCableConnectorBlockEntity) be(h, B_LINK)), 0L, "what B's cable connector serves");
-			eq(terminalCount(terminal(h, A_TERMINAL), Items.DIAMOND), 10L, "A still sees its own diamonds");
 			RemoteConnections.get(h.getLevel()).removeChannel(channel, owner.getUUID());
 		})
 		.thenSucceed();

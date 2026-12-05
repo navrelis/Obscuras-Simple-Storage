@@ -383,7 +383,7 @@ public abstract class AbstractFilterBlockEntity extends BlockEntity implements T
 
 	@Override
 	public Component getDisplayName() {
-		return Component.translatable("menu.obscuras_storage." + getMenuKey());
+		return Component.translatable("menu.simple_storage_remastered." + getMenuKey());
 	}
 
 	public boolean stillValid(Player p_59619_) {

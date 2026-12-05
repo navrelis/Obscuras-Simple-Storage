@@ -156,9 +156,9 @@ public class PopupMenuManager {
 			if(activated) {
 				StringBuilder sb = new StringBuilder(box.getValue());
 				sb.insert(box.getCursorPosition(), '_');
-				return Component.translatable("tooltip.obscuras_storage.textfield", text.get(), Component.literal(sb.toString()).withStyle(ChatFormatting.YELLOW));
+				return Component.translatable("tooltip.simple_storage_remastered.textfield", text.get(), Component.literal(sb.toString()).withStyle(ChatFormatting.YELLOW));
 			}
-			return Component.translatable("tooltip.obscuras_storage.textfield", text.get(), Component.literal(box.getValue()));
+			return Component.translatable("tooltip.simple_storage_remastered.textfield", text.get(), Component.literal(box.getValue()));
 		}
 
 		@Override

@@ -38,10 +38,10 @@ import com.google.gson.stream.JsonReader;
 @DisplayName("Filter blocks resources (Ejector, Disposal, Exporter)")
 public class FilterBlocksResourcesTest {
 	private static final Path RES = Paths.get("..", "Common-1.21.1", "src", "main", "resources");
-	private static final Path ASSETS = RES.resolve("assets").resolve("obscuras_storage");
+	private static final Path ASSETS = RES.resolve("assets").resolve("simple_storage_remastered");
 	private static final Path DATA = RES.resolve("data");
-	private static final String NS = "obscuras_storage:";
-	private static final List<String> IDS = List.of("ejector", "disposal", "exporter");
+	private static final String NS = "simple_storage_remastered:";
+	private static final List<String> IDS = List.of("ejector", "disposal", "exporter", "extractor");
 	private static final List<String> FACINGS = List.of("down", "up", "north", "south", "west", "east");
 	/** The 16x16 button icons the three screens draw (textures/gui/sprites/icons). */
 	private static final List<String> ICONS = List.of("match_tag_off", "match_tag_on", "ejector_mode_continuous", "ejector_mode_pulse",
@@ -131,11 +131,11 @@ public class FilterBlocksResourcesTest {
 	@DisplayName("Loot tables, recipes and advancements")
 	void dataFiles() throws IOException {
 		for (String id : IDS) {
-			JsonObject loot = parseStrict(DATA.resolve("obscuras_storage/loot_table/blocks/" + id + ".json"));
+			JsonObject loot = parseStrict(DATA.resolve("simple_storage_remastered/loot_table/blocks/" + id + ".json"));
 			assertEquals("minecraft:block", loot.get("type").getAsString(), id + " loot type");
 			assertTrue(loot.toString().contains("\"name\":\"" + NS + id + "\""), id + ": the loot table must drop the block");
 
-			JsonObject recipe = parseStrict(DATA.resolve("obscuras_storage/recipe/" + id + ".json"));
+			JsonObject recipe = parseStrict(DATA.resolve("simple_storage_remastered/recipe/" + id + ".json"));
 			assertTrue(recipe.get("type").getAsString().startsWith("minecraft:crafting_"), id + " recipe type");
 			assertEquals(NS + id, recipe.getAsJsonObject("result").get("id").getAsString(), id + " recipe result");
 
@@ -147,7 +147,7 @@ public class FilterBlocksResourcesTest {
 	}
 
 	private static Path advancement(String id) throws IOException {
-		Path dir = DATA.resolve("obscuras_storage/advancement/recipes");
+		Path dir = DATA.resolve("simple_storage_remastered/advancement/recipes");
 		try (Stream<Path> s = Files.walk(dir)) {
 			List<Path> found = s.filter(p -> p.getFileName().toString().equals(id + ".json")).toList();
 			assertEquals(1, found.size(), "recipe advancement of " + id + " under " + dir + ": " + found);
@@ -165,8 +165,8 @@ public class FilterBlocksResourcesTest {
 	@DisplayName("Tags: mined with an axe, skipped by the Inventory Configurator, never a trim")
 	void tags() throws IOException {
 		Set<String> axe = tagValues(DATA.resolve("minecraft/tags/block/mineable/axe.json"));
-		Set<String> configuratorSkip = tagValues(DATA.resolve("obscuras_storage/tags/block/inventory_configurator_skip.json"));
-		Set<String> trims = tagValues(DATA.resolve("obscuras_storage/tags/block/trims.json"));
+		Set<String> configuratorSkip = tagValues(DATA.resolve("simple_storage_remastered/tags/block/inventory_configurator_skip.json"));
+		Set<String> trims = tagValues(DATA.resolve("simple_storage_remastered/tags/block/trims.json"));
 		for (String id : IDS) {
 			assertTrue(axe.contains(NS + id), id + " is not mineable with an axe");
 			assertTrue(configuratorSkip.contains(NS + id), id + " must be skipped by the Inventory Configurator (no inventory, no block filter)");
@@ -182,40 +182,41 @@ public class FilterBlocksResourcesTest {
 		JsonObject lang = parseStrict(ASSETS.resolve("lang/en_us.json"));
 		List<String> keys = new ArrayList<>();
 		for (String id : IDS) {
-			keys.add("block.obscuras_storage." + id);
-			keys.add("menu.obscuras_storage." + id);
-			keys.add("tooltip.obscuras_storage." + id);
+			keys.add("block.simple_storage_remastered." + id);
+			keys.add("menu.simple_storage_remastered." + id);
+			keys.add("tooltip.simple_storage_remastered." + id);
 		}
 		for (String k : List.of("disposal.warning", "disposal.running", "disposal.paused", "disposal.reset", "disposal.destroyed",
 				"ejector.mode_continuous", "ejector.mode_pulse", "filter_block.exact_off", "filter_block.exact_on",
 				"filter_block.amount_item", "filter_block.amount_stack", "filter_block.status", "filter_block.status.running",
 				"filter_block.status.paused", "filter_block.status.stopped_by_redstone", "filter_block.status.needs_redstone",
 				"filter_block.status.no_source", "filter_block.status.no_target", "filter_block.status.no_filter")) {
-			keys.add("tooltip.obscuras_storage." + k);
+			keys.add("tooltip.simple_storage_remastered." + k);
 		}
 		for (String k : List.of("filter_exact", "filter_amount", "ejector_mode", "disposal_pause", "disposal_reset",
 				"button_state.continuous", "button_state.pulse", "button_state.item", "button_state.stack")) {
-			keys.add("narrator.obscuras_storage." + k);
+			keys.add("narrator.simple_storage_remastered." + k);
 		}
-		keys.add("config.obscuras_storage.filter_block_cooldown");
-		keys.add("text.autoconfig.obscuras_storage.option.filterBlockCooldown");
-		keys.add("text.autoconfig.obscuras_storage.option.filterBlockCooldown.@Tooltip");
-		keys.add("chat.obscuras_storage.doctor.count.filter_blocks");
-		keys.add("chat.obscuras_storage.doctor.count.filter_blocks.one");
-		keys.add("config.jade.plugin_obscuras_storage.filter_block");
+		keys.add("config.simple_storage_remastered.filter_block_cooldown");
+		keys.add("text.autoconfig.simple_storage_remastered.option.filterBlockCooldown");
+		keys.add("text.autoconfig.simple_storage_remastered.option.filterBlockCooldown.@Tooltip");
+		keys.add("chat.simple_storage_remastered.doctor.count.filter_blocks");
+		keys.add("chat.simple_storage_remastered.doctor.count.filter_blocks.one");
+		keys.add("config.jade.plugin_simple_storage_remastered.filter_block");
 		for (String k : keys) {
 			assertTrue(lang.has(k), "missing lang key " + k);
 			String v = lang.get(k).getAsString();
 			assertFalse(v.isBlank(), "empty lang value " + k);
 			assertFalse(BAD_PLACEHOLDER.matcher(v).find(), k + ": only %s and %n$s placeholders: " + v);
 		}
-		assertEquals("Ejector", lang.get("block.obscuras_storage.ejector").getAsString());
-		assertEquals("Disposal", lang.get("block.obscuras_storage.disposal").getAsString());
-		assertEquals("Exporter", lang.get("block.obscuras_storage.exporter").getAsString());
+		assertEquals("Ejector", lang.get("block.simple_storage_remastered.ejector").getAsString());
+		assertEquals("Disposal", lang.get("block.simple_storage_remastered.disposal").getAsString());
+		assertEquals("Exporter", lang.get("block.simple_storage_remastered.exporter").getAsString());
+		assertEquals("Extractor", lang.get("block.simple_storage_remastered.extractor").getAsString());
 		// The item tooltip of the Disposal warns, and says that the count does not survive breaking the block
-		String disposal = lang.get("tooltip.obscuras_storage.disposal").getAsString();
+		String disposal = lang.get("tooltip.simple_storage_remastered.disposal").getAsString();
 		assertTrue(disposal.toLowerCase().contains("forever"), disposal);
 		assertTrue(disposal.contains("count is lost"), disposal);
-		assertTrue(lang.get("tooltip.obscuras_storage.disposal.reset").getAsString().contains("Shift"), "the reset tooltip must name Shift");
+		assertTrue(lang.get("tooltip.simple_storage_remastered.disposal.reset").getAsString().contains("Shift"), "the reset tooltip must name Shift");
 	}
 }

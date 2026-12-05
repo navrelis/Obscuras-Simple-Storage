@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_shulker_box": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#simple_storage_remastered:dockable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_inventory_cable": {
+      "conditions": {
+        "items": [
+          {
+            "items": "simple_storage_remastered:inventory_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "simple_storage_remastered:shulker_dock"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_shulker_box",
+      "has_inventory_cable"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "simple_storage_remastered:shulker_dock"
+    ]
+  }
+}

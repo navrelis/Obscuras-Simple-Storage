@@ -2,10 +2,14 @@ package com.obscura.storage.gui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +29,9 @@ import com.google.common.collect.Lists;
 import com.obscura.storage.Content;
 import com.obscura.storage.doctor.NetworkDoctor;
 import com.obscura.storage.doctor.NetworkStats;
+import com.obscura.storage.fluid.FluidKey;
+import com.obscura.storage.fluid.FluidNetwork;
+import com.obscura.storage.fluid.XpTransfer;
 import com.obscura.storage.network.NetworkHandler;
 import com.obscura.storage.platform.PlatformRecipeMenu;
 import com.obscura.storage.tidy.TidyManager;
@@ -270,10 +277,12 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 		long bytes = sync.takeSentBytes();
 		if(stats != null && packets > 0)stats.addPackets(time, packets, bytes);
 		if(pinv.player instanceof ServerPlayer sp)TidyManager.fillStatus(te, sp, tidyView);
+		syncFluids();
 		super.broadcastChanges();
 	}
 
 	public final void receiveClientNBTPacket(CompoundTag message) {
+		if(receiveFluids(message))return;
 		boolean listPacket = sync.receiveUpdate(message);
 		if(listPacket)clientSyncCount++;
 		if(listPacket) {
@@ -301,7 +310,7 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 	}
 
 	@Override
-	public final ItemStack quickMoveStack(Player playerIn, int index) {
+	public ItemStack quickMoveStack(Player playerIn, int index) {
 		if (slots.size() > index) {
 			if (index > playerSlotsStart && te != null) {
 				if (slots.get(index) != null && slots.get(index).hasItem()) {
@@ -368,6 +377,7 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 			te.setLastSearch(message.getString("s"));
 		}
 		sync.receiveInteract(message, this);
+		receiveFluidAction(message);
 		// Tidy button: true = start, false = stop (validated by the manager)
 		if(message.contains("tidy") && pinv.player instanceof ServerPlayer sp)
 			TidyManager.onClick(sp, this, message.getBoolean("tidy"));
@@ -378,6 +388,95 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 			CompoundTag d = message.getCompound("c");
 			te.setSorting(d.getInt("d"));
 		}
+	}
+
+	// ---- v6.0 FLUID: the network's fluids (Fluids tab), bucket fill/empty and XP buttons ----
+
+	/** Client: the network's fluids as last synced, in the server's order. */
+	public List<Map.Entry<FluidKey, Long>> fluidsClient = List.of();
+	/** Client: the terminal's network has a Fluid Connector. */
+	public boolean fluidNetworkClient;
+	private Map<FluidKey, Long> fluidsSent;
+	private boolean fluidNetworkSent;
+	private int fluidTimer;
+
+	/** Server: every 10 ticks (and right after a fluid action) sends the fluid list, only when it changed. */
+	private void syncFluids() {
+		if (te == null || !(pinv.player instanceof ServerPlayer sp) || --fluidTimer > 0)return;
+		fluidTimer = 10;
+		FluidNetwork net = te.fluids.network(te.getLevel(), te.getAttachedPos());
+		Map<FluidKey, Long> now = net == null ? Map.of() : net.contents();
+		if (now.equals(fluidsSent) && (net != null) == fluidNetworkSent)return;
+		fluidsSent = now;
+		fluidNetworkSent = net != null;
+		ListTag l = new ListTag();
+		now.forEach((k, a) -> {
+			CompoundTag t = new CompoundTag();
+			t.put("k", k.save());
+			t.putLong("a", a);
+			l.add(t);
+		});
+		CompoundTag tag = new CompoundTag();
+		tag.put("fluids", l);
+		tag.putBoolean("fnet", fluidNetworkSent);
+		NetworkHandler.sendTo(sp, tag);
+	}
+
+	/** Client: takes a fluid list packet; false for any other packet. */
+	private boolean receiveFluids(CompoundTag message) {
+		if (!message.contains("fluids"))return false;
+		List<Map.Entry<FluidKey, Long>> l = new ArrayList<>();
+		for (Tag t : message.getList("fluids", Tag.TAG_COMPOUND)) {
+			FluidKey k = FluidKey.load(((CompoundTag) t).get("k"));
+			if (k != null)l.add(Map.entry(k, ((CompoundTag) t).getLong("a")));
+		}
+		fluidsClient = l;
+		fluidNetworkClient = message.getBoolean("fnet");
+		if (onPacket != null)onPacket.run();
+		return true;
+	}
+
+	/** Client: fill the container on the cursor with {@code key}. */
+	public void fillCursor(FluidKey key) {
+		CompoundTag t = new CompoundTag();
+		t.put("fl_fill", key.save());
+		sendMessage(t);
+	}
+
+	/** Client: empty the container on the cursor into the network. */
+	public void emptyCursor() {
+		CompoundTag t = new CompoundTag();
+		t.putBoolean("fl_empty", true);
+		sendMessage(t);
+	}
+
+	/** Client: the XP buttons; {@code levels} -1 = all. */
+	public void moveXp(boolean deposit, int levels) {
+		CompoundTag t = new CompoundTag();
+		t.putBoolean("xp", deposit);
+		t.putInt("n", levels);
+		sendMessage(t);
+	}
+
+	/** Server: the fluid messages above. Public for the GameTests. */
+	public void receiveFluidAction(CompoundTag m) {
+		if (te == null || !(pinv.player instanceof ServerPlayer sp))return;
+		if (!m.contains("fl_fill") && !m.contains("fl_empty") && !m.contains("xp"))return;
+		FluidNetwork net = te.fluids.network(te.getLevel(), te.getAttachedPos());
+		if (net == null)return;
+		if (m.contains("fl_fill")) {
+			FluidKey k = FluidKey.load(m.get("fl_fill"));
+			// A full container clicked on a fluid empties instead
+			if (k != null && !net.fillCursor(sp, this, k))net.emptyCursor(sp, this);
+		} else if (m.contains("fl_empty")) {
+			net.emptyCursor(sp, this);
+		} else {
+			int n = Mth.clamp(m.getInt("n"), -1, 10000);
+			if (n == 0)return;
+			if (m.getBoolean("xp"))XpTransfer.deposit(sp, net, n);
+			else XpTransfer.withdraw(sp, net, n);
+		}
+		fluidTimer = 0;
 	}
 
 	@Override

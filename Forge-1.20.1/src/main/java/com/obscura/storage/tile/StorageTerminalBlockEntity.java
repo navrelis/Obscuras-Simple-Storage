@@ -53,6 +53,9 @@ public class StorageTerminalBlockEntity extends BlockEntity implements MenuProvi
 	private boolean tracked;
 	private int beaconLevel;
 
+	/** v6.0 FLUID: the Fluid Connector of this terminal's network. */
+	public final com.obscura.storage.fluid.TerminalFluids fluids = new com.obscura.storage.fluid.TerminalFluids();
+
 	public StorageTerminalBlockEntity(BlockPos pos, BlockState state) {
 		super(Content.terminalTile.get(), pos, state);
 	}
@@ -68,7 +71,7 @@ public class StorageTerminalBlockEntity extends BlockEntity implements MenuProvi
 
 	@Override
 	public Component getDisplayName() {
-		return Component.translatable("menu.obscuras_storage.storage_terminal");
+		return Component.translatable("menu.simple_storage_remastered.storage_terminal");
 	}
 
 	/** The storage this terminal reads and writes, looked up on demand (once per tick). Null when nothing is attached. */

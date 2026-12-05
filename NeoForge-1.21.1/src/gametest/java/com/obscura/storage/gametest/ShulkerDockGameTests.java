@@ -568,29 +568,29 @@ public class ShulkerDockGameTests {
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
 	public void recipeTagsAndLoot(GameTestHelper h) {
 		MinecraftServer server = h.getLevel().getServer();
-		ResourceLocation id = ResourceLocation.fromNamespaceAndPath("obscuras_storage", "shulker_dock");
+		ResourceLocation id = ResourceLocation.fromNamespaceAndPath("simple_storage_remastered", "shulker_dock");
 		RecipeHolder<?> r = server.getRecipeManager().byKey(id).orElse(null);
-		h.assertTrue(r != null, "recipe obscuras_storage:shulker_dock not loaded");
+		h.assertTrue(r != null, "recipe simple_storage_remastered:shulker_dock not loaded");
 		h.assertTrue(r.value().getResultItem(h.getLevel().registryAccess()).is(Content.shulkerDock.get().asItem()), "recipe result");
 		h.assertValueEqual(r.value().getIngredients().size(), 4, "recipe ingredients");
 		h.assertTrue(r.value().getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Items.BARREL))), "barrel ingredient");
 		h.assertTrue(r.value().getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Content.invCable.get()))), "cable ingredient");
 		h.assertValueEqual(r.value().getIngredients().stream().filter(i -> i.test(new ItemStack(Items.IRON_INGOT))).count(), 2L, "iron ingredients");
-		h.assertTrue(server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("obscuras_storage", "recipes/decorations/shulker_dock")) != null, "recipe advancement");
+		h.assertTrue(server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("simple_storage_remastered", "recipes/decorations/shulker_dock")) != null, "recipe advancement");
 		h.assertTrue(Content.shulkerDock.get().defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE), "not mineable with an axe");
 		int dockable = 0;
 		for (Item i : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
 			if (new ItemStack(i).is(ShulkerDockBlockEntity.DOCKABLE))dockable++;
 		}
 		h.assertValueEqual(dockable, 17, "dockable items");
-		h.assertTrue(new ItemStack(Content.shulkerDock.get()).getItem().getDescriptionId().equals("block.obscuras_storage.shulker_dock"), "description id");
+		h.assertTrue(new ItemStack(Content.shulkerDock.get()).getItem().getDescriptionId().equals("block.simple_storage_remastered.shulker_dock"), "description id");
 		h.succeed();
 	}
 
 	/** Every state of the block resolves to a blockstate variant, a model file and existing textures (no client needed). */
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
 	public void blockstateVariantsResolve(GameTestHelper h) {
-		JsonObject variants = json(h, "assets/obscuras_storage/blockstates/shulker_dock.json").getAsJsonObject("variants");
+		JsonObject variants = json(h, "assets/simple_storage_remastered/blockstates/shulker_dock.json").getAsJsonObject("variants");
 		List<BlockState> states = Content.shulkerDock.get().getStateDefinition().getPossibleStates();
 		h.assertValueEqual(states.size(), 72, "block states");
 		h.assertValueEqual(variants.size(), 72, "blockstate variants");
@@ -609,12 +609,12 @@ public class ShulkerDockGameTests {
 			h.assertValueEqual(y, expectedY, "rotation of " + key);
 			String model = v.get("model").getAsString();
 			ShulkerDockBlock.Box box = st.getValue(ShulkerDockBlock.BOX);
-			String expectedModel = "obscuras_storage:block/shulker_dock" + (box == ShulkerDockBlock.Box.NONE ? "" : box == ShulkerDockBlock.Box.SHULKER ? "_box" : "_box_" + box.getSerializedName());
+			String expectedModel = "simple_storage_remastered:block/shulker_dock" + (box == ShulkerDockBlock.Box.NONE ? "" : box == ShulkerDockBlock.Box.SHULKER ? "_box" : "_box_" + box.getSerializedName());
 			h.assertValueEqual(model, expectedModel, "model of " + key);
 			models.add(model);
 		}
 		h.assertValueEqual(models.size(), 18, "distinct models");
-		models.add("obscuras_storage:item/shulker_dock");
+		models.add("simple_storage_remastered:item/shulker_dock");
 		for (String m : models)checkModel(h, m, new ArrayList<>());
 		h.succeed();
 	}

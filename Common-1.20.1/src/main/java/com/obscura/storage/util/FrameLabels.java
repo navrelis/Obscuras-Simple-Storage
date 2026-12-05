@@ -68,7 +68,7 @@ import com.obscura.storage.network.NetworkHandler;
  */
 public final class FrameLabels {
 	/** Data packet key of the status list sent to players holding the Inventory Configurator. */
-	public static final String STATUS_KEY = "obscuras_storage:frame_labels";
+	public static final String STATUS_KEY = "simple_storage_remastered:frame_labels";
 	/** Status flags: the labelled block is part of a network / a Configurator filter overrides the label. */
 	public static final int CONNECTED = 1, OVERRIDDEN = 2;
 	/** Configurator holders get the status of labels this close (blocks), the outline range. */
@@ -369,9 +369,9 @@ public final class FrameLabels {
 		for (Anchor an : group)flags |= flags(an, now);
 		if ((flags & CONNECTED) == 0)return;
 		MutableComponent msg = p.after().isEmpty()
-				? Component.translatable("chat.obscuras_storage.frame_label.removed").withStyle(ChatFormatting.GRAY)
-				: Component.translatable("chat.obscuras_storage.frame_label.set", p.after().getHoverName().copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.AQUA);
-		if ((flags & OVERRIDDEN) != 0)msg.append(" ").append(Component.translatable("tooltip.obscuras_storage.config_overlay.label.overridden").withStyle(ChatFormatting.DARK_GRAY));
+				? Component.translatable("chat.simple_storage_remastered.frame_label.removed").withStyle(ChatFormatting.GRAY)
+				: Component.translatable("chat.simple_storage_remastered.frame_label.set", p.after().getHoverName().copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.AQUA);
+		if ((flags & OVERRIDDEN) != 0)msg.append(" ").append(Component.translatable("tooltip.simple_storage_remastered.config_overlay.label.overridden").withStyle(ChatFormatting.DARK_GRAY));
 		p.player().displayClientMessage(msg, true);
 	}
 

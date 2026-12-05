@@ -11,10 +11,11 @@ import net.minecraft.resources.ResourceLocation;
 import com.obscura.storage.StorageMod;
 
 /**
- * The ids this mod used before v5.0.0. Everything the mod registered, saved or synced used to live in
- * the {@value #OLD_NAMESPACE} namespace; since v5.0.0 it lives in {@link StorageMod#modid}. The paths
- * never changed (also the {@code ts.*} ids of the painted blocks and the id of the removed Filtered
- * Connector, which still converts itself), so an old id is always the new id with the old namespace.
+ * The ids this mod used before v6.0.0. Everything the mod registered, saved or synced used to live in
+ * the {@value #TOMS_NAMESPACE} namespace (up to v4.x), then in {@value #OBSCURA_NAMESPACE} (v5.x); since
+ * v6.0.0 it lives in {@link StorageMod#modid}. The paths never changed (also the {@code ts.*} ids of the
+ * painted blocks and the id of the removed Filtered Connector, which still converts itself), so an old id
+ * is always the new id with an old namespace.
  *
  * <p>Worlds written by an older version are loaded through registry aliases (Forge: remapped missing
  * mappings plus registry aliases; Fabric: the {@code MappedRegistryMixin}), so every old id that is read
@@ -23,19 +24,26 @@ import com.obscura.storage.StorageMod;
  * data and config file names, key binding names) are moved by the classes in this package.
  */
 public final class LegacyIds {
-	/** Namespace (mod id) used up to v4.x. Only ever read, never written. */
-	public static final String OLD_NAMESPACE = "toms_storage";
+	/** Namespace (mod id) used up to v4.x (Tom's Simple Storage). Only ever read, never written. */
+	public static final String TOMS_NAMESPACE = "toms_storage";
+	/** Namespace (mod id) used in v5.x (Obscura's Simple Storage). Only ever read, never written. */
+	public static final String OBSCURA_NAMESPACE = "obscuras_storage";
+	/**
+	 * Every old namespace, newest first. Where data exists under more than one old name, the newest one
+	 * is used: a world that went through v5 already moved its v4 data to the v5 name.
+	 */
+	public static final List<String> OLD_NAMESPACES = List.of(OBSCURA_NAMESPACE, TOMS_NAMESPACE);
 
 	private LegacyIds() {}
 
-	/** {@code toms_storage:<path>} */
-	public static ResourceLocation old(String path) {
-		return new ResourceLocation(OLD_NAMESPACE, path);
+	/** {@code <namespace>:<path>} */
+	public static ResourceLocation old(String namespace, String path) {
+		return new ResourceLocation(namespace, path);
 	}
 
-	/** Whether {@code id} is in the old namespace. Null safe. */
+	/** Whether {@code id} is in an old namespace. Null safe. */
 	public static boolean isOld(ResourceLocation id) {
-		return id != null && OLD_NAMESPACE.equals(id.getNamespace());
+		return id != null && OLD_NAMESPACES.contains(id.getNamespace());
 	}
 
 	/** The new id of an old one: same path, new namespace. Any other id is returned unchanged. */
@@ -44,12 +52,16 @@ public final class LegacyIds {
 	}
 
 	/**
-	 * {@code "toms_storage:<path>"} as the string {@code "obscuras_storage:<path>"}. Any other string
-	 * (also one that is no valid id) is returned unchanged.
+	 * {@code "toms_storage:<path>"} or {@code "obscuras_storage:<path>"} as the string
+	 * {@code "simple_storage_remastered:<path>"}. Any other string (also one that is no valid id) is
+	 * returned unchanged.
 	 */
 	public static String toCurrent(String id) {
-		if (id == null || !id.startsWith(OLD_NAMESPACE + ":"))return id;
-		return StorageMod.modid + id.substring(OLD_NAMESPACE.length());
+		if (id == null)return id;
+		for (String ns : OLD_NAMESPACES) {
+			if (id.startsWith(ns + ":"))return StorageMod.modid + id.substring(ns.length());
+		}
+		return id;
 	}
 
 	/**

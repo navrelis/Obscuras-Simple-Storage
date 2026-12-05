@@ -12,9 +12,9 @@ import com.obscura.storage.item.IItemFilter;
 import com.obscura.storage.util.Priority;
 
 public class InventoryConfiguratorScreen extends AbstractFilteredScreen<InventoryConfiguratorMenu> {
-	private static final ResourceLocation GUI_TEXTURES = new ResourceLocation("obscuras_storage", "textures/gui/inventory_configurator.png");
+	private static final ResourceLocation GUI_TEXTURES = new ResourceLocation("simple_storage_remastered", "textures/gui/inventory_configurator.png");
 	private static ResourceLocation iconTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/" + id + ".png");
 	}
 
 	private GuiButton buttonPriority;
@@ -45,19 +45,19 @@ public class InventoryConfiguratorScreen extends AbstractFilteredScreen<Inventor
 		case 4 -> iconTex("priority_highest");
 		default -> null;
 		};
-		buttonPriority.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.priority_" + s));
+		buttonPriority.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.priority_" + s));
 
 		buttonAddConnected = addRenderableWidget(new GuiButton(leftPos - 18, topPos + 5 + 18, 0, b -> {
 			click(1);
 		}));
 		buttonAddConnected.iconFactory = s -> iconTex("add");
-		buttonAddConnected.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.add_connected")));
+		buttonAddConnected.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.add_connected")));
 
 		buttonRemoveAll = addRenderableWidget(new GuiButton(leftPos - 18, topPos + 5 + 18 * 2, 0, b -> {
 			click(2);
 		}));
 		buttonRemoveAll.iconFactory = s -> iconTex("deny");
-		buttonRemoveAll.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.remove_all_connected")));
+		buttonRemoveAll.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.remove_all_connected")));
 
 		buttonSide = addRenderableWidget(new GuiButton(leftPos - 18, topPos + 5 + 18 * 3, 1, b -> {
 			int next = (menu.side.get3DDataValue() + 1) % Direction.values().length;
@@ -71,25 +71,25 @@ public class InventoryConfiguratorScreen extends AbstractFilteredScreen<Inventor
 		case WEST -> iconTex("side_west");
 		case EAST -> iconTex("side_east");
 		};
-		buttonSide.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.side_" + Direction.from3DDataValue(s).getSerializedName()));
+		buttonSide.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.side_" + Direction.from3DDataValue(s).getSerializedName()));
 
 		buttonSkip = addRenderableWidget(new GuiButton(leftPos - 18, topPos + 5 + 18 * 4, 0, b -> {
 			click(((buttonSkip.getState() != 1 ? 1 : 0) << 3) | 4);
 		}));
 		buttonSkip.iconFactory = s -> s == 1 ? iconTex("skip_inv") : iconTex("include_inv");
-		buttonSkip.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config." + (s == 1 ? "skip" : "include")));
+		buttonSkip.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config." + (s == 1 ? "skip" : "include")));
 
 		buttonKeepLast = addRenderableWidget(new GuiButton(leftPos - 18, topPos + 5 + 18 * 5, 3, b -> {
 			click(((buttonKeepLast.getState() != 1 ? 1 : 0) << 3) | 5);
 		}));
 		buttonKeepLast.iconFactory = s -> s == 1 ? iconTex("keep_last_1") : iconTex("keep_last_off");
-		buttonKeepLast.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.keepLast_" + s));
+		buttonKeepLast.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.keepLast_" + s));
 
 		buttonRemoveFilter = addRenderableWidget(new GuiButton(leftPos + imageWidth - 22, topPos - 22, 0, b -> {
 			click(7);
 		}));
 		buttonRemoveFilter.iconFactory = s -> iconTex("deny");
-		buttonRemoveFilter.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.remove_filter")));
+		buttonRemoveFilter.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.remove_filter")));
 	}
 
 	private void click(int id) {

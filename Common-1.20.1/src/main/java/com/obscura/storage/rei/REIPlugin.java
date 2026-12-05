@@ -28,6 +28,8 @@ public class REIPlugin implements REIClientPlugin {
 	public void registerBasicEntryFiltering(BasicFilteringRule<?> rule) {
 		// Legacy filtered connector is no longer obtainable, hide it
 		rule.hide(EntryStacks.of(Content.invCableConnectorFiltered.get()));
+		// No longer craftable, kept registered only for old worlds
+		rule.hide(EntryStacks.of(Content.invHopperBasic.get()));
 	}
 
 	public static void setReiSearchText(String text) {
@@ -37,6 +39,7 @@ public class REIPlugin implements REIClientPlugin {
 	@Override
 	public void registerCategories(CategoryRegistry registry) {
 		registry.addWorkstations(BuiltinPlugin.CRAFTING, EntryStacks.of(Content.craftingTerminal.get()));
+		registry.addWorkstations(BuiltinPlugin.CRAFTING, EntryStacks.of(Content.workshopTerminal.get()));
 	}
 
 	@Override
@@ -49,6 +52,12 @@ public class REIPlugin implements REIClientPlugin {
 			return CompoundEventResult.pass();
 		});
 		registry.registerDraggableStackVisitor(new ReiGhostIngredientHandler());
+		// v6.0 FLUID: the Items/Fluids tabs of the terminals
+		registry.exclusionZones().register(AbstractStorageTerminalScreen.class, screen -> {
+			java.util.List<me.shedaniel.math.Rectangle> l = new java.util.ArrayList<>();
+			((AbstractStorageTerminalScreen<?>) screen).getExclusionAreas(r -> l.add(new me.shedaniel.math.Rectangle(r.getX(), r.getY(), r.getWidth(), r.getHeight())));
+			return l;
+		});
 	}
 
 	static {

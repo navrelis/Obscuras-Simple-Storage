@@ -34,6 +34,15 @@ public class JEIHandler implements IModPlugin {
 	public void registerGuiHandlers(IGuiHandlerRegistration registration) {
 		registration.addRecipeClickArea(CraftingTerminalScreen.class, 83, 125, 28, 23, new RecipeType[] { RecipeTypes.CRAFTING });
 		registration.addGhostIngredientHandler(AbstractFilteredScreen.class, new JeiGhostIngredientHandler());
+		// v6.0 FLUID: the Items/Fluids tabs of the terminals
+		registration.addGenericGuiContainerHandler(com.obscura.storage.gui.AbstractStorageTerminalScreen.class, new mezz.jei.api.gui.handlers.IGuiContainerHandler<com.obscura.storage.gui.AbstractStorageTerminalScreen<?>>() {
+			@Override
+			public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(com.obscura.storage.gui.AbstractStorageTerminalScreen<?> screen) {
+				List<net.minecraft.client.renderer.Rect2i> l = new java.util.ArrayList<>();
+				screen.getExclusionAreas(l::add);
+				return l;
+			}
+		});
 	}
 
 	@Override
@@ -44,6 +53,7 @@ public class JEIHandler implements IModPlugin {
 	@Override
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
 		registration.addRecipeCatalyst(new ItemStack(Content.craftingTerminal.get()), new RecipeType[] { RecipeTypes.CRAFTING });
+		registration.addRecipeCatalyst(new ItemStack(Content.workshopTerminal.get()), new RecipeType[] { RecipeTypes.CRAFTING });
 	}
 	private static IJeiRuntime jeiRuntime;
 	@Override
@@ -51,6 +61,8 @@ public class JEIHandler implements IModPlugin {
 		JEIHandler.jeiRuntime = jeiRuntime;
 		// Legacy filtered connector is no longer obtainable, hide it
 		jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, List.of(new ItemStack(Content.invCableConnectorFiltered.get())));
+		// No longer craftable, kept registered only for old worlds
+		jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, List.of(new ItemStack(Content.invHopperBasic.get())));
 	}
 
 	static {

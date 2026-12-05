@@ -54,9 +54,11 @@ import com.obscura.storage.network.NetworkHandler;
 import com.obscura.storage.platform.GameObject;
 import com.obscura.storage.screen.ConditionFilterScreen;
 import com.obscura.storage.screen.CraftingTerminalScreen;
+import com.obscura.storage.screen.WorkshopTerminalScreen;
 import com.obscura.storage.screen.DisposalScreen;
 import com.obscura.storage.screen.EjectorScreen;
 import com.obscura.storage.screen.ExporterScreen;
+import com.obscura.storage.screen.ExtractorScreen;
 import com.obscura.storage.screen.FilingCabinetScreen;
 import com.obscura.storage.screen.InventoryConfiguratorScreen;
 import com.obscura.storage.screen.InventoryLinkScreen;
@@ -87,6 +89,7 @@ public class StorageModClient {
 	private static void registerScreens(RegisterMenuScreensEvent e) {
 		e.register(Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
 		e.register(Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
+		e.register(WorkshopTerminalScreen.menuType(), WorkshopTerminalScreen::create);
 		e.register(Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
 		e.register(Content.inventoryLink.get(), InventoryLinkScreen::new);
 		e.register(Content.itemFilterMenu.get(), ItemFilterScreen::new);
@@ -95,6 +98,7 @@ public class StorageModClient {
 		e.register(Content.invConfigMenu.get(), InventoryConfiguratorScreen::new);
 		e.register(Content.filingCabinetMenu.get(), FilingCabinetScreen::new);
 		e.register(Content.exporterMenu.get(), ExporterScreen::new);
+		e.register(Content.extractorMenu.get(), ExtractorScreen::new);
 		e.register(Content.ejectorMenu.get(), EjectorScreen::new);
 		e.register(Content.disposalMenu.get(), DisposalScreen::new);
 	}
@@ -127,12 +131,12 @@ public class StorageModClient {
 	}
 
 	private static void initKeybinds(RegisterKeyMappingsEvent evt) {
-		openTerm = new KeyMapping("key.obscuras_storage.open_terminal", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_B), KeyMapping.CATEGORY_GAMEPLAY);
+		openTerm = new KeyMapping("key.simple_storage_remastered.open_terminal", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_B), KeyMapping.CATEGORY_GAMEPLAY);
 		evt.register(openTerm);
 		// Unbound by default, like on Fabric
-		toggleRestock = new KeyMapping("key.obscuras_storage.toggle_restock", KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, KeyMapping.CATEGORY_GAMEPLAY);
+		toggleRestock = new KeyMapping("key.simple_storage_remastered.toggle_restock", KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, KeyMapping.CATEGORY_GAMEPLAY);
 		evt.register(toggleRestock);
-		highlightNetwork = new KeyMapping("key.obscuras_storage.highlight_network", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_H), KeyMapping.CATEGORY_GAMEPLAY);
+		highlightNetwork = new KeyMapping("key.simple_storage_remastered.highlight_network", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_H), KeyMapping.CATEGORY_GAMEPLAY);
 		evt.register(highlightNetwork);
 	}
 

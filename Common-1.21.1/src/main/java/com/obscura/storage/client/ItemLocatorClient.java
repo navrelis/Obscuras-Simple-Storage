@@ -100,30 +100,30 @@ public class ItemLocatorClient {
 		Component name = p.item().getHoverName();
 		int total = p.inDimension() + p.otherDimensions();
 		if (total == 0) {
-			if (p.unknown() == 0)return Component.translatable("chat.obscuras_storage.locate.not_found", name).withStyle(ChatFormatting.RED);
-			return Component.translatable("chat.obscuras_storage.locate.only_unknown", name).withStyle(ChatFormatting.GOLD);
+			if (p.unknown() == 0)return Component.translatable("chat.simple_storage_remastered.locate.not_found", name).withStyle(ChatFormatting.RED);
+			return Component.translatable("chat.simple_storage_remastered.locate.only_unknown", name).withStyle(ChatFormatting.GOLD);
 		}
 		MutableComponent msg = total == 1 ?
-				Component.translatable("chat.obscuras_storage.locate.found.one", name) :
-					Component.translatable("chat.obscuras_storage.locate.found", name, total);
-		if (p.otherDimensions() > 0)msg.append(Component.translatable("chat.obscuras_storage.locate.other_dim", p.otherDimensions()));
-		if (p.unknown() > 0)msg.append(Component.translatable("chat.obscuras_storage.locate.unknown", p.unknown()));
-		if (p.inDimension() > p.positions().size())msg.append(Component.translatable("chat.obscuras_storage.locate.capped", p.positions().size()));
+				Component.translatable("chat.simple_storage_remastered.locate.found.one", name) :
+					Component.translatable("chat.simple_storage_remastered.locate.found", name, total);
+		if (p.otherDimensions() > 0)msg.append(Component.translatable("chat.simple_storage_remastered.locate.other_dim", p.otherDimensions()));
+		if (p.unknown() > 0)msg.append(Component.translatable("chat.simple_storage_remastered.locate.unknown", p.unknown()));
+		if (p.inDimension() > p.positions().size())msg.append(Component.translatable("chat.simple_storage_remastered.locate.capped", p.positions().size()));
 		return msg.withStyle(ChatFormatting.AQUA);
 	}
 
 	private static MutableComponent buildAllMessage(LocateResultPacket p) {
 		int total = p.inDimension() + p.otherDimensions();
 		if (total == 0) {
-			if (p.unknown() == 0)return Component.translatable("chat.obscuras_storage.locate_all.none").withStyle(ChatFormatting.RED);
-			return Component.translatable("chat.obscuras_storage.locate_all.only_unknown").withStyle(ChatFormatting.GOLD);
+			if (p.unknown() == 0)return Component.translatable("chat.simple_storage_remastered.locate_all.none").withStyle(ChatFormatting.RED);
+			return Component.translatable("chat.simple_storage_remastered.locate_all.only_unknown").withStyle(ChatFormatting.GOLD);
 		}
 		MutableComponent msg = total == 1 ?
-				Component.translatable("chat.obscuras_storage.locate_all.found.one") :
-					Component.translatable("chat.obscuras_storage.locate_all.found", total);
-		if (p.otherDimensions() > 0)msg.append(Component.translatable("chat.obscuras_storage.locate.other_dim", p.otherDimensions()));
-		if (p.unknown() > 0)msg.append(Component.translatable("chat.obscuras_storage.locate.unknown", p.unknown()));
-		if (p.inDimension() > p.positions().size())msg.append(Component.translatable("chat.obscuras_storage.locate.capped", p.positions().size()));
+				Component.translatable("chat.simple_storage_remastered.locate_all.found.one") :
+					Component.translatable("chat.simple_storage_remastered.locate_all.found", total);
+		if (p.otherDimensions() > 0)msg.append(Component.translatable("chat.simple_storage_remastered.locate.other_dim", p.otherDimensions()));
+		if (p.unknown() > 0)msg.append(Component.translatable("chat.simple_storage_remastered.locate.unknown", p.unknown()));
+		if (p.inDimension() > p.positions().size())msg.append(Component.translatable("chat.simple_storage_remastered.locate.capped", p.positions().size()));
 		return msg.withStyle(ChatFormatting.GREEN);
 	}
 

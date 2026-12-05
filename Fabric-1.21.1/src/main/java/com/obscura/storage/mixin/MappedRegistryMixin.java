@@ -18,8 +18,9 @@ import com.obscura.storage.migration.LegacyIds;
 import com.obscura.storage.platform.LegacyRegistryAliases;
 
 /**
- * Registry aliases for the ids this mod used before v5.0.0 ({@code toms_storage:<path>} resolves to
- * {@code obscuras_storage:<path>}), so old worlds load. Fabric API for 1.21.1 has no alias API; this is
+ * Registry aliases for the ids this mod used before v6.0.0 ({@code obscuras_storage:<path>} and
+ * {@code toms_storage:<path>} resolve to
+ * {@code simple_storage_remastered:<path>}), so old worlds load. Fabric API for 1.21.1 has no alias API; this is
  * the same thing NeoForge does in its patched MappedRegistry (BaseMappedRegistry#resolve).
  *
  * <p>Injection points: the by-name lookups that NeoForge resolves aliases in, and nothing else.
@@ -54,7 +55,7 @@ public abstract class MappedRegistryMixin<T> {
 			"get(Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;",
 			"getHolder(Lnet/minecraft/resources/ResourceLocation;)Ljava/util/Optional;"
 	}, at = @At("HEAD"), argsOnly = true)
-	private ResourceLocation obscuras_storage$legacyName(ResourceLocation id) {
+	private ResourceLocation simple_storage_remastered$legacyName(ResourceLocation id) {
 		if (!LegacyIds.mayBeLegacy(id))return id;
 		return LegacyRegistryAliases.resolve(key(), id, byLocation::containsKey);
 	}
@@ -64,7 +65,7 @@ public abstract class MappedRegistryMixin<T> {
 			"getHolder(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional;",
 			"getOrCreateHolderOrThrow(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/Holder$Reference;"
 	}, at = @At("HEAD"), argsOnly = true)
-	private ResourceKey<T> obscuras_storage$legacyKey(ResourceKey<T> key) {
+	private ResourceKey<T> simple_storage_remastered$legacyKey(ResourceKey<T> key) {
 		if (key == null || !LegacyIds.mayBeLegacy(key.location()))return key;
 		ResourceLocation resolved = LegacyRegistryAliases.resolve(key(), key.location(), byLocation::containsKey);
 		return resolved == key.location() ? key : ResourceKey.create(key.registryKey(), resolved);

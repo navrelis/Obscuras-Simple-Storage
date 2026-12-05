@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:block/cube_column",
+	"textures": {
+		"end": "simple_storage_remastered:block/compressed_bookshelf_top",
+		"side": "simple_storage_remastered:block/compressed_bookshelf"
+	}
+}

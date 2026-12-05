@@ -267,7 +267,7 @@ public final class PaintProofClient implements ClientModInitializer {
 			Class<?> c = Class.forName("me.jellysquid.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", false, getClass().getClassLoader());
 			hook = "not merged";
 			for(Method m : c.getDeclaredMethods())
-				if(m.getName().contains("obscuras_storage$paintedQuads"))hook = "merged as " + m.getName();
+				if(m.getName().contains("simple_storage_remastered$paintedQuads"))hook = "merged as " + m.getName();
 		} catch (ClassNotFoundException | LinkageError e) {
 		}
 		report.add("SodiumBlockRendererMixin redirect: " + hook);

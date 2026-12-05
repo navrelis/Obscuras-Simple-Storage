@@ -49,7 +49,7 @@ public class FilingCabinetBlockEntity extends net.minecraft.world.level.block.en
 
 	@Override
 	public Component getName() {
-		return name != null ? name : Component.translatable("menu.obscuras_storage.filing_cabinet");
+		return name != null ? name : Component.translatable("menu.simple_storage_remastered.filing_cabinet");
 	}
 
 	@Override

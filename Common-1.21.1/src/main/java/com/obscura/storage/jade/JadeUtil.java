@@ -29,7 +29,7 @@ public class JadeUtil {
 			b.borderWidth = 1;
 			tooltip.add(elements.box(t, b));
 		} else {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.block_filter.item", f.getHoverName()));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.block_filter.item", f.getHoverName()));
 		}
 	}
 }

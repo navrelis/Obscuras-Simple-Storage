@@ -260,6 +260,19 @@ public class FilterBlocksTest {
 		assertEquals(64, FilterBlockLogic.batchSize(FilterAmount.STACK, 99), "never more than 64 per operation");
 		assertEquals(1, FilterBlockLogic.batchSize(FilterAmount.STACK, 0));
 		assertEquals(16, FilterBlockLogic.batchSize(FilterAmount.STACK, new ItemStack(Items.ENDER_PEARL).getMaxStackSize()));
+		assertEquals(64, FilterBlockLogic.batchSize(FilterAmount.KEEP, 64), "Keep N moves up to a stack per operation");
+	}
+
+	@Test
+	@DisplayName("Keep N: range 1..9999, room left in the target")
+	void keepN() {
+		assertEquals(1, FilterBlockLogic.clampKeep(0));
+		assertEquals(9999, FilterBlockLogic.clampKeep(100000));
+		assertEquals(64, FilterBlockLogic.clampKeep(64));
+		assertEquals(16, FilterBlockLogic.keepRoom(16, 0));
+		assertEquals(3, FilterBlockLogic.keepRoom(16, 13));
+		assertEquals(0, FilterBlockLogic.keepRoom(16, 16));
+		assertEquals(0, FilterBlockLogic.keepRoom(16, 64), "more than N already there: nothing");
 	}
 
 	@Test
@@ -349,8 +362,11 @@ public class FilterBlocksTest {
 		assertEquals(FilterAmount.ITEM, FilterAmount.byId(0, FilterAmount.STACK));
 		assertEquals(FilterAmount.STACK, FilterAmount.byId(1, FilterAmount.ITEM));
 		assertEquals(FilterAmount.STACK, FilterAmount.byId(9, FilterAmount.STACK));
+		assertEquals(FilterAmount.ITEM, FilterAmount.byId(2, FilterAmount.ITEM), "the Ejector has no Keep N");
+		assertEquals(FilterAmount.KEEP, FilterAmount.byId(FilterAmount.EXPORTER, 2, FilterAmount.STACK));
+		assertEquals(FilterAmount.STACK, FilterAmount.byId(FilterAmount.EXPORTER, 3, FilterAmount.STACK));
 		assertEquals(FilterBlockStatus.RUNNING, FilterBlockStatus.byId(99));
-		assertEquals("tooltip.obscuras_storage.filter_block.status.stopped_by_redstone", FilterBlockStatus.STOPPED_BY_REDSTONE.getTranslationKey());
+		assertEquals("tooltip.simple_storage_remastered.filter_block.status.stopped_by_redstone", FilterBlockStatus.STOPPED_BY_REDSTONE.getTranslationKey());
 	}
 
 	@Test

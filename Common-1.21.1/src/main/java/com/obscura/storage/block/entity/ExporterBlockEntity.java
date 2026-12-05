@@ -36,7 +36,7 @@ import com.obscura.storage.util.FilterBlockStatus;
  * settles instead of moving the same items forever.
  */
 public class ExporterBlockEntity extends AbstractFilterBlockEntity {
-	public static final String AMOUNT_TAG = "Amount";
+	public static final String AMOUNT_TAG = "Amount", KEEP_TAG = "Keep";
 	/** Destination slots tried per source slot; one stack never needs more than {@link FilterBlockLogic#MAX_BATCH}. */
 	private static final int MAX_DEST_SLOTS = FilterBlockLogic.MAX_BATCH;
 	/** {@link #moveInto}: the target has no destination for the item. */
@@ -48,6 +48,8 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 
 	private final NetworkInventory targetCache = new NetworkInventory();
 	private FilterAmount amount = FilterAmount.STACK;
+	/** Keep N: the number of matching items the target is filled up to. */
+	private int keep = FilterBlockLogic.KEEP_DEFAULT;
 	/** The target of the running attempt, resolved by {@link #prepare()}. */
 	private IInventoryAccess target;
 	/** The last search found matching items the target had no room for. */
@@ -61,13 +63,15 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 	public void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
 		super.saveAdditional(compound, provider);
 		compound.putByte(AMOUNT_TAG, (byte) amount.ordinal());
+		compound.putShort(KEEP_TAG, (short) keep);
 	}
 
 	@Override
 	public void loadAdditional(CompoundTag nbtIn, HolderLookup.Provider provider) {
 		super.loadAdditional(nbtIn, provider);
 		// A missing key (never written by this block) reads as the default, a whole stack
-		amount = nbtIn.contains(AMOUNT_TAG) ? FilterAmount.byId(nbtIn.getByte(AMOUNT_TAG), FilterAmount.STACK) : FilterAmount.STACK;
+		amount = nbtIn.contains(AMOUNT_TAG) ? FilterAmount.byId(FilterAmount.EXPORTER, nbtIn.getByte(AMOUNT_TAG), FilterAmount.STACK) : FilterAmount.STACK;
+		keep = nbtIn.contains(KEEP_TAG) ? FilterBlockLogic.clampKeep(nbtIn.getShort(KEEP_TAG)) : FilterBlockLogic.KEEP_DEFAULT;
 	}
 
 	public FilterAmount getAmount() {
@@ -76,6 +80,17 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 
 	public void setAmount(FilterAmount amount) {
 		this.amount = amount;
+		resetSearch();
+		setChanged();
+	}
+
+	/** Keep N: the number of matching items the target is filled up to. */
+	public int getKeep() {
+		return keep;
+	}
+
+	public void setKeep(int keep) {
+		this.keep = FilterBlockLogic.clampKeep(keep);
 		resetSearch();
 		setChanged();
 	}
@@ -133,6 +148,15 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 		IInventoryChangeTracker bt = target.tracker();
 		InventorySlot slot = takeResume();
 		if (slot == null)targetRefused = false;
+		// Keep N: only what the target still lacks of N; a target that holds N is treated like a full one
+		int room = Integer.MAX_VALUE;
+		if (amount == FilterAmount.KEEP) {
+			room = FilterBlockLogic.keepRoom(keep, countInTarget(bt));
+			if (room == 0) {
+				targetRefused = true;
+				return false;
+			}
+		}
 		TargetExclusion exclusion = null;
 		ItemStack type = ItemStack.EMPTY;
 		// Item types the target took nothing of in this attempt, not offered to it again
@@ -147,7 +171,7 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 			if (slot == null)break;
 			// Worked out for the first candidate only: most attempts of an idle network find none
 			if (exclusion == null) {
-				exclusion = TargetExclusion.of(source, target);
+				exclusion = TargetExclusion.forFilterBlock(source, target, level);
 				if (exclusion.isAll())return false;
 			}
 			if (exclusion.excludes(slot))continue;
@@ -160,7 +184,7 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 			}
 			// A copy: a slot may hand out its live stack, which changes when items are moved out of it
 			ItemStack ref = cur.copyWithCount(1);
-			if (type.isEmpty())max = FilterBlockLogic.batchSize(amount, ref.getMaxStackSize());
+			if (type.isEmpty())max = Math.min(room, FilterBlockLogic.batchSize(amount, ref.getMaxStackSize()));
 			int n = moveInto(slot, ref, Math.min(max - moved, cur.getCount()), bt);
 			if (n > 0) {
 				type = ref;
@@ -175,6 +199,19 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 			}
 		}
 		return moved > 0;
+	}
+
+	/** Keep N: the filter-matching items in the target's slots seen from its face, counted up to {@link #keep}. */
+	private long countInTarget(IInventoryChangeTracker bt) {
+		long n = 0;
+		InventorySlot s = null;
+		for (int visits = 0; visits < MAX_SLOT_VISITS && n < keep; visits++) {
+			s = bt.findSlotAfter(s, filter, false, false);
+			if (s == null)break;
+			ItemStack st = s.getStack();
+			if (!st.isEmpty() && filter.test(st))n += st.getCount();
+		}
+		return n;
 	}
 
 	private static boolean isRefused(List<ItemStack> refused, ItemStack stack) {

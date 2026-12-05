@@ -309,13 +309,13 @@ public class InventoryCableConnectorBlockEntity extends PaintedBlockEntity imple
 
 	@Override
 	public Component getDisplayName() {
-		return Component.translatable("menu.obscuras_storage.inventory_connector");
+		return Component.translatable("menu.simple_storage_remastered.inventory_connector");
 	}
 
 	public boolean stillValid(Player player) {
 		if(channel != null) {
 			Channel chn = RemoteConnections.get(level).getChannel(channel);
-			if(chn != null && !chn.publicChannel && !chn.owner.equals(player.getUUID()))
+			if(chn != null && !chn.canAccess(player))
 				return false;
 		}
 		if (this.level.getBlockEntity(this.worldPosition) != this) {

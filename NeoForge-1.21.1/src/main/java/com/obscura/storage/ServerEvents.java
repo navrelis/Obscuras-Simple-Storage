@@ -90,7 +90,7 @@ public class ServerEvents {
 		LegacyItemComponents.setRegistries(null);
 	}
 
-	/** Network Doctor: /obscuras_storage doctor ... (Fabric: CommandRegistrationCallback). */
+	/** Network Doctor: /simple_storage_remastered doctor ... (Fabric: CommandRegistrationCallback). */
 	@SubscribeEvent
 	public static void onRegisterCommands(RegisterCommandsEvent event) {
 		DoctorCommand.register(event.getDispatcher());

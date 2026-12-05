@@ -12,9 +12,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import com.obscura.storage.inventory.BlockFilterComponent;
 
 /**
- * Inventory Configurator filters saved before v5.0.0 sit under the Cardinal Components key
- * {@code toms_storage:block_filter}; CCA only reads the component under its current key
- * ({@code obscuras_storage:block_filter}). CCA reads block components at the RETURN of
+ * Inventory Configurator filters saved under an old mod id sit under the Cardinal Components key
+ * {@code obscuras_storage:block_filter} or {@code toms_storage:block_filter}; CCA only reads the component under its current key
+ * ({@code simple_storage_remastered:block_filter}). CCA reads block components at the RETURN of
  * {@code loadWithComponents} (its MixinBlockEntity), from the same tag, so renaming the entry at HEAD
  * makes CCA read the old filter. This covers every block entity (the filter can sit on chests, barrels
  * and other mods' blocks) and exactly the load path CCA itself reads from (chunk loading and
@@ -24,7 +24,7 @@ import com.obscura.storage.inventory.BlockFilterComponent;
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityMixin {
 	@Inject(method = "loadWithComponents", at = @At("HEAD"))
-	private void obscuras_storage$legacyBlockFilter(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
+	private void simple_storage_remastered$legacyBlockFilter(CompoundTag tag, HolderLookup.Provider registries, CallbackInfo ci) {
 		BlockFilterComponent.migrateLegacyKey(tag);
 	}
 }

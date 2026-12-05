@@ -1,0 +1,6 @@
+{
+	"parent": "item/generated",
+	"textures": {
+		"layer0": "simple_storage_remastered:item/poly_item_filter"
+	}
+}

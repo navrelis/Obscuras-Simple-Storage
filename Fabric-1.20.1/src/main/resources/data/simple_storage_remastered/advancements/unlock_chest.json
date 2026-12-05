@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "inv_changed-chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "c:chests"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "simple_storage_remastered:inventory_cable",
+      "simple_storage_remastered:inventory_cable_framed",
+      "simple_storage_remastered:inventory_cable_framed_clean",
+      "simple_storage_remastered:inventory_proxy",
+      "simple_storage_remastered:inventory_proxy_clean",
+      "simple_storage_remastered:open_crate",
+      "simple_storage_remastered:paint_kit",
+      "simple_storage_remastered:trim",
+      "simple_storage_remastered:trim_clean",
+      "simple_storage_remastered:filing_cabinet"
+    ]
+  },
+  "requirements": [
+    [
+      "inv_changed-chest"
+    ]
+  ]
+}

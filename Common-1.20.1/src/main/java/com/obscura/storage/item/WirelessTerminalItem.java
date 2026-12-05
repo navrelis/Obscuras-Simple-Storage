@@ -39,7 +39,7 @@ public class WirelessTerminalItem extends Item implements WirelessTerminal {
 			int y = stack.getTag().getInt("BindY");
 			int z = stack.getTag().getInt("BindZ");
 			String dim = stack.getTag().getString("BindDim");
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.wireless_terminal.bound", x, y, z, dim));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.wireless_terminal.bound", x, y, z, dim));
 		}
 	}
 
@@ -77,7 +77,7 @@ public class WirelessTerminalItem extends Item implements WirelessTerminal {
 					stack.getTag().putInt("BindZ", pos.getZ());
 					stack.getTag().putString("BindDim", c.getLevel().dimension().location().toString());
 					if(c.getPlayer() != null)
-						c.getPlayer().displayClientMessage(Component.translatable("chat.obscuras_storage.terminal_bound"), true);
+						c.getPlayer().displayClientMessage(Component.translatable("chat.simple_storage_remastered.terminal_bound"), true);
 					return InteractionResult.SUCCESS;
 				}
 			} else

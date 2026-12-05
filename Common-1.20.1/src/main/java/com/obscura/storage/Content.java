@@ -15,12 +15,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier;
 
 import com.obscura.storage.block.BasicInventoryHopperBlock;
+import com.obscura.storage.block.CompressedBookshelfBlock;
 import com.obscura.storage.block.CraftingTerminalBlock;
+import com.obscura.storage.block.WorkshopTerminalBlock;
 import com.obscura.storage.block.DisposalBlock;
 import com.obscura.storage.block.EjectorBlock;
 import com.obscura.storage.block.ExporterBlock;
+import com.obscura.storage.block.ExtractorBlock;
 import com.obscura.storage.block.FilingCabinetBlock;
 import com.obscura.storage.block.FilteredInventoryCableConnectorBlock;
+import com.obscura.storage.block.FluidConnectorBlock;
 import com.obscura.storage.block.FramedInventoryCableBlock;
 import com.obscura.storage.block.FramedInventoryCableConnectorBlock;
 import com.obscura.storage.block.InventoryCableBlock;
@@ -35,9 +39,11 @@ import com.obscura.storage.block.ShulkerDockBlock;
 import com.obscura.storage.block.StorageTerminalBlock;
 import com.obscura.storage.block.TrimBlock;
 import com.obscura.storage.gui.CraftingTerminalMenu;
+import com.obscura.storage.gui.WorkshopTerminalMenu;
 import com.obscura.storage.gui.DisposalMenu;
 import com.obscura.storage.gui.EjectorMenu;
 import com.obscura.storage.gui.ExporterMenu;
+import com.obscura.storage.gui.ExtractorMenu;
 import com.obscura.storage.gui.FilingCabinetMenu;
 import com.obscura.storage.gui.InventoryConfiguratorMenu;
 import com.obscura.storage.gui.InventoryLinkMenu;
@@ -59,11 +65,14 @@ import com.obscura.storage.item.WirelessTerminalItem;
 import com.obscura.storage.platform.Platform;
 import com.obscura.storage.tile.BasicInventoryHopperBlockEntity;
 import com.obscura.storage.tile.CraftingTerminalBlockEntity;
+import com.obscura.storage.tile.WorkshopTerminalBlockEntity;
 import com.obscura.storage.tile.DisposalBlockEntity;
 import com.obscura.storage.tile.EjectorBlockEntity;
 import com.obscura.storage.tile.ExporterBlockEntity;
+import com.obscura.storage.tile.ExtractorBlockEntity;
 import com.obscura.storage.tile.FilingCabinetBlockEntity;
 import com.obscura.storage.tile.FilteredInventoryCableConnectorBlockEntity;
+import com.obscura.storage.tile.FluidConnectorBlockEntity;
 import com.obscura.storage.tile.InventoryCableConnectorBlockEntity;
 import com.obscura.storage.tile.InventoryConnectorBlockEntity;
 import com.obscura.storage.tile.InventoryInterfaceBlockEntity;
@@ -89,14 +98,17 @@ public class Content {
 	public static GameObject<FramedInventoryCableConnectorBlock> invCableConnectorFramed = blockWithItem("inventory_cable_connector_framed", FramedInventoryCableConnectorBlock::new, PaintedBlockItem.make());
 	public static GameObject<InventoryProxyBlock> invProxy = blockWithItem("inventory_proxy", InventoryProxyBlock::new, PaintedBlockItem.make());
 	public static GameObject<CraftingTerminalBlock> craftingTerminal = blockWithItem("crafting_terminal", CraftingTerminalBlock::new);
-	public static GameObject<BasicInventoryHopperBlock> invHopperBasic = blockWithItem("basic_inventory_hopper", BasicInventoryHopperBlock::new);
+	public static GameObject<WorkshopTerminalBlock> workshopTerminal = blockWithItem("workshop_terminal", WorkshopTerminalBlock::new);
+	public static GameObject<BasicInventoryHopperBlock> invHopperBasic = blockWithItemNoTab("basic_inventory_hopper", BasicInventoryHopperBlock::new, b -> new BlockItem(b, new Properties()));
 	public static GameObject<LevelEmitterBlock> levelEmitter = blockWithItem("level_emitter", LevelEmitterBlock::new);
 	public static GameObject<InventoryInterfaceBlock> invInterface = blockWithItem("inventory_interface", InventoryInterfaceBlock::new);
 	public static GameObject<FilingCabinetBlock> filingCabinet = blockWithItem("filing_cabinet", FilingCabinetBlock::new);
 	public static GameObject<ShulkerDockBlock> shulkerDock = blockWithItem("shulker_dock", ShulkerDockBlock::new);
 	public static GameObject<ExporterBlock> exporter = blockWithItem("exporter", ExporterBlock::new);
+	public static GameObject<ExtractorBlock> extractor = blockWithItem("extractor", ExtractorBlock::new);
 	public static GameObject<EjectorBlock> ejector = blockWithItem("ejector", EjectorBlock::new);
 	public static GameObject<DisposalBlock> disposal = blockWithItem("disposal", DisposalBlock::new);
+	public static GameObject<CompressedBookshelfBlock> compressedBookshelf = blockWithItem("compressed_bookshelf", CompressedBookshelfBlock::new);
 
 	public static GameObject<PaintKitItem> paintingKit = item("paint_kit", PaintKitItem::new);
 	public static GameObject<WirelessTerminalItem> wirelessTerminal = item("wireless_terminal", WirelessTerminalItem::new);
@@ -115,17 +127,20 @@ public class Content {
 	public static GameObjectBlockEntity<FilteredInventoryCableConnectorBlockEntity> invCableConnectorFilteredTile = blockEntity("inventory_cable_connector_filtered", FilteredInventoryCableConnectorBlockEntity::new, invCableConnectorFiltered);
 	public static GameObjectBlockEntity<InventoryProxyBlockEntity> invProxyTile = blockEntity("inventory_proxy", InventoryProxyBlockEntity::new, invProxy);
 	public static GameObjectBlockEntity<CraftingTerminalBlockEntity> craftingTerminalTile = blockEntity("crafting_terminal", CraftingTerminalBlockEntity::new, craftingTerminal);
+	public static GameObjectBlockEntity<WorkshopTerminalBlockEntity> workshopTerminalTile = blockEntity("workshop_terminal", WorkshopTerminalBlockEntity::new, workshopTerminal);
 	public static GameObjectBlockEntity<BasicInventoryHopperBlockEntity> invHopperBasicTile = blockEntity("basic_inventory_hopper", BasicInventoryHopperBlockEntity::new, invHopperBasic);
 	public static GameObjectBlockEntity<LevelEmitterBlockEntity> levelEmitterTile = blockEntity("level_emitter", LevelEmitterBlockEntity::new, levelEmitter);
 	public static GameObjectBlockEntity<InventoryInterfaceBlockEntity> invInterfaceTile = blockEntity("inventory_interface", InventoryInterfaceBlockEntity::new, invInterface);
 	public static GameObjectBlockEntity<FilingCabinetBlockEntity> filingCabinetTile = blockEntity("filing_cabinet", FilingCabinetBlockEntity::new, filingCabinet);
 	public static GameObjectBlockEntity<ShulkerDockBlockEntity> shulkerDockTile = blockEntity("shulker_dock", ShulkerDockBlockEntity::new, shulkerDock);
 	public static GameObjectBlockEntity<ExporterBlockEntity> exporterTile = blockEntity("exporter", ExporterBlockEntity::new, exporter);
+	public static GameObjectBlockEntity<ExtractorBlockEntity> extractorTile = blockEntity("extractor", ExtractorBlockEntity::new, extractor);
 	public static GameObjectBlockEntity<EjectorBlockEntity> ejectorTile = blockEntity("ejector", EjectorBlockEntity::new, ejector);
 	public static GameObjectBlockEntity<DisposalBlockEntity> disposalTile = blockEntity("disposal", DisposalBlockEntity::new, disposal);
 
 	public static GameObject<MenuType<StorageTerminalMenu>> storageTerminal = menu("storage_terminal", StorageTerminalMenu::new);
 	public static GameObject<MenuType<CraftingTerminalMenu>> craftingTerminalCont = menu("crafting_terminal", CraftingTerminalMenu::new);
+	public static GameObject<MenuType<WorkshopTerminalMenu>> workshopTerminalCont = menu("workshop_terminal", WorkshopTerminalMenu::new);
 	public static GameObject<MenuType<LevelEmitterMenu>> levelEmitterConatiner = menu("level_emitter", LevelEmitterMenu::new);
 	public static GameObject<MenuType<InventoryLinkMenu>> inventoryLink = menu("inventory_link", InventoryLinkMenu::new);
 	public static GameObject<MenuType<ItemFilterMenu>> itemFilterConatiner = menu("item_filter", ItemFilterMenu::new);
@@ -134,8 +149,13 @@ public class Content {
 	public static GameObject<MenuType<InventoryConfiguratorMenu>> invConfigConatiner = menu("inventory_configurator", InventoryConfiguratorMenu::new);
 	public static GameObject<MenuType<FilingCabinetMenu>> filingCabinetContainer = menu("filing_cabinet", FilingCabinetMenu::new);
 	public static GameObject<MenuType<ExporterMenu>> exporterMenu = menu("exporter", ExporterMenu::new);
+	public static GameObject<MenuType<ExtractorMenu>> extractorMenu = menu("extractor", ExtractorMenu::new);
 	public static GameObject<MenuType<EjectorMenu>> ejectorMenu = menu("ejector", EjectorMenu::new);
 	public static GameObject<MenuType<DisposalMenu>> disposalMenu = menu("disposal", DisposalMenu::new);
+
+	// ---- v6.0 FLUID: Fluid Connector (fluids and liquid XP in the network) ----
+	public static GameObject<FluidConnectorBlock> fluidConnector = blockWithItem("fluid_connector", FluidConnectorBlock::new);
+	public static GameObjectBlockEntity<FluidConnectorBlockEntity> fluidConnectorTile = blockEntity("fluid_connector", FluidConnectorBlockEntity::new, fluidConnector);
 
 	private static <B extends Block> GameObject<B> blockWithItem(String name, Supplier<B> create) {
 		return blockWithItem(name, create, b -> new BlockItem(b, new Properties()));

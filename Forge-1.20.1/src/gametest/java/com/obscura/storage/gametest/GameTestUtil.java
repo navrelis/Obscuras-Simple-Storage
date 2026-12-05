@@ -33,7 +33,7 @@ import com.obscura.storage.util.SimpleItemFilter;
  * template); blocks are placed at y >= 2, inside x/z 1..7, so neighbouring tests never touch.
  */
 public final class GameTestUtil {
-	/** Empty 8x8x8 test area (Forge adds the obscuras_storage namespace): build/gametest/gameteststructures/empty.snbt (copied from src/gametest/structures). */
+	/** Empty 8x8x8 test area (Forge adds the simple_storage_remastered namespace): build/gametest/gameteststructures/empty.snbt (copied from src/gametest/structures). */
 	public static final String EMPTY = "empty";
 	private GameTestUtil() {}
 

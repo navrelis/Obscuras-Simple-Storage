@@ -303,13 +303,13 @@ public class RegressionFixesTest {
 	@DisplayName("A16: every recipe is unlocked by a 1.21 advancement")
 	void everyRecipeHasAnAdvancement() throws IOException {
 		// Shared data lives in the Common project
-		Path data = Path.of("../Common-1.21.1/src/main/resources/data/obscuras_storage");
+		Path data = Path.of("../Common-1.21.1/src/main/resources/data/simple_storage_remastered");
 		assertTrue(Files.isDirectory(data), "run from the Fabric-1.21.1 project directory (next to Common-1.21.1)");
 		assertFalse(Files.exists(data.resolve("advancements")), "1.21 only loads advancement/ (singular)");
 
 		Set<String> recipes = new HashSet<>();
 		try (Stream<Path> s = Files.list(data.resolve("recipe"))) {
-			s.forEach(p -> recipes.add("obscuras_storage:" + p.getFileName().toString().replace(".json", "")));
+			s.forEach(p -> recipes.add("simple_storage_remastered:" + p.getFileName().toString().replace(".json", "")));
 		}
 		Set<String> rewarded = new HashSet<>();
 		List<Path> advs;

@@ -1,0 +1,67 @@
+package com.obscura.storage.block.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.state.BlockState;
+
+import com.obscura.storage.Content;
+import com.obscura.storage.menu.WorkshopTerminalMenu;
+import com.obscura.storage.menu.workshop.WorkshopMode;
+
+public class WorkshopTerminalBlockEntity extends CraftingTerminalBlockEntity {
+	/** One block per mode, see {@link WorkshopMode#upgradeSlot()}. */
+	private final SimpleContainer upgrades = new SimpleContainer(WorkshopMode.UPGRADES);
+	/** The enchanting mode's bookshelf slot. */
+	private final SimpleContainer bookshelves = new SimpleContainer(1);
+
+	public WorkshopTerminalBlockEntity(BlockPos pos, BlockState state) {
+		super(Content.workshopTerminalBE.get(), pos, state);
+		upgrades.addListener(c -> setChanged());
+		bookshelves.addListener(c -> setChanged());
+	}
+
+	@Override
+	public AbstractContainerMenu createMenu(int id, Inventory plInv, Player arg2) {
+		return new WorkshopTerminalMenu(id, plInv, this);
+	}
+
+	@Override
+	public Component getDisplayName() {
+		return Component.translatable("menu.simple_storage_remastered.workshop_terminal");
+	}
+
+	public SimpleContainer getUpgrades() {
+		return upgrades;
+	}
+
+	public SimpleContainer getBookshelves() {
+		return bookshelves;
+	}
+
+	public boolean isInstalled(WorkshopMode mode) {
+		return mode == WorkshopMode.CRAFTING || mode.isUpgrade(upgrades.getItem(mode.upgradeSlot()));
+	}
+
+	@Override
+	public void saveAdditional(CompoundTag compound, HolderLookup.Provider provider) {
+		super.saveAdditional(compound, provider);
+		compound.put("Upgrades", ContainerHelper.saveAllItems(new CompoundTag(), upgrades.getItems(), provider));
+		compound.put("Bookshelves", ContainerHelper.saveAllItems(new CompoundTag(), bookshelves.getItems(), provider));
+	}
+
+	@Override
+	public void loadAdditional(CompoundTag compound, HolderLookup.Provider provider) {
+		super.loadAdditional(compound, provider);
+		upgrades.getItems().clear();
+		ContainerHelper.loadAllItems(compound.getCompound("Upgrades"), upgrades.getItems(), provider);
+		bookshelves.getItems().clear();
+		ContainerHelper.loadAllItems(compound.getCompound("Bookshelves"), bookshelves.getItems(), provider);
+	}
+}

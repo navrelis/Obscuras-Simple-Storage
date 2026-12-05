@@ -50,7 +50,7 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 		clearWidgets();
 		amountBtns.clear();
 		super.init();
-		textF = new EditBox(font, leftPos + 70, topPos + 41, 89, font.lineHeight, Component.translatable("narrator.obscuras_storage.level_emitter_amount"));
+		textF = new EditBox(font, leftPos + 70, topPos + 41, 89, font.lineHeight, Component.translatable("narrator.simple_storage_remastered.level_emitter_amount"));
 		textF.setMaxLength(100);
 		textF.setBordered(false);
 		textF.setVisible(true);
@@ -77,7 +77,7 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 					updateTooltips();
 					send();
 				});
-		lessThanBtn.setTooltip(Tooltip.create(ClientUtil.multilineTooltip("tooltip.obscuras_storage.level_emitter.greater_than")), Tooltip.create(ClientUtil.multilineTooltip("tooltip.obscuras_storage.level_emitter.less_than")));
+		lessThanBtn.setTooltip(Tooltip.create(ClientUtil.multilineTooltip("tooltip.simple_storage_remastered.level_emitter.greater_than")), Tooltip.create(ClientUtil.multilineTooltip("tooltip.simple_storage_remastered.level_emitter.less_than")));
 		lessThanBtn.setState(menu.lessThan);
 		addRenderableWidget(lessThanBtn);
 		analogBtn = ToggleButton.builder(leftPos - 18, topPos + 23).
@@ -111,8 +111,8 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 
 	/** The analog button explains the signal for the current comparison and amount. */
 	private void updateTooltips() {
-		String analog = menu.lessThan ? "tooltip.obscuras_storage.level_emitter.mode_analog_less" : "tooltip.obscuras_storage.level_emitter.mode_analog_greater";
-		analogBtn.setTooltip(Tooltip.create(ClientUtil.multilineTooltip("tooltip.obscuras_storage.level_emitter.mode_digital")), Tooltip.create(ClientUtil.multilineTooltip(analog, menu.count)));
+		String analog = menu.lessThan ? "tooltip.simple_storage_remastered.level_emitter.mode_analog_less" : "tooltip.simple_storage_remastered.level_emitter.mode_analog_greater";
+		analogBtn.setTooltip(Tooltip.create(ClientUtil.multilineTooltip("tooltip.simple_storage_remastered.level_emitter.mode_digital")), Tooltip.create(ClientUtil.multilineTooltip(analog, menu.count)));
 		analogBtn.setState(menu.analog);
 	}
 

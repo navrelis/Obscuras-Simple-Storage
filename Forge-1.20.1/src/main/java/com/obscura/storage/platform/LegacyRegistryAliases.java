@@ -17,8 +17,9 @@ import com.obscura.storage.StorageMod;
 import com.obscura.storage.migration.LegacyIds;
 
 /**
- * Forge side of the id migration: worlds saved before v5.0.0 name every entry of this mod
- * {@code toms_storage:<name>}, the entries are now {@code obscuras_storage:<name>} (same path). Forge
+ * Forge side of the id migration: worlds saved by an older version name every entry of this mod
+ * {@code obscuras_storage:<name>} (v5.x) or {@code toms_storage:<name>} (before v5.0.0), the entries are
+ * now {@code simple_storage_remastered:<name>} (same path). Forge
  * 1.20.1 has no {@code DeferredRegister#addAlias}; two Forge mechanisms cover it:
  *
  * <ol>
@@ -44,7 +45,8 @@ public final class LegacyRegistryAliases {
 	private LegacyRegistryAliases() {}
 
 	/**
-	 * Adds {@code toms_storage:<name> -> obscuras_storage:<name>} for every name to {@code registry}.
+	 * Adds {@code <old namespace>:<name> -> simple_storage_remastered:<name>} for every name and every old
+	 * namespace ({@link LegacyIds#OLD_NAMESPACES}) to {@code registry}.
 	 * Called from the RegisterEvent of the registry, while it is still unlocked.
 	 *
 	 * @param registry the Forge registry of the event, {@code null} for a vanilla only registry (no aliases there)
@@ -53,8 +55,8 @@ public final class LegacyRegistryAliases {
 	public static int addAliases(@Nullable IForgeRegistry<?> registry, Collection<String> names) {
 		if (!(registry instanceof ForgeRegistry<?> reg))return 0;
 		int n = 0;
-		for (String name : names) {
-			reg.addAlias(LegacyIds.old(name), new ResourceLocation(StorageMod.modid, name));
+		for (String ns : LegacyIds.OLD_NAMESPACES) for (String name : names) {
+			reg.addAlias(LegacyIds.old(ns, name), new ResourceLocation(StorageMod.modid, name));
 			n++;
 		}
 		return n;
@@ -84,7 +86,7 @@ public final class LegacyRegistryAliases {
 		// The event's own registry is the staging copy being loaded, the entries live in the active one
 		ForgeRegistry<T> active = RegistryManager.ACTIVE.getRegistry(key);
 		int n = 0;
-		for (MissingMappingsEvent.Mapping<T> m : event.getMappings(key, LegacyIds.OLD_NAMESPACE)) {
+		for (String ns : LegacyIds.OLD_NAMESPACES) for (MissingMappingsEvent.Mapping<T> m : event.getMappings(key, ns)) {
 			T target = remapTarget(active, m.getKey());
 			if (target == null) {
 				StorageMod.LOGGER.warn("No entry for the old id {} in {}", m.getKey(), key.location());

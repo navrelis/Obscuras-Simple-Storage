@@ -1,0 +1,10 @@
+{
+	"variants": {
+	    "facing=down": {"model": "simple_storage_remastered:block/opencrate"},
+		"facing=up": {"model": "simple_storage_remastered:block/opencrate", "x": 180},
+		"facing=north": {"model": "simple_storage_remastered:block/opencrate", "x": 90, "y": 180},
+		"facing=south": {"model": "simple_storage_remastered:block/opencrate", "x": 90},
+		"facing=east": {"model": "simple_storage_remastered:block/opencrate", "y": 270, "x": 90},
+		"facing=west": {"model": "simple_storage_remastered:block/opencrate", "y": 90, "x": 90}
+	}
+}

@@ -62,7 +62,7 @@ public class FilingCabinetBlockEntity extends BlockEntity implements MenuProvide
 	}
 
 	public Component getDefaultName() {
-		return Component.translatable("menu.obscuras_storage.filing_cabinet");
+		return Component.translatable("menu.simple_storage_remastered.filing_cabinet");
 	}
 
 	public Container getInv() {

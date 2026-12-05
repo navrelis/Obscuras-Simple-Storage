@@ -36,7 +36,7 @@ public abstract class AbstractFilterBlockScreen<T extends AbstractFilterBlockMen
 		super.init();
 		buttons = 0;
 		exactBtn = addRenderableWidget(ToggleButton.builder(leftPos - 18, nextButtonY()).
-				name(Component.translatable("narrator.obscuras_storage.filter_exact")).
+				name(Component.translatable("narrator.simple_storage_remastered.filter_exact")).
 				iconOff(icon("match_tag_off")).
 				iconOn(icon("match_tag_on")).
 				build(s -> {
@@ -64,7 +64,7 @@ public abstract class AbstractFilterBlockScreen<T extends AbstractFilterBlockMen
 
 	/** A button tooltip, lines separated by a backslash in the language file. */
 	protected static Tooltip tooltip(String key, Object... args) {
-		return Tooltip.create(ClientUtil.multilineTooltip("tooltip.obscuras_storage." + key, args));
+		return Tooltip.create(ClientUtil.multilineTooltip("tooltip.simple_storage_remastered." + key, args));
 	}
 
 	protected static String lower(Enum<?> e) {

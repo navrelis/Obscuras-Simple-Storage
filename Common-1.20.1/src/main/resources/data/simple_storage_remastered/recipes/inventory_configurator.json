@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " T",
+    "S "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "T": {
+      "tag": "simple_storage_remastered:trims"
+    }
+  },
+  "result": {
+    "item": "simple_storage_remastered:inventory_configurator",
+    "count": 1
+  }
+}

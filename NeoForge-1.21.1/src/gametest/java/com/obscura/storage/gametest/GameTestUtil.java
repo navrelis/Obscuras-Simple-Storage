@@ -32,7 +32,7 @@ import com.obscura.storage.util.FilterCondition;
  * template); blocks are placed at y >= 2, inside x/z 1..7, so neighbouring tests never touch.
  */
 public final class GameTestUtil {
-	/** The empty 8x8x8 template (all air), src/gametest/resources/data/obscuras_storage/structure/empty.nbt. */
+	/** The empty 8x8x8 template (all air), src/gametest/resources/data/simple_storage_remastered/structure/empty.nbt. */
 	public static final String EMPTY_STRUCTURE = "empty";
 
 	private GameTestUtil() {}

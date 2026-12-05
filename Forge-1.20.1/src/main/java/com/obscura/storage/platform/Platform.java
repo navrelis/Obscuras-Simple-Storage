@@ -60,7 +60,7 @@ public class Platform {
 	private static List<Item> tabItems = new ArrayList<>();
 
 	public static final RegistryObject<CreativeModeTab> STORAGE_MOD_TAB = TAB.register("tab", () -> CreativeModeTab.builder()
-			.title(Component.translatable("itemGroup.obscuras_storage.tab"))
+			.title(Component.translatable("itemGroup.simple_storage_remastered.tab"))
 			.icon(() -> new ItemStack(Content.terminal.get()))
 			.displayItems((p, out) -> tabItems.forEach(out::accept))
 			.build());

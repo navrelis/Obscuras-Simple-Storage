@@ -29,7 +29,7 @@ public class TagFilter implements ItemPredicate {
 		tags = new ArrayList<>();
 		try {
 			for (int i = 0; i < list.size(); i++) {
-				// A tag of this mod saved before v5.0.0 (toms_storage:trims) is read under its current name
+				// A tag of this mod saved by an older version (obscuras_storage:trims, toms_storage:trims) is read under its current name
 				tags.add(TagKey.create(Registries.ITEM, LegacyIds.toCurrent(new ResourceLocation(list.getString(i)))));
 			}
 		} catch (Exception e) {

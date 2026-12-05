@@ -25,11 +25,12 @@ import com.obscura.storage.platform.RecipeBookButton;
 import com.obscura.storage.util.IAutoFillTerminal;
 
 public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<CraftingTerminalMenu> implements RecipeUpdateListener {
-	private static final ResourceLocation gui = new ResourceLocation("obscuras_storage", "textures/gui/crafting_terminal.png");
+	private static final ResourceLocation gui = new ResourceLocation("simple_storage_remastered", "textures/gui/crafting_terminal.png");
 	private final RecipeBookComponent recipeBookGui;
 	private boolean widthTooNarrow;
 	private GuiButton buttonPullFromInv;
-	private GuiButtonClear btnClr;
+	protected GuiButtonClear btnClr;
+	protected ImageButton recipeBookButton;
 	private boolean pullFromInv;
 
 	public CraftingTerminalScreen(CraftingTerminalMenu screenContainer, Inventory inv, Component titleIn) {
@@ -67,8 +68,8 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 			buttonPullFromInv.setState(pullFromInv ? 1 : 0);
 			sendUpdate();
 		}));
-		buttonPullFromInv.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.pull_" + s));
-		addRenderableWidget(new RecipeBookButton(this.leftPos + 4, this.topPos + 38 + rowCount * 18, (p_214076_1_) -> {
+		buttonPullFromInv.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.pull_" + s));
+		recipeBookButton = addRenderableWidget(new RecipeBookButton(this.leftPos + 4, this.topPos + 38 + rowCount * 18, (p_214076_1_) -> {
 			this.recipeBookGui.initVisuals();
 			this.recipeBookGui.toggleVisibility();
 			this.leftPos = this.recipeBookGui.updateScreenPosition(this.width, this.imageWidth);

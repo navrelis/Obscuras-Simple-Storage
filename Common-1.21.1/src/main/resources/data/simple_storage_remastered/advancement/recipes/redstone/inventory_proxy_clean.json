@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_inventory_proxy": {
+      "conditions": {
+        "items": [
+          {
+            "items": "simple_storage_remastered:inventory_proxy"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "simple_storage_remastered:inventory_proxy_clean"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_inventory_proxy"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "simple_storage_remastered:inventory_proxy_clean"
+    ]
+  }
+}

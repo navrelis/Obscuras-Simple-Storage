@@ -37,9 +37,9 @@ import com.obscura.storage.util.RemoteConnections;
 import com.obscura.storage.util.RemoteConnections.Channel;
 
 public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMenu> implements IDataReceiver {
-	private static final ResourceLocation gui = new ResourceLocation("obscuras_storage", "textures/gui/inventory_link.png");
+	private static final ResourceLocation gui = new ResourceLocation("simple_storage_remastered", "textures/gui/inventory_link.png");
 	private static ResourceLocation iconTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/" + id + ".png");
 	}
 
 	private static final int LINES = 7;
@@ -86,7 +86,7 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 	@Override
 	protected void renderLabels(GuiGraphics st, int p_97809_, int p_97810_) {
 		st.drawString(font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
-		st.drawString(font, I18n.get("label.obscuras_storage.inventory_connector.beacon_level", beaconLvl), this.titleLabelX, this.titleLabelY + 10, 4210752, false);
+		st.drawString(font, I18n.get("label.simple_storage_remastered.inventory_connector.beacon_level", beaconLvl), this.titleLabelX, this.titleLabelY + 10, 4210752, false);
 	}
 
 	@Override
@@ -113,8 +113,8 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 			} else
 				publicBtn.setState(publicBtn.getState() == 0 ? 1 : 0);
 		});
-		publicBtn.tooltipFactory = s -> Tooltip.create(Component.translatable(s == 1 ? "tooltip.obscuras_storage.inv_link.public" : "tooltip.obscuras_storage.inv_link.private"));
-		textF = new EditBox(font, leftPos + 13, topPos + 28, 105, font.lineHeight, Component.translatable("narrator.obscuras_storage.inventory_link_channel"));
+		publicBtn.tooltipFactory = s -> Tooltip.create(Component.translatable(s == 1 ? "tooltip.simple_storage_remastered.inv_link.public" : "tooltip.simple_storage_remastered.inv_link.private"));
+		textF = new EditBox(font, leftPos + 13, topPos + 28, 105, font.lineHeight, Component.translatable("narrator.simple_storage_remastered.inventory_link_channel"));
 		textF.setMaxLength(50);
 		textF.setBordered(false);
 		textF.setVisible(true);
@@ -290,11 +290,11 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 		List<Component> tt = new ArrayList<>();
 		if (chn.ownerName != null && !chn.ownerName.isEmpty()) {
 			boolean owner = chn.owner != null && chn.owner.equals(minecraft.player.getUUID());
-			tt.add(Component.translatable("tooltip.obscuras_storage.inventory_connector.channel.owner" + (owner ? ".self" : ""), chn.ownerName));
+			tt.add(Component.translatable("tooltip.simple_storage_remastered.inventory_connector.channel.owner" + (owner ? ".self" : ""), chn.ownerName));
 		} else {
-			tt.add(Component.translatable("tooltip.obscuras_storage.inventory_connector.channel.owner.unknown"));
+			tt.add(Component.translatable("tooltip.simple_storage_remastered.inventory_connector.channel.owner.unknown"));
 		}
-		tt.add(Component.translatable("tooltip.obscuras_storage.inv_link." + (chn.publicChannel ? "public" : "private")));
+		tt.add(Component.translatable("tooltip.simple_storage_remastered.inv_link." + (chn.publicChannel ? "public" : "private")));
 		return tt;
 	}
 

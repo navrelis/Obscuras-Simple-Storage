@@ -104,6 +104,9 @@ dependencies {
 	// Sodium 0.5.x (no Fabric Rendering API), compile-only for the SodiumBlockRendererMixin target
 	modCompileOnly "maven.modrinth:sodium:mc1.21-0.5.11"
 
+	// Open Parties and Claims (optional, 1.21.1 only): compile-only, every call goes through compat/opac/OpacCompat
+	modCompileOnly "maven.modrinth:open-parties-and-claims:fabric-1.21.1-0.31.6"
+
 	modCompileOnly  "dev.emi:emi-fabric:${project.emi_version}:api"
 	modLocalRuntime "dev.emi:emi-fabric:${project.emi_version}"
 	
@@ -154,13 +157,13 @@ sourceSets {
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/obscuras_storage.accesswidener")
+	accessWidenerPath = file("src/main/resources/simple_storage_remastered.accesswidener")
 
 	mods {
-		obscuras_storage {
+		simple_storage_remastered {
 			sourceSet sourceSets.main
 		}
-		obscuras_storage_gametest {
+		simple_storage_remastered_gametest {
 			sourceSet sourceSets.gametest
 		}
 	}

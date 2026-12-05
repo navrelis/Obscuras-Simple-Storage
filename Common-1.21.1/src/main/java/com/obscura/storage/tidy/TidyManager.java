@@ -130,7 +130,7 @@ public final class TidyManager {
 	}
 
 	static Component endMessage(TidyJob j) {
-		String k = "chat.obscuras_storage.tidy.";
+		String k = "chat.simple_storage_remastered.tidy.";
 		MutableComponent c = switch (j.end()) {
 		case FINISHED -> Component.translatable(k + "finished", j.done(), Math.max(0, j.freed()));
 		case STOPPED -> Component.translatable(k + "stopped", j.done(), Math.max(0, j.freed()));
@@ -238,11 +238,11 @@ public final class TidyManager {
 			r = stop(st, player);
 		}
 		Component feedback = switch (r) {
-		case DISABLED, NOT_ALLOWED -> Component.translatable("tooltip.obscuras_storage.tidy.disabled.server");
-		case COOLDOWN -> Component.translatable("tooltip.obscuras_storage.tidy.disabled.cooldown", cooldownSeconds(MEMO.get(st), now));
-		case NOTHING -> Component.translatable("tooltip.obscuras_storage.tidy.disabled.nothing");
-		case OTHER_RUNNING -> Component.translatable("tooltip.obscuras_storage.tidy.disabled.other");
-		case NO_NETWORK -> Component.translatable("tooltip.obscuras_storage.tidy.disabled.no_network");
+		case DISABLED, NOT_ALLOWED -> Component.translatable("tooltip.simple_storage_remastered.tidy.disabled.server");
+		case COOLDOWN -> Component.translatable("tooltip.simple_storage_remastered.tidy.disabled.cooldown", cooldownSeconds(MEMO.get(st), now));
+		case NOTHING -> Component.translatable("tooltip.simple_storage_remastered.tidy.disabled.nothing");
+		case OTHER_RUNNING -> Component.translatable("tooltip.simple_storage_remastered.tidy.disabled.other");
+		case NO_NETWORK -> Component.translatable("tooltip.simple_storage_remastered.tidy.disabled.no_network");
 		default -> null;
 		};
 		if (feedback != null)player.displayClientMessage(feedback.copy().withStyle(ChatFormatting.YELLOW), true);

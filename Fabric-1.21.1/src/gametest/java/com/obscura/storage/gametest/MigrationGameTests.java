@@ -18,7 +18,8 @@ import com.obscura.storage.inventory.BlockFilterComponent;
 import com.obscura.storage.migration.LegacyIds;
 
 /**
- * Worlds and saved data written before v5.0.0 (mod id {@code toms_storage}) load in this version:
+ * Worlds and saved data written under an old mod id ({@code obscuras_storage} of v5.x, {@code toms_storage}
+ * before v5.0.0; each test covers both) load in this version:
  * registry aliases (MappedRegistryMixin), block entities, item stacks, the Cardinal Components block
  * filter under its old key (BlockEntityMixin) and the Inventory Link saved data.
  */
@@ -45,7 +46,7 @@ public class MigrationGameTests implements FabricGameTest {
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
 	public void oldBlockEntitiesLoad(GameTestHelper h) {
 		BlockPos cabinet = new BlockPos(2, 2, 2);
-		// The cabinet also carries a block filter: saved as cardinal_components/toms_storage:block_filter
+		// The cabinet also carries a block filter: saved as cardinal_components/<old ns>:block_filter
 		h.setBlock(cabinet, Content.filingCabinet.get());
 		BlockFilter f = BlockFilter.getOrCreateFilterAt(h.getLevel(), h.absolutePos(cabinet));
 		h.assertTrue(f != null, "no block filter at the cabinet");
@@ -69,19 +70,21 @@ public class MigrationGameTests implements FabricGameTest {
 		f.filter.setItem(0, GameTestUtil.itemFilter(Items.DIAMOND));
 		HolderLookup.Provider reg = h.getLevel().registryAccess();
 		BlockEntity chest = h.getBlockEntity(src);
-		CompoundTag old = (CompoundTag) LegacyMigrationChecks.toLegacy(chest.saveWithFullMetadata(reg));
-		LegacyMigrationChecks.assertLegacyOnly(h, old);
-		h.assertTrue(old.getCompound(BlockFilterComponent.CCA_KEY).contains(LegacyIds.oldBlockFilterKey(), Tag.TAG_COMPOUND), "test data lacks the old key: " + old);
-
 		BlockPos dst = new BlockPos(5, 2, 5);
-		h.setBlock(dst, Blocks.CHEST);
-		BlockEntity loaded = BlockEntity.loadStatic(h.absolutePos(dst), h.getBlockState(dst), old, reg);
-		h.assertTrue(loaded != null, "chest not loaded");
-		BlockFilterComponent comp = StorageModComponents.BLOCK_FILTER.getNullable(loaded);
-		BlockFilter g = comp == null ? null : comp.getFilter(false);
-		h.assertTrue(g != null, "old block filter not read");
-		h.assertTrue(g.skip() && g.isKeepLast(), "skip or keep last lost");
-		h.assertTrue(g.filter.getItem(0).is(Content.itemFilter.get()), "filter item lost");
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			CompoundTag old = (CompoundTag) LegacyMigrationChecks.toLegacy(chest.saveWithFullMetadata(reg), ns);
+			LegacyMigrationChecks.assertLegacyOnly(h, old, ns);
+			h.assertTrue(old.getCompound(BlockFilterComponent.CCA_KEY).contains(ns + ":" + LegacyIds.BLOCK_FILTER_PATH, Tag.TAG_COMPOUND), "test data lacks the old key: " + old);
+
+			h.setBlock(dst, Blocks.CHEST);
+			BlockEntity loaded = BlockEntity.loadStatic(h.absolutePos(dst), h.getBlockState(dst), old, reg);
+			h.assertTrue(loaded != null, "chest not loaded");
+			BlockFilterComponent comp = StorageModComponents.BLOCK_FILTER.getNullable(loaded);
+			BlockFilter g = comp == null ? null : comp.getFilter(false);
+			h.assertTrue(g != null, ns + ": old block filter not read");
+			h.assertTrue(g.skip() && g.isKeepLast(), ns + ": skip or keep last lost");
+			h.assertTrue(g.filter.getItem(0).is(Content.itemFilter.get()), ns + ": filter item lost");
+		}
 		h.succeed();
 	}
 

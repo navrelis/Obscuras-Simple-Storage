@@ -19,6 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import com.obscura.storage.Config;
 import com.obscura.storage.Content;
+import com.obscura.storage.compat.opac.OpacCompat;
 import com.obscura.storage.StorageTags;
 import com.obscura.storage.client.ClientUtil;
 import com.obscura.storage.components.WorldPos;
@@ -50,7 +51,7 @@ public class WirelessTerminalItem extends Item implements WirelessTerminal {
 			int y = pos.pos().getY();
 			int z = pos.pos().getZ();
 			String dim = pos.dim().location().toString();
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.wireless_terminal.bound", x, y, z, dim));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.wireless_terminal.bound", x, y, z, dim));
 		}
 	}
 
@@ -83,9 +84,12 @@ public class WirelessTerminalItem extends Item implements WirelessTerminal {
 				BlockState state = c.getLevel().getBlockState(pos);
 				if(state.is(StorageTags.REMOTE_ACTIVATE)) {
 					ItemStack stack = c.getItemInHand();
+					// Not to a terminal in an Open Parties and Claims claim the player may not use
+					if(c.getPlayer() != null && !OpacCompat.checkInteract(c.getPlayer(), c.getLevel(), pos, stack))
+						return InteractionResult.FAIL;
 					stack.applyComponents(DataComponentPatch.builder().set(Content.boundPosComponent.get(), new WorldPos(c.getLevel().dimension(), pos)).build());
 					if(c.getPlayer() != null)
-						c.getPlayer().displayClientMessage(Component.translatable("chat.obscuras_storage.terminal_bound"), true);
+						c.getPlayer().displayClientMessage(Component.translatable("chat.simple_storage_remastered.terminal_bound"), true);
 					return InteractionResult.SUCCESS;
 				}
 			} else

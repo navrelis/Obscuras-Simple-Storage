@@ -43,12 +43,12 @@ public enum InventoryConfigProvider implements IBlockComponentProvider, IServerD
 		if (accessor.getServerData().getBoolean("bf")) {
 			boolean skip = accessor.getServerData().getBoolean("skip");
 			var f = ItemStack.parseOptional(accessor.getLevel().registryAccess(), accessor.getServerData().getCompound("filter"));
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.block_filter"));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.block_filter"));
 			Priority pr = Priority.VALUES[Math.abs(accessor.getServerData().getByte("pr")) % Priority.VALUES.length];
 			if (skip) {
-				tooltip.add(Component.translatable("tooltip.obscuras_storage.block_filter.skip"));
+				tooltip.add(Component.translatable("tooltip.simple_storage_remastered.block_filter.skip"));
 			} else {
-				tooltip.add(Component.translatable("tooltip.obscuras_storage.priority_" + pr.name().toLowerCase(Locale.ROOT)));
+				tooltip.add(Component.translatable("tooltip.simple_storage_remastered.priority_" + pr.name().toLowerCase(Locale.ROOT)));
 				if (!f.isEmpty()) {
 					JadeUtil.addFilterInfo(tooltip, accessor, f);
 				}

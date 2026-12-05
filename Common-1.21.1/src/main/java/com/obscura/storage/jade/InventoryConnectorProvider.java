@@ -41,9 +41,9 @@ public enum InventoryConnectorProvider implements IBlockComponentProvider, IServ
 			int blocks = accessor.getServerData().getInt("blocks");
 			IElementHelper elements = IElementHelper.get();
 			final ProgressStyle progressStyle = elements.progressStyle().color(0xFF8e691d, 0xFF342f26);
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.connector_info.size", free, all));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.connector_info.size", free, all));
 			tooltip.add(elements.progress((all - free) / (float) all, null, progressStyle, BoxStyle.getNestedBox(), true));
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.connector_info.inv", blocks));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.connector_info.inv", blocks));
 		}
 	}
 }

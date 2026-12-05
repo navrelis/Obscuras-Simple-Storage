@@ -24,7 +24,7 @@ public class EnumCycleButton<T extends Enum<T>> extends IconButton {
 
 	@Override
 	protected MutableComponent createNarrationMessage() {
-		return wrapDefaultNarrationMessage(name.copy().append(" ").append(Component.translatable("narrator.obscuras_storage.button_state." + state.name().toLowerCase(Locale.ROOT))));
+		return wrapDefaultNarrationMessage(name.copy().append(" ").append(Component.translatable("narrator.simple_storage_remastered.button_state." + state.name().toLowerCase(Locale.ROOT))));
 	}
 
 	@Override

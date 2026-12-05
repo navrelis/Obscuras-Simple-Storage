@@ -65,9 +65,11 @@ import com.obscura.storage.client.ItemLocatorClient;
 import com.obscura.storage.gui.ConditionFilterScreen;
 import com.obscura.storage.migration.LegacyFiles;
 import com.obscura.storage.gui.CraftingTerminalScreen;
+import com.obscura.storage.gui.WorkshopTerminalScreen;
 import com.obscura.storage.gui.DisposalScreen;
 import com.obscura.storage.gui.EjectorScreen;
 import com.obscura.storage.gui.ExporterScreen;
+import com.obscura.storage.gui.ExtractorScreen;
 import com.obscura.storage.gui.FilingCabinetScreen;
 import com.obscura.storage.gui.InventoryConfiguratorScreen;
 import com.obscura.storage.gui.InventoryLinkScreen;
@@ -121,6 +123,7 @@ public class StorageModClient {
 		event.enqueueWork(() -> {
 			MenuScreens.register(Content.storageTerminal.get(), StorageTerminalScreen::new);
 			MenuScreens.register(Content.craftingTerminalCont.get(), CraftingTerminalScreen::new);
+			MenuScreens.register(WorkshopTerminalScreen.menuType(), WorkshopTerminalScreen::create);
 			MenuScreens.register(Content.levelEmitterConatiner.get(), LevelEmitterScreen::new);
 			MenuScreens.register(Content.inventoryLink.get(), InventoryLinkScreen::new);
 			MenuScreens.register(Content.itemFilterConatiner.get(), ItemFilterScreen::new);
@@ -129,6 +132,7 @@ public class StorageModClient {
 			MenuScreens.register(Content.invConfigConatiner.get(), InventoryConfiguratorScreen::new);
 			MenuScreens.register(Content.filingCabinetContainer.get(), FilingCabinetScreen::new);
 			MenuScreens.register(Content.exporterMenu.get(), ExporterScreen::new);
+			MenuScreens.register(Content.extractorMenu.get(), ExtractorScreen::new);
 			MenuScreens.register(Content.ejectorMenu.get(), EjectorScreen::new);
 			MenuScreens.register(Content.disposalMenu.get(), DisposalScreen::new);
 		});
@@ -137,11 +141,11 @@ public class StorageModClient {
 	}
 
 	private static void initKeybinds(RegisterKeyMappingsEvent evt) {
-		openTerm = new KeyMapping("key.obscuras_storage.open_terminal", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_B), KeyMapping.CATEGORY_GAMEPLAY);
+		openTerm = new KeyMapping("key.simple_storage_remastered.open_terminal", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_B), KeyMapping.CATEGORY_GAMEPLAY);
 		evt.register(openTerm);
-		toggleRestock = new KeyMapping("key.obscuras_storage.toggle_restock", KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, KeyMapping.CATEGORY_GAMEPLAY);
+		toggleRestock = new KeyMapping("key.simple_storage_remastered.toggle_restock", KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, KeyMapping.CATEGORY_GAMEPLAY);
 		evt.register(toggleRestock);
-		highlightNetwork = new KeyMapping("key.obscuras_storage.highlight_network", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_H), KeyMapping.CATEGORY_GAMEPLAY);
+		highlightNetwork = new KeyMapping("key.simple_storage_remastered.highlight_network", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_H), KeyMapping.CATEGORY_GAMEPLAY);
 		evt.register(highlightNetwork);
 	}
 
@@ -433,29 +437,29 @@ public class StorageModClient {
 				}
 				if (lookingAt == null)lookingAt = Component.literal("?");
 				if (mc.showOnlyReducedInfo()) {
-					messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.block_alt", lookingAt));
+					messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.block_alt", lookingAt));
 				} else {
-					messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.block", x, y, z));
+					messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.block", x, y, z));
 					messages.add(lookingAt);
 				}
 				if (state.selecting()) {
 					if (state.massSelect()) {
-						messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.mass_select").withStyle(ChatFormatting.GOLD));
-						messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.mass_select.finish", leftClk));
-						messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.mass_select.abort", shift, leftClk));
+						messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.mass_select").withStyle(ChatFormatting.GOLD));
+						messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.mass_select.finish", leftClk));
+						messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.mass_select.abort", shift, leftClk));
 					} else {
-						messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.select").withStyle(ChatFormatting.GOLD));
-						messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.select.single", rightClk));
-						messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.select.finish", rightClk));
-						messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.select.start_mass", leftClk));
+						messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.select").withStyle(ChatFormatting.GOLD));
+						messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.select.single", rightClk));
+						messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.select.finish", rightClk));
+						messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.select.start_mass", leftClk));
 					}
 				}
 			} else {
-				messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.too_far"));
+				messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.too_far"));
 			}
 		} else {
-			messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.configure", rightClk));
-			messages.add(Component.translatable("tooltip.obscuras_storage.config_overlay.show", leftClk));
+			messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.configure", rightClk));
+			messages.add(Component.translatable("tooltip.simple_storage_remastered.config_overlay.show", leftClk));
 		}
 
 		// Frame Labels: the label of the inventory looked at
@@ -472,12 +476,12 @@ public class StorageModClient {
 
 	public static void tooltip(String key, boolean shift, List<Component> tooltip, Object... args) {
 		if(Screen.hasShiftDown()) {
-			String[] sp = I18n.get("tooltip.obscuras_storage." + key, args).split("\\\\");
+			String[] sp = I18n.get("tooltip.simple_storage_remastered." + key, args).split("\\\\");
 			for (int i = 0; i < sp.length; i++) {
 				tooltip.add(Component.literal(sp[i]));
 			}
 		} else if(shift) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.hold_shift_for_info").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.hold_shift_for_info").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 		}
 	}
 
@@ -489,20 +493,20 @@ public class StorageModClient {
 	 */
 	public static void filterContentsTooltip(List<Component> tooltip, List<Component> entries, boolean allow, boolean warnEmptyAllow) {
 		if(Screen.hasControlDown()) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.item_filter.contents"));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.item_filter.contents"));
 			if (entries.isEmpty()) {
-				tooltip.add(Component.translatable("tooltip.obscuras_storage.item_filter.no_items"));
+				tooltip.add(Component.translatable("tooltip.simple_storage_remastered.item_filter.no_items"));
 			} else {
 				for (Component e : entries) {
-					tooltip.add(Component.translatable("tooltip.obscuras_storage.item_filter.prefix", e));
+					tooltip.add(Component.translatable("tooltip.simple_storage_remastered.item_filter.prefix", e));
 				}
 			}
-			tooltip.add(Component.translatable(allow ? "tooltip.obscuras_storage.allowList_1" : "tooltip.obscuras_storage.allowList_0"));
+			tooltip.add(Component.translatable(allow ? "tooltip.simple_storage_remastered.allowList_1" : "tooltip.simple_storage_remastered.allowList_0"));
 			if (warnEmptyAllow && allow && entries.isEmpty()) {
-				tooltip.add(Component.translatable("tooltip.obscuras_storage.empty_whitelist_warning").withStyle(ChatFormatting.RED));
+				tooltip.add(Component.translatable("tooltip.simple_storage_remastered.empty_whitelist_warning").withStyle(ChatFormatting.RED));
 			}
 		} else {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.hold_control_for_details", Minecraft.ON_OSX ? "CMD" : "CTRL").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.hold_control_for_details", Minecraft.ON_OSX ? "CMD" : "CTRL").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 		}
 	}
 

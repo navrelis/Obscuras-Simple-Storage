@@ -58,7 +58,7 @@ public class StorageMod {
 	// Directly reference a log4j logger.
 	public static final Logger LOGGER = LogManager.getLogger();
 
-	public static final String modid = "obscuras_storage";
+	public static final String modid = "simple_storage_remastered";
 
 	/** Same object as {@link Config#get()}; the values are filled in from the Forge config files. */
 	public static final Config CONFIG = Config.get();
@@ -70,6 +70,7 @@ public class StorageMod {
 
 	public static Set<Block> multiblockInvs;
 	public static Set<Block> blockedBlocks;
+	public static Set<Block> notStorageBlocks;
 
 	public StorageMod() {
 		IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -103,12 +104,14 @@ public class StorageMod {
 		forge.addListener(StorageMod::onServerStopped);
 		forge.addListener(StorageMod::onServerStopping);
 		forge.addListener(StorageMod::onRegisterCommands);
-		// Worlds saved before v5.0.0: their registry id maps name the entries toms_storage:*
+		// Worlds saved by an older version: their registry id maps name the entries obscuras_storage:* or toms_storage:*
 		forge.addListener(LegacyRegistryAliases::onMissingMappings);
 		forge.addListener(StorageMod::onDatapackSync);
 		forge.addListener(StorageMod::onLogout);
 		// Shulker Dock item handler (Fabric: ItemStorage.SIDED)
 		forge.addGenericListener(BlockEntity.class, ShulkerDockCapability::attach);
+		// Fluid Connector: all tanks of its network as one handler (Fabric: FluidStorage.SIDED)
+		forge.addGenericListener(BlockEntity.class, com.obscura.storage.fluid.FluidNetwork::attach);
 		// Frame Labels: glow item frames indexed by the block they hang on (no entity scans), the
 		// player clicks on them (action bar feedback); the Configurator status push runs in onServerTick
 		forge.addListener(EventPriority.LOWEST, StorageMod::onEntityJoin);
@@ -125,7 +128,7 @@ public class StorageMod {
 	}
 
 	private void setup(final FMLCommonSetupEvent event) {
-		LOGGER.info("Obscura's Simple Storage setup starting");
+		LOGGER.info("Simple Storage Remastered setup starting");
 		NetworkHandler.init();
 	}
 
@@ -194,6 +197,7 @@ public class StorageMod {
 		LegacyConfigFiles.migrateWorld(event.getServer());
 		multiblockInvs = null;
 		blockedBlocks = null;
+		notStorageBlocks = null;
 	}
 
 	private static void onServerStopped(ServerStoppedEvent event) {
@@ -207,7 +211,7 @@ public class StorageMod {
 		TidyManager.clear();
 	}
 
-	/** Network Doctor: /obscuras_storage doctor ... (Fabric: CommandRegistrationCallback). */
+	/** Network Doctor: /simple_storage_remastered doctor ... (Fabric: CommandRegistrationCallback). */
 	private static void onRegisterCommands(RegisterCommandsEvent event) {
 		DoctorCommand.register(event.getDispatcher());
 	}

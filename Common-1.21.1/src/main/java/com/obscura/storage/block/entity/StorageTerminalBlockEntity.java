@@ -69,6 +69,8 @@ public class StorageTerminalBlockEntity extends PlatformBlockEntity implements M
 	private boolean rebuildNow = true;
 	/** The access the list was last read from: another one (terminal reconnected) rebuilds at once. */
 	private IInventoryAccess lastAccess;
+	/** v6.0 FLUID: the Fluid Connector of this terminal's network. */
+	public final com.obscura.storage.fluid.TerminalFluids fluids = new com.obscura.storage.fluid.TerminalFluids();
 
 	public StorageTerminalBlockEntity(BlockPos pos, BlockState state) {
 		super(Content.terminalBE.get(), pos, state);
@@ -99,7 +101,7 @@ public class StorageTerminalBlockEntity extends PlatformBlockEntity implements M
 
 	@Override
 	public Component getDisplayName() {
-		return Component.translatable("menu.obscuras_storage.storage_terminal");
+		return Component.translatable("menu.simple_storage_remastered.storage_terminal");
 	}
 
 	public Map<StoredItemStack, StoredItemStack> getStacks() {

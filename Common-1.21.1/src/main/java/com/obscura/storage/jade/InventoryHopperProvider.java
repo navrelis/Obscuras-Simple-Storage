@@ -44,10 +44,10 @@ public enum InventoryHopperProvider implements IBlockComponentProvider, IServerD
 		HopperMode mode = HopperMode.byId(accessor.getServerData().getByte("mode"));
 		if (mode != HopperMode.NORMAL) {
 			int amount = HopperLogic.clampAmount(accessor.getServerData().getByte("amount"));
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.hopper_mode_amount", Component.translatable(mode.getTranslationKey()), amount));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.hopper_mode_amount", Component.translatable(mode.getTranslationKey()), amount));
 		}
 		if (!accessor.getServerData().getBoolean("enabled")) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.disabled_by_redstone"));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.disabled_by_redstone"));
 		}
 	}
 }

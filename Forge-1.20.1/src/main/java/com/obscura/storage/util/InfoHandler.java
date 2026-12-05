@@ -13,7 +13,7 @@ public class InfoHandler implements IItemHandler {
 		STACK.setTag(new CompoundTag());
 		CompoundTag d = new CompoundTag();
 		STACK.getTag().put("display", d);
-		d.putString("Name", "{\"translate\":\"tooltip.obscuras_storage.loop\",\"color\":\"red\",\"italic\":false}");
+		d.putString("Name", "{\"translate\":\"tooltip.simple_storage_remastered.loop\",\"color\":\"red\",\"italic\":false}");
 	}
 
 	public static final IItemHandler INSTANCE = new InfoHandler();

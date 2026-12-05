@@ -2,6 +2,7 @@ package com.obscura.storage.emi;
 
 import com.obscura.storage.Content;
 import com.obscura.storage.gui.AbstractStorageTerminalScreen;
+import com.obscura.storage.gui.WorkshopTerminalScreen;
 import com.obscura.storage.util.IAutoFillTerminal;
 import com.obscura.storage.util.IAutoFillTerminal.ISearchHandler;
 
@@ -19,10 +20,16 @@ public class EMIPlugin implements EmiPlugin {
 	@Override
 	public void register(EmiRegistry registry) {
 		registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(Content.craftingTerminal.get()));
+		registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(Content.workshopTerminal.get()));
 		// Legacy filtered connector is no longer obtainable, hide it
 		registry.removeEmiStacks(EmiStack.of(Content.invCableConnectorFiltered.get()));
+		// No longer craftable, kept registered only for old worlds
+		registry.removeEmiStacks(EmiStack.of(Content.invHopperBasic.get()));
 		registry.addRecipeHandler(Content.craftingTerminalCont.get(), new EmiTransferHandler());
+		registry.addRecipeHandler(WorkshopTerminalScreen.menuType(), new EmiTransferHandler());
 		registry.addGenericDragDropHandler(new EmiGhostIngredientHandler());
+		// v6.0 FLUID: the Items/Fluids tabs of the terminals
+		registry.addExclusionArea(AbstractStorageTerminalScreen.class, (screen, consumer) -> ((AbstractStorageTerminalScreen<?>) screen).getExclusionAreas(r -> consumer.accept(new dev.emi.emi.api.widget.Bounds(r.getX(), r.getY(), r.getWidth(), r.getHeight()))));
 		registry.addGenericStackProvider((scr, x, y) -> {
 			if(scr instanceof AbstractStorageTerminalScreen<?> t) {
 				net.minecraft.world.inventory.Slot sl = t.getSlotUnderMouse();

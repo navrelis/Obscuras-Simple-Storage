@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	"cdc",
+    "dtd",
+    "cdc"
+  ],
+  "key": {
+  	"d": {
+      "tag": "forge:gems/diamond"
+    },
+    "c": {
+      "item": "minecraft:crafting_table"
+    },
+    "t": {
+      "item": "simple_storage_remastered:storage_terminal"
+    }
+  },
+  "result": {
+    "item": "simple_storage_remastered:crafting_terminal"
+  }
+}

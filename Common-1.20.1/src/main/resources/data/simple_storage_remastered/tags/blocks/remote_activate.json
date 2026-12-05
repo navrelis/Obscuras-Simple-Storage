@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "simple_storage_remastered:storage_terminal",
+    "simple_storage_remastered:crafting_terminal",
+    "simple_storage_remastered:workshop_terminal"
+  ]
+}

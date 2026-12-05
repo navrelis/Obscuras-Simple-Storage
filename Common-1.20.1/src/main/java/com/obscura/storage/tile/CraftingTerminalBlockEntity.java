@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.obscura.storage.Content;
@@ -39,6 +40,10 @@ public class CraftingTerminalBlockEntity extends StorageTerminalBlockEntity {
 		super(Content.craftingTerminalTile.get(), pos, state);
 	}
 
+	protected CraftingTerminalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+		super(type, pos, state);
+	}
+
 	@Override
 	public AbstractContainerMenu createMenu(int id, Inventory plInv, Player arg2) {
 		return new CraftingTerminalMenu(id, plInv, this);
@@ -46,7 +51,7 @@ public class CraftingTerminalBlockEntity extends StorageTerminalBlockEntity {
 
 	@Override
 	public Component getDisplayName() {
-		return Component.translatable("menu.obscuras_storage.crafting_terminal");
+		return Component.translatable("menu.simple_storage_remastered.crafting_terminal");
 	}
 
 	@Override

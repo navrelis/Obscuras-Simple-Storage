@@ -30,13 +30,13 @@ public class ItemFilterScreen extends AbstractFilteredScreen<ItemFilterMenu> {
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/deny")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/allow")).
 				build(s -> click(1, s)));
-		buttonAllowList.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.denyList")), Tooltip.create(Component.translatable("tooltip.obscuras_storage.allowList")));
+		buttonAllowList.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.denyList")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.allowList")));
 
 		buttonMatchNBT = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18).
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/match_tag_off")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/match_tag_on")).
 				build(s -> click(0, s)));
-		buttonMatchNBT.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.matchNBT_off")), Tooltip.create(Component.translatable("tooltip.obscuras_storage.matchNBT_on")));
+		buttonMatchNBT.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.matchNBT_off")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.matchNBT_on")));
 	}
 
 	private void click(int id, boolean val) {

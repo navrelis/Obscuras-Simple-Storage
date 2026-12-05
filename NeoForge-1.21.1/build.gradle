@@ -32,6 +32,10 @@ repositories {
 	maven { url = "https://maven.shedaniel.me/" }
 	maven { url = "https://maven.architectury.dev/" }
 	maven { url = "https://maven.terraformersmc.com/releases/" }
+	maven {
+		url = "https://api.modrinth.com/maven"
+		content { includeGroup "maven.modrinth" }
+	}
 }
 
 // Loader-agnostic code and assets live in ../Common-1.21.1 (shared with the Fabric build). This
@@ -117,6 +121,9 @@ dependencies {
 
 	compileOnly "curse.maven:jade-324717:${jade_file}"
 	compileOnly "curse.maven:polymorph-388800:${polymorph_file}"
+
+	// Open Parties and Claims (optional, 1.21.1 only): every call goes through compat/opac/OpacCompat
+	compileOnly "maven.modrinth:open-parties-and-claims:neoforge-1.21.1-0.31.6"
 
 	// Vivecraft: API stub (same as the Fabric build)
 	compileOnly files("libs/vc_dummy.jar")

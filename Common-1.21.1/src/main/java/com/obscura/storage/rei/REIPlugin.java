@@ -12,6 +12,7 @@ import com.obscura.storage.util.IAutoFillTerminal.ISearchHandler;
 import dev.architectury.event.CompoundEventResult;
 import me.shedaniel.math.Rectangle;
 import me.shedaniel.rei.api.client.REIRuntime;
+import me.shedaniel.rei.api.client.entry.filtering.base.BasicFilteringRule;
 import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.screen.ScreenRegistry;
@@ -30,6 +31,12 @@ public class REIPlugin implements REIClientPlugin {
 
 	public static void setReiSearchText(String text) {
 		REIRuntime.getInstance().getSearchTextField().setText(text);
+	}
+
+	/** No longer craftable, kept registered only for old worlds. */
+	@Override
+	public void registerBasicEntryFiltering(BasicFilteringRule<?> rule) {
+		rule.hide(EntryStacks.of(Content.basicInvHopper.get()));
 	}
 
 	@Override

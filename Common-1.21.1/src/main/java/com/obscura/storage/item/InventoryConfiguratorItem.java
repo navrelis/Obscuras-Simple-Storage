@@ -128,7 +128,7 @@ public class InventoryConfiguratorItem extends PlatformItem implements ILeftClic
 								BlockPos.betweenClosedStream(bb).forEach(p -> f.addConnected(level, p));
 								c.massSelectEnd(f.getConnectedBlocks());
 							} else {
-								player.displayClientMessage(Component.translatable("chat.obscuras_storage.area_too_big"), true);
+								player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.area_too_big"), true);
 								c.massSelectEnd();
 							}
 						} else {
@@ -169,7 +169,7 @@ public class InventoryConfiguratorItem extends PlatformItem implements ILeftClic
 			c.showInvBox(f.getConnectedBlocks());
 		}
 		if (rclk) {
-			player.displayClientMessage(Component.translatable("tooltip.obscuras_storage.inventory_configurator.selection"), true);
+			player.displayClientMessage(Component.translatable("tooltip.simple_storage_remastered.inventory_configurator.selection"), true);
 		}
 	}
 
@@ -188,7 +188,7 @@ public class InventoryConfiguratorItem extends PlatformItem implements ILeftClic
 
 			@Override
 			public Component getDisplayName() {
-				return Component.translatable("menu.obscuras_storage.inventory_configurator", fbn);
+				return Component.translatable("menu.simple_storage_remastered.inventory_configurator", fbn);
 			}
 		});
 	}

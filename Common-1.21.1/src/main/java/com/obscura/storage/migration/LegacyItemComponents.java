@@ -41,12 +41,12 @@ import com.obscura.storage.components.WorldPos;
  * {@link #upgrade} moves each known key to its component and removes it from the custom data:
  * <table>
  * <tr><th>item</th><th>1.20.1 NBT</th><th>1.21.1 component</th></tr>
- * <tr><td>Item Filter</td><td>{@code Filter} (list of 1.20.1 stacks), {@code matchNBT}, {@code allowlist}</td><td>{@code obscuras_storage:simple_item_filter}</td></tr>
- * <tr><td>Tag Item Filter</td><td>{@code tags} (list of strings), {@code allowlist}</td><td>{@code obscuras_storage:tag_filter}</td></tr>
- * <tr><td>Condition Filter</td><td>{@code Required}, {@code Excluded}</td><td>{@code obscuras_storage:condition_filter}</td></tr>
- * <tr><td>(Adv.) Wireless Terminal</td><td>{@code BindX/Y/Z}, {@code BindDim}; {@code Restock}</td><td>{@code obscuras_storage:bound_pos}; {@code obscuras_storage:restock}</td></tr>
- * <tr><td>Inventory Configurator</td><td>{@code ts_configurator}</td><td>{@code obscuras_storage:configurator}</td></tr>
- * <tr><td>Paint Kit</td><td>{@code block} (block state)</td><td>{@code obscuras_storage:paint_state}</td></tr>
+ * <tr><td>Item Filter</td><td>{@code Filter} (list of 1.20.1 stacks), {@code matchNBT}, {@code allowlist}</td><td>{@code simple_storage_remastered:simple_item_filter}</td></tr>
+ * <tr><td>Tag Item Filter</td><td>{@code tags} (list of strings), {@code allowlist}</td><td>{@code simple_storage_remastered:tag_filter}</td></tr>
+ * <tr><td>Condition Filter</td><td>{@code Required}, {@code Excluded}</td><td>{@code simple_storage_remastered:condition_filter}</td></tr>
+ * <tr><td>(Adv.) Wireless Terminal</td><td>{@code BindX/Y/Z}, {@code BindDim}; {@code Restock}</td><td>{@code simple_storage_remastered:bound_pos}; {@code simple_storage_remastered:restock}</td></tr>
+ * <tr><td>Inventory Configurator</td><td>{@code ts_configurator}</td><td>{@code simple_storage_remastered:configurator}</td></tr>
+ * <tr><td>Paint Kit</td><td>{@code block} (block state)</td><td>{@code simple_storage_remastered:paint_state}</td></tr>
  * </table>
  * A component the stack already has wins (its legacy keys are then left alone). It runs from
  * {@code Item#verifyComponentsAfterLoad} of these items, i.e. every time such a stack is read or copied;

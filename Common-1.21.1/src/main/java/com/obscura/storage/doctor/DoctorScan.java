@@ -186,7 +186,7 @@ public final class DoctorScan {
 		}
 
 		int[] att = attached(stats, server);
-		boolean blacklisted = skipped.containsValue(Reasons.SKIP_TAG) || skipped.containsValue(Reasons.CONFIG_BLOCK) || skipped.containsValue(Reasons.CONFIG_MOD);
+		boolean blacklisted = skipped.containsValue(Reasons.SKIP_TAG) || skipped.containsValue(Reasons.CONFIG_BLOCK) || skipped.containsValue(Reasons.CONFIG_MOD) || skipped.containsValue(Reasons.NOT_STORAGE);
 		List<Skipped> skippedList = new ArrayList<>();
 		for (Map.Entry<BlockPos, String> e : skipped.entrySet()) {
 			BlockPos p = e.getKey();
@@ -230,6 +230,7 @@ public final class DoctorScan {
 	public static String blacklistReason(BlockState state) {
 		if (state.is(StorageTags.INV_CONNECTOR_SKIP))return Reasons.SKIP_TAG;
 		if (Config.get().getBlockedBlocks().contains(state.getBlock()))return Reasons.CONFIG_BLOCK;
+		if (InventoryConnectorConfigUtil.isNotStorage(state))return Reasons.NOT_STORAGE;
 		return Reasons.CONFIG_MOD;
 	}
 
@@ -472,6 +473,8 @@ public final class DoctorScan {
 		if (skipTag)f.add(Finding.of("skip_tag"));
 		if (cfgBlock)f.add(Finding.of("config_block"));
 		if (cfgMod)f.add(Finding.of("config_mod", id.getNamespace()));
+		boolean notStorage = InventoryConnectorConfigUtil.isNotStorage(state);
+		if (notStorage)f.add(Finding.of("not_storage"));
 		if (state.is(StorageTags.INV_CONFIG_SKIP))f.add(Finding.of("configurator_skip"));
 
 		Boolean inventory;
@@ -519,7 +522,7 @@ public final class DoctorScan {
 		if (cfg.onlyTrims && !trim)f.add(Finding.of("only_trims"));
 
 		Verdict v;
-		boolean blacklisted = skipTag || cfgBlock || cfgMod;
+		boolean blacklisted = skipTag || cfgBlock || cfgMod || notStorage;
 		if (trim && !Boolean.TRUE.equals(inventory))v = Verdict.TRIM;
 		else if (Boolean.FALSE.equals(inventory))v = Verdict.CANNOT_JOIN;
 		else if (excluded)v = Verdict.EXCLUDED;

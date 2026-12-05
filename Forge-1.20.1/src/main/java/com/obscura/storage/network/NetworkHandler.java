@@ -42,7 +42,7 @@ public class NetworkHandler {
 	 * Network protocol of this mod. A client or server with another version (or an older build, whose
 	 * channel was in another namespace) is refused when connecting.
 	 */
-	public static final String PROTOCOL_VERSION = "obscuras_storage-5";
+	public static final String PROTOCOL_VERSION = "simple_storage_remastered-5";
 	public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
 			new ResourceLocation(StorageMod.modid, "main"),
 			() -> PROTOCOL_VERSION,

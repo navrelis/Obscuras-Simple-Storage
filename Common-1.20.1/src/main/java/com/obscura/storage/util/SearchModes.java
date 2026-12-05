@@ -35,7 +35,7 @@ public final class SearchModes {
 
 	/** Translation key of the search button tooltip for {@code searchType}. */
 	public static String tooltipKey(int searchType) {
-		StringBuilder sb = new StringBuilder("tooltip.obscuras_storage.search");
+		StringBuilder sb = new StringBuilder("tooltip.simple_storage_remastered.search");
 		if (searchType < 0)return sb.toString();
 		if((searchType & AUTO) != 0)sb.append("_auto");
 		if((searchType & KEEP) != 0)sb.append("_keep");

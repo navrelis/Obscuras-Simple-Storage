@@ -45,24 +45,24 @@ public class TagFilterItem extends Item implements IItemFilter {
 			TooltipFlag tooltipFlag) {
 		ClientUtil.tooltip("tag_item_filter", tooltip);
 		if(Screen.hasControlDown()) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.item_filter.contents"));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.item_filter.contents"));
 			TagFilterComponent c = itemStack.get(Content.tagFilterComponent.get());
 			boolean allow = false;
 			List<Component> elems = new ArrayList<>();
 			if (c != null) {
 				for (TagKey<Item> s : c.tags()) {
-					elems.add(Component.translatable("tooltip.obscuras_storage.item_filter.prefix", s.location().toString()));
+					elems.add(Component.translatable("tooltip.simple_storage_remastered.item_filter.prefix", s.location().toString()));
 				}
 				allow = c.allowList();
 			}
 			if (elems.isEmpty()) {
-				tooltip.add(Component.translatable("tooltip.obscuras_storage.item_filter.no_items"));
+				tooltip.add(Component.translatable("tooltip.simple_storage_remastered.item_filter.no_items"));
 			} else {
 				tooltip.addAll(elems);
 			}
-			tooltip.add(Component.translatable(allow ? "tooltip.obscuras_storage.allowList" : "tooltip.obscuras_storage.denyList"));
+			tooltip.add(Component.translatable(allow ? "tooltip.simple_storage_remastered.allowList" : "tooltip.simple_storage_remastered.denyList"));
 		} else {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.hold_control_for_details", Minecraft.ON_OSX ? "CMD" : "CTRL").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.hold_control_for_details", Minecraft.ON_OSX ? "CMD" : "CTRL").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 		}
 	}
 

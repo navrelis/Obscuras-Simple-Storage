@@ -71,7 +71,7 @@ public class StorageMod implements ModInitializer {
 	// Directly reference a log4j logger.
 	public static final Logger LOGGER = LogManager.getLogger();
 
-	public static final String modid = "obscuras_storage";
+	public static final String modid = "simple_storage_remastered";
 
 	/** Minimum ticks between two Open Terminal key requests of a player, each one starts a full terminal sync. */
 	private static final int OPEN_TERMINAL_COOLDOWN = 10;
@@ -92,12 +92,13 @@ public class StorageMod implements ModInitializer {
 
 	public static Set<Block> multiblockInvs;
 	public static Set<Block> blockedBlocks;
+	public static Set<Block> notStorageBlocks;
 
 	public StorageMod() {
 	}
 
 	private static ConfigHolder<Config> registerConfig() {
-		// A config file written before v5.0.0 (config/toms_storage.json) moves to the new name first
+		// A config file of an older version (config/obscuras_storage.json or toms_storage.json) moves to the new name first
 		LegacyConfigFiles.migrate(FabricLoader.getInstance().getConfigDir());
 		return AutoConfig.register(Config.class, GsonConfigSerializer::new);
 	}
@@ -109,7 +110,7 @@ public class StorageMod implements ModInitializer {
 	@SuppressWarnings("unchecked")
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Obscura's Simple Storage setup starting");
+		LOGGER.info("Simple Storage Remastered setup starting");
 		Content.init();
 
 		invCablePainted = Platform.BLOCKS.register("ts.inventory_cable_painted", PaintedFramedInventoryCableBlock::new);
@@ -125,6 +126,8 @@ public class StorageMod implements ModInitializer {
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> be.getItemStorage(side), Content.invInterfaceTile.get());
 		// Shulker Dock: 27 slots while a box is docked, 0 otherwise (Fabric resizes the wrapper per lookup)
 		ItemStorage.SIDED.registerForBlockEntity((be, side) -> InventoryStorage.of(be.getInv(), side), Content.shulkerDockTile.get());
+		// Fluid Connector: all tanks of its network as one storage
+		net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity((be, side) -> be.getNetwork().storage(), Content.fluidConnectorTile.get());
 
 		ResourceLocation leftClickId = id("left_click_item_on_block");
 		AttackBlockCallback.EVENT.register(leftClickId, (player, world, hand, pos, direction) -> {
@@ -242,6 +245,7 @@ public class StorageMod implements ModInitializer {
 			CONFIG = LOADED_CONFIG;
 			multiblockInvs = null;
 			blockedBlocks = null;
+			notStorageBlocks = null;
 		});
 		// The Condition Filter caches fuel and smelting recipe item sets, refresh them with the datapacks.
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {
@@ -254,7 +258,7 @@ public class StorageMod implements ModInitializer {
 			FrameLabels.clear();
 			TidyManager.clear();
 		});
-		// Network Doctor: /obscuras_storage doctor ...
+		// Network Doctor: /simple_storage_remastered doctor ...
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> DoctorCommand.register(dispatcher));
 
 		StorageTags.init();
@@ -262,6 +266,7 @@ public class StorageMod implements ModInitializer {
 		configHolder.registerSaveListener((a, b) -> {
 			multiblockInvs = null;
 			blockedBlocks = null;
+			notStorageBlocks = null;
 			return InteractionResult.PASS;
 		});
 	}

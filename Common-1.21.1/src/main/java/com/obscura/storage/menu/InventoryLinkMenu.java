@@ -14,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 
 import com.obscura.storage.Content;
 import com.obscura.storage.block.entity.InventoryCableConnectorBlockEntity;
+import com.obscura.storage.compat.opac.OpacCompat;
+import com.obscura.storage.inventory.ChannelVisibility;
 import com.obscura.storage.inventory.RemoteConnections;
 import com.obscura.storage.inventory.RemoteConnections.Channel;
 import com.obscura.storage.network.NetworkHandler;
@@ -43,14 +45,14 @@ public class InventoryLinkMenu extends AbstractContainerMenu implements IDataRec
 		UUID id = null;
 		if(tag.contains("id"))id = tag.getUUID("id");
 		if(id == null) {
-			UUID chn = RemoteConnections.get(pinv.player.level()).makeChannel(tag.getString("d"), tag.getBoolean("p"), pinv.player);
+			UUID chn = RemoteConnections.get(pinv.player.level()).makeChannel(tag.getString("d"), ChannelVisibility.byId(tag.getByte("v")), pinv.player);
 			if (chn != null) te.setChannel(chn);
 		} else if(tag.getBoolean("select")) {
 			var c = RemoteConnections.get(pinv.player.level()).getChannel(id);
 			if (c != null && c.canAccess(pinv.player))
 				te.setChannel(id);
-		} else if(tag.contains("p")) {
-			RemoteConnections.get(pinv.player.level()).editChannel(id, tag.getBoolean("p"), pinv.player.getUUID());
+		} else if(tag.contains("v")) {
+			RemoteConnections.get(pinv.player.level()).editChannel(id, ChannelVisibility.byId(tag.getByte("v")), pinv.player.getUUID());
 		} else {
 			RemoteConnections.get(pinv.player.level()).removeChannel(id, pinv.player.getUUID());
 		}
@@ -78,6 +80,8 @@ public class InventoryLinkMenu extends AbstractContainerMenu implements IDataRec
 				list.add(t);
 			});
 			mainTag.put("list", list);
+			// Whether the GUI offers party channels
+			mainTag.putBoolean("party", OpacCompat.isLoaded());
 
 			NetworkHandler.sendTo((ServerPlayer) pinv.player, mainTag);
 			sentList = true;
@@ -93,7 +97,7 @@ public class InventoryLinkMenu extends AbstractContainerMenu implements IDataRec
 	public static class LinkChannel {
 		public UUID id;
 		public String displayName;
-		public boolean publicChannel;
+		public ChannelVisibility visibility;
 		public UUID owner;
 		public String ownerName;
 
@@ -101,7 +105,7 @@ public class InventoryLinkMenu extends AbstractContainerMenu implements IDataRec
 			Channel c = e.getValue();
 			this.id = e.getKey();
 			this.displayName = c.displayName;
-			this.publicChannel = c.publicChannel;
+			this.visibility = c.visibility;
 			this.owner = c.owner;
 			this.ownerName = c.ownerName;
 		}
@@ -109,26 +113,26 @@ public class InventoryLinkMenu extends AbstractContainerMenu implements IDataRec
 		public LinkChannel(CompoundTag tag) {
 			this.id = tag.getUUID("id");
 			this.displayName = tag.getString("d");
-			this.publicChannel = tag.getBoolean("p");
+			this.visibility = ChannelVisibility.byId(tag.getByte("v"));
 			this.owner = tag.getUUID("o");
 			this.ownerName = tag.getString("on");
 		}
 
-		public LinkChannel(boolean isPublic, String name) {
-			this.publicChannel = isPublic;
+		public LinkChannel(ChannelVisibility visibility, String name) {
+			this.visibility = visibility;
 			this.displayName = name;
 		}
 
 		public void saveToClient(CompoundTag t) {
 			t.putUUID("id", id);
 			t.putString("d", displayName);
-			t.putBoolean("p", publicChannel);
+			t.putByte("v", (byte) visibility.ordinal());
 			t.putUUID("o", owner);
 			t.putString("on", ownerName == null ? "" : ownerName);
 		}
 
 		public void saveToServer(CompoundTag t) {
-			t.putBoolean("p", publicChannel);
+			t.putByte("v", (byte) visibility.ordinal());
 			t.putString("d", displayName);
 		}
 

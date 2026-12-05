@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "up": "simple_storage_remastered:block/inventory_proxy_top",
+        "down": "simple_storage_remastered:block/inventory_proxy_bottom",
+        "north": "simple_storage_remastered:block/inventory_proxy_side",
+         "east": "simple_storage_remastered:block/inventory_proxy_side",
+        "south": "simple_storage_remastered:block/inventory_proxy_side",
+         "west": "simple_storage_remastered:block/inventory_proxy_side",
+        "particle": "simple_storage_remastered:block/inventory_proxy_side"
+    }
+}

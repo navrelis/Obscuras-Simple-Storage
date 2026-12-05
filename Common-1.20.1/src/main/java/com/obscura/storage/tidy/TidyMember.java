@@ -37,7 +37,7 @@ import com.obscura.storage.util.TagFilter;
  * end in the block's own inventory. Proxies, interfaces and anything leading into a network are left
  * out, and so are the Filing Cabinet, the Open Crate, docked shulker boxes (unless
  * {@code tidyIncludeDocks}), machines (sided inventories other than shulker boxes) and blocks in the
- * {@code obscuras_storage:tidy_skip} tag.
+ * {@code simple_storage_remastered:tidy_skip} tag.
  *
  * <p>The member remembers the block entities its inventory belongs to ({@link #isLive}). The network's
  * member list is only rebuilt every few ticks, so the stored inventory of a chest that was broken (or

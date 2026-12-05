@@ -1,5 +1,7 @@
 package com.obscura.storage.platform;
 
+import java.util.List;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -15,9 +17,9 @@ import com.obscura.storage.migration.LegacyIds;
  *
  * <p>The Fabric build stores a block's filter as a Cardinal Components block component; CCA writes it
  * into the block entity's NBT as
- * <pre>cardinal_components: { "obscuras_storage:block_filter": { data: &lt;BlockFilter NBT&gt; } }</pre>
+ * <pre>cardinal_components: { "simple_storage_remastered:block_filter": { data: &lt;BlockFilter NBT&gt; } }</pre>
  * NeoForge stores the same {@link com.obscura.storage.inventory.BlockFilter} NBT as a data attachment
- * under {@code neoforge:attachments: { "obscuras_storage:block_filter": &lt;BlockFilter NBT&gt; }}. The
+ * under {@code neoforge:attachments: { "simple_storage_remastered:block_filter": &lt;BlockFilter NBT&gt; }}. The
  * BlockFilter NBT itself is written by shared code, so it is identical on both loaders.
  *
  * <ul>
@@ -33,22 +35,25 @@ import com.obscura.storage.migration.LegacyIds;
  * {@link Platform#readCrossLoaderData}); all others (chests, barrels, other mods) go through the
  * chunk NBT, see {@link #onChunkSave} and {@link #onChunkLoad}.
  *
- * <p>Worlds from before v5.0.0 use the key {@code toms_storage:block_filter} in both places. The
+ * <p>Worlds from older versions use the key {@code obscuras_storage:block_filter} (v5.x) or
+ * {@code toms_storage:block_filter} (before v5.0.0) in both places. The
  * attachment itself is found through the registry alias (see {@code GameObject#addLegacyAlias}); the
- * Cardinal Components entry is read here under either key. Only the current key is ever written.
+ * Cardinal Components entry is read here under any of these keys. Only the current key is ever written.
  */
 public final class FabricDataCompat {
 	private static final String CCA_KEY = "cardinal_components";
 	private static final String FILTER_ID = LegacyIds.blockFilterKey();
-	private static final String LEGACY_FILTER_ID = LegacyIds.oldBlockFilterKey();
+	private static final List<String> LEGACY_FILTER_IDS = LegacyIds.oldBlockFilterKeys();
 	private static final String DATA = "data";
 
 	private FabricDataCompat() {}
 
-	/** The block filter compound in {@code map} under the current key, else under the old key; null when neither. */
+	/** The block filter compound in {@code map} under the current key, else under the newest old key; null when none. */
 	private static CompoundTag findFilter(CompoundTag map) {
 		if (map.contains(FILTER_ID, Tag.TAG_COMPOUND))return map.getCompound(FILTER_ID);
-		if (map.contains(LEGACY_FILTER_ID, Tag.TAG_COMPOUND))return map.getCompound(LEGACY_FILTER_ID);
+		for (String old : LEGACY_FILTER_IDS) {
+			if (map.contains(old, Tag.TAG_COMPOUND))return map.getCompound(old);
+		}
 		return null;
 	}
 
@@ -80,7 +85,7 @@ public final class FabricDataCompat {
 		CompoundTag comp = new CompoundTag();
 		comp.put(DATA, data);
 		CompoundTag cca = tag.contains(CCA_KEY, Tag.TAG_COMPOUND) ? tag.getCompound(CCA_KEY) : new CompoundTag();
-		cca.remove(LEGACY_FILTER_ID);
+		LEGACY_FILTER_IDS.forEach(cca::remove);
 		cca.put(FILTER_ID, comp);
 		tag.put(CCA_KEY, cca);
 	}
@@ -106,7 +111,7 @@ public final class FabricDataCompat {
 			if (cca.contains(FILTER_ID, Tag.TAG_COMPOUND))continue;
 			CompoundTag comp = new CompoundTag();
 			comp.put(DATA, filter.copy());
-			cca.remove(LEGACY_FILTER_ID);
+			LEGACY_FILTER_IDS.forEach(cca::remove);
 			cca.put(FILTER_ID, comp);
 			be.put(CCA_KEY, cca);
 		}

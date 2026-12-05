@@ -53,9 +53,11 @@ import com.obscura.storage.platform.GameObject;
 import com.obscura.storage.polymorph.PolymorphTerminalWidget;
 import com.obscura.storage.screen.ConditionFilterScreen;
 import com.obscura.storage.screen.CraftingTerminalScreen;
+import com.obscura.storage.screen.WorkshopTerminalScreen;
 import com.obscura.storage.screen.DisposalScreen;
 import com.obscura.storage.screen.EjectorScreen;
 import com.obscura.storage.screen.ExporterScreen;
+import com.obscura.storage.screen.ExtractorScreen;
 import com.obscura.storage.screen.FilingCabinetScreen;
 import com.obscura.storage.screen.InventoryConfiguratorScreen;
 import com.obscura.storage.screen.InventoryLinkScreen;
@@ -81,6 +83,7 @@ public class StorageModClient implements ClientModInitializer {
 		LegacyFiles.migrateKeyBindings(FabricLoader.getInstance().getGameDir().resolve("options.txt"));
 		MenuScreens.register(Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
 		MenuScreens.register(Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
+		MenuScreens.register(WorkshopTerminalScreen.menuType(), WorkshopTerminalScreen::create);
 		MenuScreens.register(Content.invConfigMenu.get(), InventoryConfiguratorScreen::new);
 		MenuScreens.register(Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
 		MenuScreens.register(Content.inventoryLink.get(), InventoryLinkScreen::new);
@@ -89,6 +92,7 @@ public class StorageModClient implements ClientModInitializer {
 		MenuScreens.register(Content.conditionFilterMenu.get(), ConditionFilterScreen::new);
 		MenuScreens.register(Content.filingCabinetMenu.get(), FilingCabinetScreen::new);
 		MenuScreens.register(Content.exporterMenu.get(), ExporterScreen::new);
+		MenuScreens.register(Content.extractorMenu.get(), ExtractorScreen::new);
 		MenuScreens.register(Content.ejectorMenu.get(), EjectorScreen::new);
 		MenuScreens.register(Content.disposalMenu.get(), DisposalScreen::new);
 
@@ -169,11 +173,11 @@ public class StorageModClient implements ClientModInitializer {
 			return CompletableFuture.completedFuture(new FriendlyByteBuf(Unpooled.EMPTY_BUFFER));
 		});
 
-		openTerm = new KeyMapping("key.obscuras_storage.open_terminal", InputConstants.KEY_B, KeyMapping.CATEGORY_GAMEPLAY);
+		openTerm = new KeyMapping("key.simple_storage_remastered.open_terminal", InputConstants.KEY_B, KeyMapping.CATEGORY_GAMEPLAY);
 		KeyBindingHelper.registerKeyBinding(openTerm);
-		toggleRestock = new KeyMapping("key.obscuras_storage.toggle_restock", InputConstants.UNKNOWN.getValue(), KeyMapping.CATEGORY_GAMEPLAY);
+		toggleRestock = new KeyMapping("key.simple_storage_remastered.toggle_restock", InputConstants.UNKNOWN.getValue(), KeyMapping.CATEGORY_GAMEPLAY);
 		KeyBindingHelper.registerKeyBinding(toggleRestock);
-		highlightNetwork = new KeyMapping("key.obscuras_storage.highlight_network", InputConstants.KEY_H, KeyMapping.CATEGORY_GAMEPLAY);
+		highlightNetwork = new KeyMapping("key.simple_storage_remastered.highlight_network", InputConstants.KEY_H, KeyMapping.CATEGORY_GAMEPLAY);
 		KeyBindingHelper.registerKeyBinding(highlightNetwork);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

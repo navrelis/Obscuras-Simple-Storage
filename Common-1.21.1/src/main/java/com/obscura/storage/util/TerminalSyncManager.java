@@ -95,7 +95,7 @@ public class TerminalSyncManager {
 		buf.writeVarInt(id);
 		buf.writeVarInt(BuiltInRegistries.ITEM.getId(stack.getStack().getItem()));
 		if(stack.getQuantity() != 0)buf.writeVarLong(stack.getQuantity());
-		DataComponentPatch tag = DataComponentPatch.builder().set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.obscuras_storage.nbt_overflow").withStyle(ChatFormatting.RED)))).build();
+		DataComponentPatch tag = DataComponentPatch.builder().set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("tooltip.simple_storage_remastered.nbt_overflow").withStyle(ChatFormatting.RED)))).build();
 		DataComponentPatch.STREAM_CODEC.encode(buf, tag);
 	}
 

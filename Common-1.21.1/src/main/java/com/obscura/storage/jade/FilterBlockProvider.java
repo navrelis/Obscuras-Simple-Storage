@@ -38,9 +38,9 @@ public enum FilterBlockProvider implements IBlockComponentProvider, IServerDataP
 		CompoundTag data = accessor.getServerData();
 		if (!data.contains("status"))return;
 		FilterBlockStatus status = FilterBlockStatus.byId(data.getByte("status"));
-		tooltip.add(Component.translatable("tooltip.obscuras_storage.filter_block.status", Component.translatable(status.getTranslationKey())));
+		tooltip.add(Component.translatable("tooltip.simple_storage_remastered.filter_block.status", Component.translatable(status.getTranslationKey())));
 		if (data.contains("destroyed")) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.disposal.destroyed", DoctorFormat.count(Math.max(0, data.getLong("destroyed")))));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.disposal.destroyed", DoctorFormat.count(Math.max(0, data.getLong("destroyed")))));
 		}
 	}
 }

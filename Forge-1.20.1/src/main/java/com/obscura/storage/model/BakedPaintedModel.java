@@ -27,7 +27,7 @@ import com.obscura.storage.tile.PaintedBlockEntity;
 
 /**
  * Model of the painted blocks (painted trim and the {@code ts.*_painted} variants): renders the
- * painted block state's model, or the plain trim model ({@code obscuras_storage:paint}) while unpainted.
+ * painted block state's model, or the plain trim model ({@code simple_storage_remastered:paint}) while unpainted.
  * Forge twin of the Fabric renderer-API model; the painted state comes in as {@link ModelData}.
  */
 public class BakedPaintedModel implements IDynamicBakedModel {

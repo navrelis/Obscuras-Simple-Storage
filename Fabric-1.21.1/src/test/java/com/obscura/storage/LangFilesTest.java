@@ -28,7 +28,7 @@ import com.obscura.storage.migration.LegacyIds;
 /** The shared language files of 1.21.1 (Common-1.21.1) are read by vanilla's own (limited) formatter. */
 @DisplayName("Language files")
 public class LangFilesTest {
-	private static final Path LANG_DIR = Paths.get("..", "Common-1.21.1", "src", "main", "resources", "assets", "obscuras_storage", "lang");
+	private static final Path LANG_DIR = Paths.get("..", "Common-1.21.1", "src", "main", "resources", "assets", "simple_storage_remastered", "lang");
 
 	private static List<Path> files() throws IOException {
 		List<Path> out = new ArrayList<>();
@@ -69,7 +69,7 @@ public class LangFilesTest {
 			for (Map.Entry<String, JsonElement> e : parseStrict(p).entrySet()) {
 				String v = e.getValue().getAsString();
 				assertFalse(OLD_BRAND.matcher(v).find(), p.getFileName() + " " + e.getKey() + ": " + v);
-				assertFalse(e.getKey().contains(LegacyIds.OLD_NAMESPACE), p.getFileName() + " " + e.getKey());
+				for (String ns : LegacyIds.OLD_NAMESPACES)assertFalse(e.getKey().contains(ns), p.getFileName() + " " + e.getKey());
 			}
 		}
 	}

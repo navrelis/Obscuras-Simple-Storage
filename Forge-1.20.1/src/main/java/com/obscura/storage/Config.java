@@ -25,8 +25,8 @@ import com.electronwill.nightconfig.core.file.FileConfig;
 
 /**
  * Forge twin of the config. The values live in two Forge config files:
- * {@code obscuras_storage-server.toml} (per world, synced to clients, so the client knows the wireless
- * range and the feature switches) and {@code obscuras_storage-common.toml} (the block lists). The TOML keys
+ * {@code simple_storage_remastered-server.toml} (per world, synced to clients, so the client knows the wireless
+ * range and the feature switches) and {@code simple_storage_remastered-common.toml} (the block lists). The TOML keys
  * never changed, so older config files keep working: {@link LegacyConfigFiles} moves files written under
  * the old mod id to the new names, and {@link #migrate} moves values that still equal an old default to the
  * new default.
@@ -55,6 +55,8 @@ public class Config {
 	public int invLinkBeaconLvl = 0, invLinkBeaconRange = 4096, invLinkBeaconLvlSameDim = 1, invLinkBeaconLvlCrossDim = 3;
 	public List<String> blockedBlocks = new ArrayList<>(Arrays.asList("create:belt"));
 	public List<String> blockedMods = new ArrayList<>();
+	/** Machines the Inventory Connector never treats as storage, on top of the block tag #simple_storage_remastered:not_storage. */
+	public List<String> notStorageBlocks = new ArrayList<>();
 	/** Pick-block (middle click) pulls a block missing from the inventory out of storage through a carried wireless terminal. */
 	public boolean buildersReachEnabled = true;
 	/** The Advanced Wireless Terminal's Restock toggle keeps the held block stack topped up from storage. */
@@ -112,6 +114,7 @@ public class Config {
 	private void reloadConfig() {
 		StorageMod.multiblockInvs = toBlocks(multiblockInv);
 		StorageMod.blockedBlocks = toBlocks(blockedBlocks);
+		StorageMod.notStorageBlocks = toBlocks(notStorageBlocks);
 	}
 
 	private static Set<Block> toBlocks(List<String> ids) {
@@ -128,6 +131,16 @@ public class Config {
 	public Set<Block> getBlockedBlocks() {
 		if(StorageMod.blockedBlocks == null)reloadConfig();
 		return StorageMod.blockedBlocks;
+	}
+
+	public Set<Block> getNotStorageBlocks() {
+		if(StorageMod.notStorageBlocks == null)reloadConfig();
+		return StorageMod.notStorageBlocks;
+	}
+
+	/** The notStorageBlocks option as written (block ids), see {@link #getNotStorageBlocks()} for the resolved blocks. */
+	public List<String> getNotStorageBlockIds() {
+		return notStorageBlocks;
 	}
 
 	public List<String> getBlockedMods() {
@@ -221,7 +234,7 @@ public class Config {
 			frameLabelsEnabled = builder.comment("Frame Labels: a glow item frame holding an item on a network inventory makes the network insert only that item there, and fill it first").
 					define("frameLabelsEnabled", true);
 
-			doctorMaxInventories = ranged(builder, "doctorMaxInventories", 0, 0, 1000000, "Network Doctor: at most this many inventories per storage network, the rest is skipped (listed as \"over cap\" by /obscuras_storage doctor at)",
+			doctorMaxInventories = ranged(builder, "doctorMaxInventories", 0, 0, 1000000, "Network Doctor: at most this many inventories per storage network, the rest is skipped (listed as \"over cap\" by /simple_storage_remastered doctor at)",
 					"Value of 0 means no cap");
 
 			doctorWarnMs = builder.comment("Network Doctor: log a warning (at most once per network every 10 minutes) when a storage network averages at least this many milliseconds per tick",
@@ -252,21 +265,26 @@ public class Config {
 		public final ConfigValue<List<? extends String>> multiblockInv;
 		public final ConfigValue<List<? extends String>> blockedMods;
 		public final ConfigValue<List<? extends String>> blockedBlocks;
+		public final ConfigValue<List<? extends String>> notStorageBlocks;
 
 		private Common(ForgeConfigSpec.Builder builder) {
 			multiblockInv = builder.comment("List of multiblock inventory blocks",
-					"The other settings of Obscura's Simple Storage are in obscuras_storage-server.toml, a file PER WORLD",
+					"The other settings of Simple Storage Remastered are in simple_storage_remastered-server.toml, a file PER WORLD",
 					"('saves/<world name>/serverconfig'). Put a copy into the 'defaultconfigs' folder to use it for new worlds.").
-					translation("config.obscuras_storage.multiblock_inv").
+					translation("config.simple_storage_remastered.multiblock_inv").
 					defineListAllowEmpty(List.of("multiblockInv"), ArrayList::new, s -> s instanceof String);
 
 			blockedMods = builder.comment("List of mod ids whose blocks are ignored by the inventory connector").
-					translation("config.obscuras_storage.inv_blocked_mods").
+					translation("config.simple_storage_remastered.inv_blocked_mods").
 					defineListAllowEmpty(List.of("blockedMods"), ArrayList::new, s -> s instanceof String);
 
 			blockedBlocks = builder.comment("List of block ids ignored by the inventory connector").
-					translation("config.obscuras_storage.inv_blocked_blocks").
+					translation("config.simple_storage_remastered.inv_blocked_blocks").
 					defineListAllowEmpty(List.of("blockedBlocks"), () -> new ArrayList<>(List.of("create:belt")), s -> s instanceof String);
+
+			notStorageBlocks = builder.comment("List of machine block ids the inventory connector never treats as storage (added to the block tag #simple_storage_remastered:not_storage)").
+					translation("config.simple_storage_remastered.inv_not_storage_blocks").
+					defineListAllowEmpty(List.of("notStorageBlocks"), ArrayList::new, s -> s instanceof String);
 		}
 	}
 
@@ -306,8 +324,10 @@ public class Config {
 			multiblockInv = strings(COMMON.multiblockInv.get());
 			blockedMods = strings(COMMON.blockedMods.get());
 			blockedBlocks = strings(COMMON.blockedBlocks.get());
+			notStorageBlocks = strings(COMMON.notStorageBlocks.get());
 			StorageMod.multiblockInvs = null;
 			StorageMod.blockedBlocks = null;
+			StorageMod.notStorageBlocks = null;
 		}
 	}
 

@@ -38,6 +38,7 @@ import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 
 import com.obscura.storage.Content;
+import com.obscura.storage.StorageMod;
 import com.obscura.storage.block.InventoryCableBlock;
 import com.obscura.storage.block.InventoryCableConnectorBlock;
 import com.obscura.storage.block.entity.BasicInventoryHopperBlockEntity;
@@ -53,10 +54,12 @@ import com.obscura.storage.components.SimpleItemFilterComponent;
 import com.obscura.storage.components.TagFilterComponent;
 import com.obscura.storage.components.WorldPos;
 import com.obscura.storage.inventory.BlockFilter;
+import com.obscura.storage.inventory.ChannelVisibility;
 import com.obscura.storage.inventory.RemoteConnections;
 import com.obscura.storage.migration.LegacyBlockFilters;
 import com.obscura.storage.migration.LegacyData;
 import com.obscura.storage.migration.LegacyFiles;
+import com.obscura.storage.migration.LegacyIds;
 import com.obscura.storage.util.HopperMode;
 import com.obscura.storage.util.Priority;
 
@@ -254,7 +257,7 @@ public final class Legacy1201Checks {
 	/**
 	 * Painted blocks keep their block state; 1.20.1 states go through the data fixers (grass is short_grass
 	 * since 1.20.3). The 1.20.1 block entity ids inventory_cable_connector and inventory_proxy (and the
-	 * pre-v5 toms_storage ones) load as this build's inv_cable_connector and inv_proxy, keeping the link
+	 * ids under the other mod ids) load as this build's inv_cable_connector and inv_proxy, keeping the link
 	 * channel and the paint.
 	 */
 	public static void paintedAndRenamed(GameTestHelper h, BlockPos painted, BlockPos connector, BlockPos proxy) {
@@ -269,7 +272,7 @@ public final class Legacy1201Checks {
 		h.setBlock(connector, Content.invCableConnectorFramed.get());
 		UUID channel = new UUID(0x1234_5678_9abcL, 0xfedc_ba98_7654L);
 		int[] ch = net.minecraft.core.UUIDUtil.uuidToIntArray(channel);
-		for (String id : List.of("obscuras_storage:inventory_cable_connector", "toms_storage:inventory_cable_connector")) {
+		for (String id : List.of(StorageMod.modid + ":inventory_cable_connector", "obscuras_storage:inventory_cable_connector", "toms_storage:inventory_cable_connector")) {
 			InventoryCableConnectorBlockEntity c = load(h, connector, nbt("{id:\"" + id + "\",block:{Name:\"minecraft:bricks\"},channel:[I;"
 					+ ch[0] + "," + ch[1] + "," + ch[2] + "," + ch[3] + "]}"));
 			assertEq(h, c.getType(), Content.cableConnectorBE.get(), id + " type");
@@ -277,7 +280,7 @@ public final class Legacy1201Checks {
 			assertEq(h, c.getPaintedBlockState(), Blocks.BRICKS.defaultBlockState(), id + " paint");
 		}
 		h.setBlock(proxy, Content.invProxy.get());
-		for (String id : List.of("obscuras_storage:inventory_proxy", "toms_storage:inventory_proxy")) {
+		for (String id : List.of(StorageMod.modid + ":inventory_proxy", "obscuras_storage:inventory_proxy", "toms_storage:inventory_proxy")) {
 			BlockEntity b = load(h, proxy, nbt("{id:\"" + id + "\",block:{Name:\"minecraft:stone\"}}"));
 			assertEq(h, b.getType(), Content.invProxyBE.get(), id + " type");
 		}
@@ -291,7 +294,7 @@ public final class Legacy1201Checks {
 	 * @return the cable position, for the test to wait for its connections
 	 */
 	public static BlockPos paintedVariants(GameTestHelper h, BlockPos cableRel) {
-		for (String ns : List.of("obscuras_storage", "toms_storage")) {
+		for (String ns : List.of(StorageMod.modid, "obscuras_storage", "toms_storage")) {
 			BlockState cable = BlockState.CODEC.parse(NbtOps.INSTANCE, nbt("{Name:\"" + ns + ":ts.inventory_cable_painted\"}")).result().orElse(null);
 			h.assertTrue(cable != null && cable.is(Content.invCableFramed.get()), ns + " painted cable: " + cable);
 			BlockState conn = BlockState.CODEC.parse(NbtOps.INSTANCE, nbt("{Name:\"" + ns + ":ts.inventory_cable_connector_painted\",Properties:{facing:\"down\",north:\"true\",south:\"false\",east:\"false\",west:\"false\",up:\"false\",down:\"false\"}}")).result().orElse(null);
@@ -313,7 +316,7 @@ public final class Legacy1201Checks {
 
 	/** The removed Filtered Inventory Cable Connector: block, item and block entity ids resolve to the connector. */
 	public static void filteredConnectorIds(GameTestHelper h) {
-		for (String ns : List.of("obscuras_storage", "toms_storage")) {
+		for (String ns : List.of(StorageMod.modid, "obscuras_storage", "toms_storage")) {
 			ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ns, "inventory_cable_connector_filtered");
 			h.assertTrue(BuiltInRegistries.BLOCK.get(id) == Content.invCableConnector.get(), id + " block");
 			h.assertTrue(BuiltInRegistries.ITEM.get(id) == Content.invCableConnector.get().asItem(), id + " item");
@@ -325,7 +328,7 @@ public final class Legacy1201Checks {
 			h.assertTrue(st.getValue(InventoryCableBlock.NORTH) && st.getValue(InventoryCableBlock.UP), "connections");
 		}
 		// Nothing else is redirected
-		h.assertTrue(BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath("obscuras_storage", "inventory_cable")).isEmpty(), "a path that was never renamed resolved");
+		h.assertTrue(BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath(StorageMod.modid, "inventory_cable")).isEmpty(), "a path that was never renamed resolved");
 	}
 
 	/**
@@ -368,7 +371,7 @@ public final class Legacy1201Checks {
 			assertEq(h, c.displayName, "Base", "channel name");
 			assertEq(h, c.owner, owner, "owner");
 			assertEq(h, c.ownerName, "Steve", "owner name");
-			h.assertTrue(c.publicChannel, "public flag");
+			h.assertTrue(c.visibility == ChannelVisibility.PUBLIC, "public flag");
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		} finally {
@@ -401,8 +404,8 @@ public final class Legacy1201Checks {
 					+ "{dim:\"" + dim + "\",x:" + chest.getX() + ",y:" + chest.getY() + ",z:" + chest.getZ() + ",data:" + filterData + "},"
 					+ "{dim:\"" + dim + "\",x:" + noBe.getX() + ",y:" + noBe.getY() + ",z:" + noBe.getZ() + ",data:" + filterData + "},"
 					+ "{dim:\"not a dimension\",data:{}}]}}");
-			// Before v5.0.0 the file had the old name; it is read under either
-			Path file = dir.resolve(LegacyBlockFilters.LEGACY_FILE_NAME);
+			// Before v5.0.0 the file had the toms_storage name; it is read under any old name
+			Path file = dir.resolve(LegacyBlockFilters.legacyFileName(LegacyIds.TOMS_NAMESPACE));
 			NbtIo.writeCompressed(root, file);
 
 			assertEq(h, LegacyBlockFilters.load(dir), 2, "filters read from the 1.20.1 file");
@@ -445,8 +448,12 @@ public final class Legacy1201Checks {
 			LegacyBlockFilters.onChunkRead(h.getLevel().dimension(), chunk, chunkTag);
 			LegacyBlockFilters.save();
 			h.assertFalse(Files.exists(file), "1.20.1 file still active");
-			h.assertTrue(Files.isRegularFile(dir.resolve(LegacyBlockFilters.LEGACY_FILE_NAME + LegacyFiles.MIGRATED_SUFFIX)), "1.20.1 file not kept as .migrated");
+			h.assertTrue(Files.isRegularFile(dir.resolve(LegacyBlockFilters.legacyFileName(LegacyIds.TOMS_NAMESPACE) + LegacyFiles.MIGRATED_SUFFIX)), "1.20.1 file not kept as .migrated");
 			assertEq(h, LegacyBlockFilters.load(dir), 0, "a retired file was read again");
+			// The file as the v5.x 1.20.1 builds named it is read too
+			NbtIo.writeCompressed(root, dir.resolve(LegacyBlockFilters.legacyFileName(LegacyIds.OBSCURA_NAMESPACE)));
+			assertEq(h, LegacyBlockFilters.load(dir), 2, "filters read from the obscuras_storage file");
+			LegacyBlockFilters.clear();
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		} finally {
@@ -494,7 +501,7 @@ public final class Legacy1201Checks {
 		TagFilterComponent t = tags.get(Content.tagFilterComponent.get());
 		h.assertTrue(t != null && t.allowList(), "tag filter " + tags.getComponentsPatch());
 		assertEq(h, t.tags(), List.of(TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("logs")),
-				TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("obscuras_storage", "trims"))), "tags");
+				TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(StorageMod.modid, "trims"))), "tags");
 		h.assertFalse(tags.has(DataComponents.CUSTOM_DATA), "tag filter custom data left");
 
 		ItemStack cond = vanillaUpgrade(h, "{id:\"obscuras_storage:condition_filter\",Count:1b,tag:{Required:5,Excluded:2}}");

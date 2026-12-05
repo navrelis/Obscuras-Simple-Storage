@@ -33,9 +33,9 @@ public record BoundTerminal(Status status, Level level, BlockPos pos) {
 		NOT_BOUND(null),
 		/** The bound dimension does not exist (any more). */
 		NO_LEVEL(null),
-		NOT_LOADED("chat.obscuras_storage.terminal_not_loaded"),
-		OUT_OF_RANGE("chat.obscuras_storage.terminal_out_of_range"),
-		INVALID_BLOCK("chat.obscuras_storage.terminal_invalid_block"),
+		NOT_LOADED("chat.simple_storage_remastered.terminal_not_loaded"),
+		OUT_OF_RANGE("chat.simple_storage_remastered.terminal_out_of_range"),
+		INVALID_BLOCK("chat.simple_storage_remastered.terminal_invalid_block"),
 		OK(null),
 		;
 		private final String message;

@@ -35,8 +35,21 @@ public class FilterBlockLogic {
 
 	/** Items of one type an operation handles: 1, or one stack of at most {@link #MAX_BATCH}. */
 	public static int batchSize(FilterAmount amount, int maxStackSize) {
-		if (amount != FilterAmount.STACK)return 1;
+		if (amount == FilterAmount.ITEM)return 1;
 		return Math.max(1, Math.min(MAX_BATCH, maxStackSize));
+	}
+
+	/** Keep N: the range of N and its default. */
+	public static final int KEEP_MIN = 1, KEEP_MAX = 9999, KEEP_DEFAULT = 64;
+
+	/** Keep N clamped to {@link #KEEP_MIN}..{@link #KEEP_MAX}. */
+	public static int clampKeep(int n) {
+		return Math.max(KEEP_MIN, Math.min(KEEP_MAX, n));
+	}
+
+	/** Keep N: how many more matching items the target may get when it already holds {@code have}. */
+	public static int keepRoom(int keep, long have) {
+		return (int) Math.max(0L, keep - have);
 	}
 
 	/**

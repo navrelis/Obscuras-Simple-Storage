@@ -1,0 +1,6 @@
+{
+  "parent": "simple_storage_remastered:block/shulker_dock",
+  "textures": {
+    "inner": "minecraft:block/light_gray_shulker_box"
+  }
+}

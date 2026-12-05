@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -65,15 +66,30 @@ public final class LegacyFiles {
 	}
 
 	/**
+	 * {@link #migrate} for a file that each old mod id named {@code oldName.apply(namespace)}: the newest old
+	 * file that exists is moved to {@code newFile}, older ones are left alone (a world that went through
+	 * v5 already moved its v4 file).
+	 *
+	 * @return whether a file was migrated
+	 */
+	public static boolean migrateNewest(Path dir, Function<String, String> oldName, Path newFile) {
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			Path old = dir.resolve(oldName.apply(ns));
+			if (Files.isRegularFile(old))return migrate(old, newFile);
+		}
+		return false;
+	}
+
+	/**
 	 * Key bindings saved in options.txt under the old names
-	 * ({@code key_key.toms_storage.open_terminal:key.keyboard.b}) are copied to the new names, unless
-	 * options.txt already has a value for the new name. The old lines are kept; the game drops unknown
+	 * ({@code key_key.obscuras_storage.open_terminal:key.keyboard.b}, before v5.0.0
+	 * {@code key_key.toms_storage.*}) are copied to the new names, unless options.txt already has a value
+	 * for the new name; of two old names the newest wins. The old lines are kept; the game drops unknown
 	 * keys the next time it saves the options.
 	 *
 	 * @return the migrated lines, or {@code null} when nothing had to change
 	 */
 	public static List<String> migrateKeyBindings(List<String> lines) {
-		String oldPrefix = "key_key." + LegacyIds.OLD_NAMESPACE + ".";
 		String newPrefix = "key_key." + StorageMod.modid + ".";
 		Set<String> present = new HashSet<>();
 		for (String l : lines) {
@@ -81,14 +97,17 @@ public final class LegacyFiles {
 			if (c > 0 && l.startsWith(newPrefix))present.add(l.substring(0, c));
 		}
 		List<String> out = null;
-		for (String l : lines) {
-			if (!l.startsWith(oldPrefix))continue;
-			String moved = newPrefix + l.substring(oldPrefix.length());
-			int c = moved.indexOf(':');
-			if (c <= newPrefix.length())continue;// no key name or no value
-			if (!present.add(moved.substring(0, c)))continue;
-			if (out == null)out = new ArrayList<>(lines);
-			out.add(moved);
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			String oldPrefix = "key_key." + ns + ".";
+			for (String l : lines) {
+				if (!l.startsWith(oldPrefix))continue;
+				String moved = newPrefix + l.substring(oldPrefix.length());
+				int c = moved.indexOf(':');
+				if (c <= newPrefix.length())continue;// no key name or no value
+				if (!present.add(moved.substring(0, c)))continue;
+				if (out == null)out = new ArrayList<>(lines);
+				out.add(moved);
+			}
 		}
 		return out;
 	}

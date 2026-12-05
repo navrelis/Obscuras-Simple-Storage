@@ -3,6 +3,7 @@ package com.obscura.storage.emi;
 import com.obscura.storage.Content;
 import com.obscura.storage.screen.AbstractStorageTerminalScreen;
 import com.obscura.storage.screen.IScreen;
+import com.obscura.storage.screen.WorkshopTerminalScreen;
 import com.obscura.storage.util.IAutoFillTerminal;
 import com.obscura.storage.util.IAutoFillTerminal.ISearchHandler;
 
@@ -21,7 +22,11 @@ public class EMIPlugin implements EmiPlugin {
 	@Override
 	public void register(EmiRegistry registry) {
 		registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(Content.craftingTerminal.get()));
+		// No longer craftable, kept registered only for old worlds
+		registry.removeEmiStacks(EmiStack.of(Content.basicInvHopper.get()));
 		registry.addRecipeHandler(Content.craftingTerminalMenu.get(), new EmiTransferHandler());
+		registry.addRecipeHandler(WorkshopTerminalScreen.menuType(), new EmiTransferHandler());
+		registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, EmiStack.of(Content.workshopTerminal.get()));
 		registry.addGenericDragDropHandler(new EmiGhostIngredientHandler());
 		registry.addGenericStackProvider((scr, x, y) -> {
 			if(scr instanceof AbstractStorageTerminalScreen<?> t) {

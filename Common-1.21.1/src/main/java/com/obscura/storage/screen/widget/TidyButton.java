@@ -24,14 +24,14 @@ import com.obscura.storage.tidy.TidyStatus;
  */
 public class TidyButton extends IconButton {
 	private static final ResourceLocation ICON = ResourceLocation.tryBuild(StorageMod.modid, "icons/tidy");
-	private static final String T = "tooltip.obscuras_storage.tidy.";
+	private static final String T = "tooltip.simple_storage_remastered.tidy.";
 	private final StorageTerminalMenu menu;
 	private int shownStatus = Integer.MIN_VALUE, shownDone = -1, shownPlanned = -1, shownSync = -1;
 
 	public TidyButton(int x, int y, StorageTerminalMenu menu) {
-		super(x, y, Component.translatable("narrator.obscuras_storage.terminal_tidy"), ICON, b -> ((TidyButton) b).click());
+		super(x, y, Component.translatable("narrator.simple_storage_remastered.terminal_tidy"), ICON, b -> ((TidyButton) b).click());
 		this.menu = menu;
-		setMessage(Component.translatable("narrator.obscuras_storage.terminal_tidy"));
+		setMessage(Component.translatable("narrator.simple_storage_remastered.terminal_tidy"));
 	}
 
 	private void click() {

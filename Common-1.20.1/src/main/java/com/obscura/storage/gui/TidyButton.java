@@ -18,8 +18,8 @@ import com.obscura.storage.util.StoredItemStack;
  * slots, which the server fills (see {@code TidyManager#fillStatus}).
  */
 public class TidyButton extends GuiButton {
-	private static final ResourceLocation ICON = new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/tidy.png");
-	private static final String T = "tooltip.obscuras_storage.tidy.";
+	private static final ResourceLocation ICON = new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/tidy.png");
+	private static final String T = "tooltip.simple_storage_remastered.tidy.";
 	private final StorageTerminalMenu menu;
 	private int shownStatus = Integer.MIN_VALUE, shownDone = -1, shownPlanned = -1, shownSync = -1;
 
@@ -27,7 +27,7 @@ public class TidyButton extends GuiButton {
 		super(x, y, 0, b -> ((TidyButton) b).click());
 		this.menu = menu;
 		this.iconFactory = s -> ICON;
-		setMessage(Component.translatable("narrator.obscuras_storage.terminal_tidy"));
+		setMessage(Component.translatable("narrator.simple_storage_remastered.terminal_tidy"));
 	}
 
 	private void click() {

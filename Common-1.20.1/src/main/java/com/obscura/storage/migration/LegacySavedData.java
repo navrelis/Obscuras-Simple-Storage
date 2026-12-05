@@ -10,29 +10,31 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * A saved data file of the overworld that versions before v5.0.0 wrote under the old mod id
- * ({@code <world>/data/toms_storage_<name>.dat}). The content never changed, so the file is moved to
- * the new name ({@code obscuras_storage_<name>.dat}) once, before the data is first read in a world.
- * See {@link LegacyFiles#migrate} for the rules (once, never overwrites, old file kept as
+ * A saved data file of the overworld that older versions wrote under an old mod id
+ * ({@code <world>/data/obscuras_storage_<name>.dat}, before v5.0.0 {@code toms_storage_<name>.dat}; the
+ * newest one). The content never changed, so the file is moved to
+ * the new name ({@code simple_storage_remastered_<name>.dat}) once, before the data is first read in a world.
+ * See {@link LegacyFiles#migrateNewest} for the rules (once, never overwrites, old file kept as
  * {@code *.migrated}).
  */
 public final class LegacySavedData {
-	private final String legacyId;
+	private final String legacySuffix;
 	private final String id;
 	/** The data storage whose legacy file was already looked for (the running server's overworld). */
 	private volatile WeakReference<DimensionDataStorage> checked = new WeakReference<>(null);
 
 	/**
-	 * @param legacyId the saved data name used before v5.0.0
+	 * @param legacySuffix the saved data name used by an old mod id, without that id ({@code "_rc"})
 	 * @param id the current saved data name
 	 */
-	public LegacySavedData(String legacyId, String id) {
-		this.legacyId = legacyId;
+	public LegacySavedData(String legacySuffix, String id) {
+		this.legacySuffix = legacySuffix;
 		this.id = id;
 	}
 
-	public String legacyId() {
-		return legacyId;
+	/** The saved data name the old mod id {@code namespace} used. */
+	public String legacyId(String namespace) {
+		return namespace + legacySuffix;
 	}
 
 	public String id() {
@@ -66,6 +68,6 @@ public final class LegacySavedData {
 	 * @return whether an old file was moved
 	 */
 	public boolean migrate(Path dataDir) {
-		return LegacyFiles.migrate(dataDir.resolve(legacyId + ".dat"), dataDir.resolve(id + ".dat"));
+		return LegacyFiles.migrateNewest(dataDir, ns -> legacyId(ns) + ".dat", dataDir.resolve(id + ".dat"));
 	}
 }

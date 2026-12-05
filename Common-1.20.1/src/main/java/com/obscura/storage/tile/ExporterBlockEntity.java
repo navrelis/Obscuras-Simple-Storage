@@ -30,12 +30,14 @@ import com.obscura.storage.util.TargetExclusion;
  * settles instead of moving the same items forever.
  */
 public class ExporterBlockEntity extends AbstractFilterBlockEntity {
-	public static final String AMOUNT_TAG = "Amount";
+	public static final String AMOUNT_TAG = "Amount", KEEP_TAG = "Keep";
 	/** A target that had no room is asked again this often, see {@link #idleRecheckTicks()}. */
 	private static final int FULL_TARGET_RECHECK_TICKS = 100;
 
 	private final FilterBlockAccess target = new FilterBlockAccess(this::dropAtBlock);
 	private FilterAmount amount = FilterAmount.STACK;
+	/** Keep N: the number of matching items the target is filled up to. */
+	private int keep = FilterBlockLogic.KEEP_DEFAULT;
 	/** The last search found matching items the target had no room for. */
 	private boolean targetRefused;
 
@@ -47,13 +49,15 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 	public void saveAdditional(CompoundTag compound) {
 		super.saveAdditional(compound);
 		compound.putByte(AMOUNT_TAG, (byte) amount.ordinal());
+		compound.putShort(KEEP_TAG, (short) keep);
 	}
 
 	@Override
 	public void load(CompoundTag nbtIn) {
 		super.load(nbtIn);
 		// A missing key (never written by this block) reads as the default, a whole stack
-		amount = nbtIn.contains(AMOUNT_TAG) ? FilterAmount.byId(nbtIn.getByte(AMOUNT_TAG), FilterAmount.STACK) : FilterAmount.STACK;
+		amount = nbtIn.contains(AMOUNT_TAG) ? FilterAmount.byId(FilterAmount.EXPORTER, nbtIn.getByte(AMOUNT_TAG), FilterAmount.STACK) : FilterAmount.STACK;
+		keep = nbtIn.contains(KEEP_TAG) ? FilterBlockLogic.clampKeep(nbtIn.getShort(KEEP_TAG)) : FilterBlockLogic.KEEP_DEFAULT;
 	}
 
 	public FilterAmount getAmount() {
@@ -62,6 +66,17 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 
 	public void setAmount(FilterAmount amount) {
 		this.amount = amount;
+		resetSearch();
+		setChanged();
+	}
+
+	/** Keep N: the number of matching items the target is filled up to. */
+	public int getKeep() {
+		return keep;
+	}
+
+	public void setKeep(int keep) {
+		this.keep = FilterBlockLogic.clampKeep(keep);
 		resetSearch();
 		setChanged();
 	}
@@ -117,7 +132,16 @@ public class ExporterBlockEntity extends AbstractFilterBlockEntity {
 
 	@Override
 	protected boolean operate() {
-		int moved = source.moveTo(target, filter, amount);
+		// Keep N: only what the target still lacks of N; a target that holds N is treated like a full one
+		int room = Integer.MAX_VALUE;
+		if (amount == FilterAmount.KEEP) {
+			room = FilterBlockLogic.keepRoom(keep, target.count(filter, keep));
+			if (room == 0) {
+				targetRefused = true;
+				return false;
+			}
+		}
+		int moved = source.moveTo(target, filter, amount, room);
 		targetRefused = source.wasRefused();
 		return moved > 0;
 	}

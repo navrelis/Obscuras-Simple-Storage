@@ -62,7 +62,7 @@ public class GameObject<T> {
 		}
 
 		/**
-		 * Worlds saved before v5.0.0 name every entry {@code toms_storage:<name>}: see
+		 * Worlds saved by an older version name every entry {@code obscuras_storage:<name>} or {@code toms_storage:<name>}: see
 		 * {@link LegacyRegistryAliases}. Runs in the RegisterEvent of this registry, while it is unlocked.
 		 */
 		private void addLegacyAliases(RegisterEvent event) {

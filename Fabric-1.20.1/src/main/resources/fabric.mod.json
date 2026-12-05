@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "obscuras_storage",
+  "id": "simple_storage_remastered",
+  "provides": ["obscuras_storage"],
   "version": "${version}",
 
-  "name": "Obscura's Simple Storage",
+  "name": "Simple Storage Remastered",
   "description": "A heavily optimized storage mod for Minecraft, made and maintained by Navrelis.",
   "authors": [
     "Navrelis"
@@ -36,9 +37,9 @@
 	]
   },
   "mixins": [
-    "obscuras_storage.mixins.json"
+    "simple_storage_remastered.mixins.json"
   ],
-	"accessWidener" : "obscuras_storage.accesswidener",
+	"accessWidener" : "simple_storage_remastered.accesswidener",
   "depends": {
     "fabricloader": ">=0.7.4",
     "fabric": "*",

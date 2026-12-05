@@ -30,7 +30,7 @@ public class FramedInventoryCableConnectorBlock extends InventoryCableConnectorB
 	@Override
 	public void appendHoverText(ItemStack itemStack, TooltipContext tooltipContext, List<Component> tooltip,
 			TooltipFlag tooltipFlag) {
-		tooltip.add(Component.translatable("tooltip.obscuras_storage.paintable"));
+		tooltip.add(Component.translatable("tooltip.simple_storage_remastered.paintable"));
 		super.appendHoverText(itemStack, tooltipContext, tooltip, tooltipFlag);
 	}
 

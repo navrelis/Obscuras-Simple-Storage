@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import com.obscura.storage.Content;
 import com.obscura.storage.StorageTags;
 import com.obscura.storage.block.entity.StorageTerminalBlockEntity;
+import com.obscura.storage.compat.opac.OpacCompat;
 import com.obscura.storage.components.WorldPos;
 import com.obscura.storage.util.PlayerInvUtil;
 
@@ -30,9 +31,11 @@ public record BoundTerminal(Status status, Level level, BlockPos pos) {
 		NOT_BOUND(null),
 		/** The bound dimension does not exist (any more). */
 		NO_LEVEL(null),
-		NOT_LOADED("chat.obscuras_storage.terminal_not_loaded"),
-		OUT_OF_RANGE("chat.obscuras_storage.terminal_out_of_range"),
-		INVALID_BLOCK("chat.obscuras_storage.terminal_invalid_block"),
+		NOT_LOADED("chat.simple_storage_remastered.terminal_not_loaded"),
+		OUT_OF_RANGE("chat.simple_storage_remastered.terminal_out_of_range"),
+		INVALID_BLOCK("chat.simple_storage_remastered.terminal_invalid_block"),
+		/** Open Parties and Claims protects the terminal against the player. */
+		CLAIM_DENIED(OpacCompat.DENIED_MESSAGE),
 		OK(null),
 		;
 		private final String message;
@@ -66,7 +69,7 @@ public record BoundTerminal(Status status, Level level, BlockPos pos) {
 		return best[0];
 	}
 
-	/** Server only. Checks in the order opening always did: dimension exists, chunk loaded, range, block. */
+	/** Server only. Checks in the order opening always did: dimension exists, chunk loaded, range, block; then the OPAC claim. */
 	public static BoundTerminal resolve(Player player, ItemStack stack) {
 		if (!(stack.getItem() instanceof WirelessTerminal term))return NOT_BOUND;
 		WorldPos bound = stack.get(Content.boundPosComponent.get());
@@ -79,6 +82,8 @@ public record BoundTerminal(Status status, Level level, BlockPos pos) {
 		if (!termWorld.isLoaded(pos))return new BoundTerminal(Status.NOT_LOADED, termWorld, pos);
 		if (!term.isInRange(player, stack, termWorld, pos))return new BoundTerminal(Status.OUT_OF_RANGE, termWorld, pos);
 		if (!termWorld.getBlockState(pos).is(StorageTags.REMOTE_ACTIVATE))return new BoundTerminal(Status.INVALID_BLOCK, termWorld, pos);
+		// No message here: resolve also runs every tick (Restock, pick-block); callers show it once
+		if (!OpacCompat.canInteract(player, termWorld, pos, stack))return new BoundTerminal(Status.CLAIM_DENIED, termWorld, pos);
 		return new BoundTerminal(Status.OK, termWorld, pos);
 	}
 

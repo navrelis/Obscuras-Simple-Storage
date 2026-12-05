@@ -27,7 +27,7 @@ import com.obscura.storage.polymorph.PolymorphTerminalWidget;
 //The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(StorageMod.modid)
 public class StorageMod {
-	public static final String modid = "obscuras_storage";
+	public static final String modid = "simple_storage_remastered";
 
 	// Directly reference a log4j logger.
 	public static final Logger LOGGER = LogManager.getLogger();
@@ -59,7 +59,7 @@ public class StorageMod {
 	}
 
 	private void setup(final FMLCommonSetupEvent event) {
-		LOGGER.info("Obscura's Simple Storage Setup starting");
+		LOGGER.info("Simple Storage Remastered Setup starting");
 		MultiblockInventoryAPI.EVENT.register(VanillaMultiblockInventories::checkChest);
 	}
 
@@ -76,5 +76,7 @@ public class StorageMod {
 		// Shulker Dock: 27 slots while a box is docked, 0 otherwise (InvWrapper reads the size live)
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Content.shulkerDockBE.get(), (be, side) -> new InvWrapper(be.getInv()));
 		event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, Content.invProxyBE.get(), (be, side) -> new PlatformItemHandler(be));
+		// Fluid Connector: all tanks of its network as one handler
+		event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, Content.fluidConnectorBE.get(), (be, side) -> be.getNetwork().handler());
 	}
 }

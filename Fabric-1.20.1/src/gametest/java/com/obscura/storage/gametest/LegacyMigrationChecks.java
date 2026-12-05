@@ -46,41 +46,42 @@ import com.obscura.storage.util.Priority;
 import com.obscura.storage.util.RemoteConnections;
 
 /**
- * Loader independent checks for loading data saved before v5.0.0 (ids in the {@code toms_storage}
- * namespace), used by the loader's MigrationGameTests. Same file in both loaders' gametest sources.
+ * Loader independent checks for loading data saved by an older version (ids in the {@code obscuras_storage}
+ * namespace of v5.x or the {@code toms_storage} namespace of v4.x), used by the loader's MigrationGameTests.
+ * Every check runs for both old namespaces. Same file in both loaders' gametest sources.
  */
 public final class LegacyMigrationChecks {
 	private LegacyMigrationChecks() {}
 
-	/** Every string (keys and values) of {@code tag} with {@code obscuras_storage:} replaced by {@code toms_storage:}. */
-	public static Tag toLegacy(Tag tag) {
+	/** Every string (keys and values) of {@code tag} with {@code simple_storage_remastered:} replaced by {@code <ns>:}. */
+	public static Tag toLegacy(Tag tag, String ns) {
 		if (tag instanceof CompoundTag c) {
 			CompoundTag out = new CompoundTag();
-			for (String k : c.getAllKeys())out.put(legacy(k), toLegacy(c.get(k)));
+			for (String k : c.getAllKeys())out.put(legacy(k, ns), toLegacy(c.get(k), ns));
 			return out;
 		}
 		if (tag instanceof ListTag l) {
 			ListTag out = new ListTag();
-			for (Tag e : l)out.add(toLegacy(e));
+			for (Tag e : l)out.add(toLegacy(e, ns));
 			return out;
 		}
-		if (tag instanceof StringTag s)return StringTag.valueOf(legacy(s.getAsString()));
+		if (tag instanceof StringTag s)return StringTag.valueOf(legacy(s.getAsString(), ns));
 		return tag.copy();
 	}
 
-	private static String legacy(String s) {
-		return s.replace(StorageMod.modid + ":", LegacyIds.OLD_NAMESPACE + ":");
+	private static String legacy(String s, String ns) {
+		return s.replace(StorageMod.modid + ":", ns + ":");
 	}
 
-	public static void assertLegacyOnly(GameTestHelper h, Tag tag) {
+	public static void assertLegacyOnly(GameTestHelper h, Tag tag, String ns) {
 		String s = tag.toString();
 		h.assertFalse(s.contains(StorageMod.modid), "test data still has a new id: " + s);
-		h.assertTrue(s.contains(LegacyIds.OLD_NAMESPACE + ":"), "test data has no old id: " + s);
+		h.assertTrue(s.contains(ns + ":"), "test data has no old id: " + s);
 	}
 
-	/** No string of {@code tag} names the old namespace any more. */
+	/** No string of {@code tag} names an old namespace any more. */
 	public static void assertCurrentOnly(GameTestHelper h, Tag tag, String what) {
-		h.assertFalse(tag.toString().contains(LegacyIds.OLD_NAMESPACE), what + " still has an old id: " + tag);
+		for (String ns : LegacyIds.OLD_NAMESPACES)h.assertFalse(tag.toString().contains(ns), what + " still has an old id: " + tag);
 	}
 
 	/**
@@ -95,45 +96,49 @@ public final class LegacyMigrationChecks {
 		int n = 0;
 		for (ResourceLocation id : List.copyOf(reg.keySet())) {
 			if (!id.getNamespace().equals(StorageMod.modid))continue;
-			ResourceLocation old = LegacyIds.old(id.getPath());
-			T v = reg.get(id);
-			String what = reg.key().location() + " " + old;
-			h.assertTrue(v != null, "missing " + id);
-			h.assertTrue(reg.get(old) == v, what + ": get(ResourceLocation)");
-			h.assertTrue(reg.getOptional(old).orElse(null) == v, what + ": getOptional");
-			ResourceKey<T> oldKey = ResourceKey.create(reg.key(), old);
-			h.assertTrue(reg.get(oldKey) == v, what + ": get(ResourceKey)");
-			h.assertTrue(reg.byNameCodec().parse(NbtOps.INSTANCE, StringTag.valueOf(old.toString())).result().orElse(null) == v, what + ": byNameCodec");
-			if (holderLookups) {
-				h.assertTrue(reg.getHolder(oldKey).map(Holder::value).orElse(null) == v, what + ": getHolder(ResourceKey)");
-				h.assertTrue(reg.asLookup().get(oldKey).map(Holder::value).orElse(null) == v, what + ": lookup");
+			for (String ns : LegacyIds.OLD_NAMESPACES) {
+				ResourceLocation old = LegacyIds.old(ns, id.getPath());
+				T v = reg.get(id);
+				String what = reg.key().location() + " " + old;
+				h.assertTrue(v != null, "missing " + id);
+				h.assertTrue(reg.get(old) == v, what + ": get(ResourceLocation)");
+				h.assertTrue(reg.getOptional(old).orElse(null) == v, what + ": getOptional");
+				ResourceKey<T> oldKey = ResourceKey.create(reg.key(), old);
+				h.assertTrue(reg.get(oldKey) == v, what + ": get(ResourceKey)");
+				h.assertTrue(reg.byNameCodec().parse(NbtOps.INSTANCE, StringTag.valueOf(old.toString())).result().orElse(null) == v, what + ": byNameCodec");
+				if (holderLookups) {
+					h.assertTrue(reg.getHolder(oldKey).map(Holder::value).orElse(null) == v, what + ": getHolder(ResourceKey)");
+					h.assertTrue(reg.asLookup().get(oldKey).map(Holder::value).orElse(null) == v, what + ": lookup");
+				}
+				h.assertFalse(reg.keySet().contains(old), what + ": the old id must not be registered itself");
 			}
-			h.assertFalse(reg.keySet().contains(old), what + ": the old id must not be registered itself");
 			n++;
 		}
 		h.assertTrue(n > 0, "no entries of the mod in " + reg.key().location());
 		// Nothing else changes: unknown old ids stay unknown, other namespaces are untouched
-		h.assertTrue(reg.getOptional(LegacyIds.old("no_such_entry_" + n)).isEmpty(), reg.key().location() + ": an unknown old id resolved");
+		for (String ns : LegacyIds.OLD_NAMESPACES)h.assertTrue(reg.getOptional(LegacyIds.old(ns, "no_such_entry_" + n)).isEmpty(), reg.key().location() + ": an unknown old id resolved");
 		return n;
 	}
 
 	/**
-	 * The registries this mod registers into: 23 blocks (with the three {@code ts.*} painted variants
-	 * and the Filtered Connector converter), 28 items, 16 block entity types, 12 menus, 1 creative tab.
+	 * The registries this mod registers into: 27 blocks (with the three {@code ts.*} painted variants
+	 * and the Filtered Connector converter), 32 items, 19 block entity types, 14 menus, 1 creative tab.
 	 */
 	public static void checkVanillaRegistries(GameTestHelper h, boolean holderLookups, boolean creativeTabs) {
-		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.BLOCK, holderLookups), 23, "blocks");
-		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.ITEM, holderLookups), 28, "items");
-		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.BLOCK_ENTITY_TYPE, holderLookups), 16, "block entity types");
-		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.MENU, holderLookups), 12, "menu types");
+		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.BLOCK, holderLookups), 27, "blocks");
+		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.ITEM, holderLookups), 32, "items");
+		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.BLOCK_ENTITY_TYPE, holderLookups), 19, "block entity types");
+		GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.MENU, holderLookups), 14, "menu types");
 		if (creativeTabs)GameTestUtil.eq(checkRegistry(h, BuiltInRegistries.CREATIVE_MODE_TAB, holderLookups), 1, "creative tabs");
 		// The ts.* painted blocks and the converter keep their paths
-		h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old("ts.inventory_cable_painted")) == StorageMod.invCablePainted.get(), "painted cable");
-		h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old("ts.inventory_cable_connector_painted")) == StorageMod.invCableConnectorPainted.get(), "painted connector");
-		h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old("ts.inventory_proxy_painted")) == StorageMod.invProxyPainted.get(), "painted proxy");
-		h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old("inventory_cable_connector_filtered")) == Content.invCableConnectorFiltered.get(), "filtered connector block");
-		h.assertTrue(BuiltInRegistries.ITEM.get(LegacyIds.old("inventory_cable_connector_filtered")) == Content.invCableConnectorFiltered.get().asItem(), "filtered connector item");
-		h.assertTrue(BuiltInRegistries.BLOCK_ENTITY_TYPE.get(LegacyIds.old("inventory_cable_connector_filtered")) == Content.invCableConnectorFilteredTile.get(), "filtered connector block entity");
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old(ns, "ts.inventory_cable_painted")) == StorageMod.invCablePainted.get(), ns + " painted cable");
+			h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old(ns, "ts.inventory_cable_connector_painted")) == StorageMod.invCableConnectorPainted.get(), ns + " painted connector");
+			h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old(ns, "ts.inventory_proxy_painted")) == StorageMod.invProxyPainted.get(), ns + " painted proxy");
+			h.assertTrue(BuiltInRegistries.BLOCK.get(LegacyIds.old(ns, "inventory_cable_connector_filtered")) == Content.invCableConnectorFiltered.get(), ns + " filtered connector block");
+			h.assertTrue(BuiltInRegistries.ITEM.get(LegacyIds.old(ns, "inventory_cable_connector_filtered")) == Content.invCableConnectorFiltered.get().asItem(), ns + " filtered connector item");
+			h.assertTrue(BuiltInRegistries.BLOCK_ENTITY_TYPE.get(LegacyIds.old(ns, "inventory_cable_connector_filtered")) == Content.invCableConnectorFilteredTile.get(), ns + " filtered connector block entity");
+		}
 		h.assertTrue(BuiltInRegistries.BLOCK.get(new ResourceLocation("stone")) == Blocks.STONE, "vanilla lookup broken");
 		h.assertTrue(BuiltInRegistries.ITEM.getOptional(new ResourceLocation("minecraft", "inventory_cable")).isEmpty(), "another namespace was redirected");
 	}
@@ -144,9 +149,13 @@ public final class LegacyMigrationChecks {
 	 * @param holderLookups also NbtUtils.readBlockState with the level's holder lookup (structures)
 	 */
 	public static void checkBlockStates(GameTestHelper h, boolean holderLookups) {
+		for (String ns : LegacyIds.OLD_NAMESPACES)checkBlockStates(h, holderLookups, ns);
+	}
+
+	private static void checkBlockStates(GameTestHelper h, boolean holderLookups, String ns) {
 		BlockState st = Content.invCable.get().defaultBlockState().setValue(InventoryCableBlock.NORTH, true).setValue(InventoryCableBlock.UP, true);
-		CompoundTag old = (CompoundTag) toLegacy(NbtUtils.writeBlockState(st));
-		assertLegacyOnly(h, old);
+		CompoundTag old = (CompoundTag) toLegacy(NbtUtils.writeBlockState(st), ns);
+		assertLegacyOnly(h, old, ns);
 		BlockState viaCodec = BlockState.CODEC.parse(NbtOps.INSTANCE, old).result().orElse(null);
 		GameTestUtil.eq(viaCodec, st, "palette entry (BlockState.CODEC)");
 		GameTestUtil.eq(IPaintable.readBlockState(h.getLevel(), old), st, "painted state (IPaintable)");
@@ -155,7 +164,7 @@ public final class LegacyMigrationChecks {
 			GameTestUtil.eq(NbtUtils.readBlockState(h.getLevel().holderLookup(Registries.BLOCK), old), st, "NbtUtils.readBlockState");
 		}
 		BlockState painted = StorageMod.invCablePainted.get().defaultBlockState();
-		GameTestUtil.eq(BlockState.CODEC.parse(NbtOps.INSTANCE, toLegacy(NbtUtils.writeBlockState(painted))).result().orElse(null), painted, "ts.* painted block in a palette");
+		GameTestUtil.eq(BlockState.CODEC.parse(NbtOps.INSTANCE, toLegacy(NbtUtils.writeBlockState(painted), ns)).result().orElse(null), painted, "ts.* painted block in a palette");
 	}
 
 	/** The stacks whose NBT holds ids of this mod. */
@@ -183,17 +192,19 @@ public final class LegacyMigrationChecks {
 
 	/** Item stacks with the old item id and old ids in their NBT load with all their data, saved again in the current format. */
 	public static void checkItemStacks(GameTestHelper h) {
-		for (ItemStack s : legacyStacks()) {
-			CompoundTag current = s.save(new CompoundTag());
-			CompoundTag old = (CompoundTag) toLegacy(current);
-			assertLegacyOnly(h, old);
-			ItemStack parsed = ItemStack.of(old);
-			h.assertTrue(parsed.getItem() == s.getItem() && parsed.getCount() == s.getCount(), "old stack " + old + " loaded as " + parsed);
-			GameTestUtil.eq(parsed.save(new CompoundTag()), current, "stack data after loading the old format");
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			for (ItemStack s : legacyStacks()) {
+				CompoundTag current = s.save(new CompoundTag());
+				CompoundTag old = (CompoundTag) toLegacy(current, ns);
+				assertLegacyOnly(h, old, ns);
+				ItemStack parsed = ItemStack.of(old);
+				h.assertTrue(parsed.getItem() == s.getItem() && parsed.getCount() == s.getCount(), "old stack " + old + " loaded as " + parsed);
+				GameTestUtil.eq(parsed.save(new CompoundTag()), current, "stack data after loading the old format");
+			}
+			// The painted item still names its block, the tag filter its tags
+			ItemStack painted = ItemStack.of((CompoundTag) toLegacy(legacyStacks().get(3).save(new CompoundTag()), ns));
+			h.assertTrue(painted.getHoverName().getString().contains(Content.inventoryTrim.get().getName().getString()), "painted item name: " + painted.getHoverName().getString());
 		}
-		// The painted item still names its block, the tag filter its tags
-		ItemStack painted = ItemStack.of((CompoundTag) toLegacy(legacyStacks().get(3).save(new CompoundTag())));
-		h.assertTrue(painted.getHoverName().getString().contains(Content.inventoryTrim.get().getName().getString()), "painted item name: " + painted.getHoverName().getString());
 	}
 
 	/**
@@ -225,27 +236,32 @@ public final class LegacyMigrationChecks {
 	public static BlockEntity checkBlockEntity(GameTestHelper h, BlockPos rel) {
 		BlockEntity be = h.getBlockEntity(rel);
 		CompoundTag current = be.saveWithFullMetadata();
-		CompoundTag old = (CompoundTag) toLegacy(current);
-		assertLegacyOnly(h, old);
-		BlockEntity loaded = BlockEntity.loadStatic(h.absolutePos(rel), h.getBlockState(rel), old);
-		h.assertTrue(loaded != null, "old block entity " + old + " was not loaded");
-		h.assertTrue(loaded.getType() == be.getType(), "loaded as " + loaded.getType());
-		CompoundTag again = loaded.saveWithFullMetadata();
-		GameTestUtil.eq(again, current, "block entity data after loading the old format");
-		assertCurrentOnly(h, again, "saved block entity");
+		BlockEntity loaded = null;
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			CompoundTag old = (CompoundTag) toLegacy(current, ns);
+			assertLegacyOnly(h, old, ns);
+			loaded = BlockEntity.loadStatic(h.absolutePos(rel), h.getBlockState(rel), old);
+			h.assertTrue(loaded != null, "old block entity " + old + " was not loaded");
+			h.assertTrue(loaded.getType() == be.getType(), "loaded as " + loaded.getType());
+			CompoundTag again = loaded.saveWithFullMetadata();
+			GameTestUtil.eq(again, current, "block entity data after loading the old format");
+			assertCurrentOnly(h, again, "saved block entity");
+		}
 		return loaded;
 	}
 
 	/** The removed Filtered Connector, saved with its old id, still loads as the converter block entity. */
 	public static void checkFilteredConnectorLoads(GameTestHelper h, BlockPos rel) {
 		h.setBlock(rel, Content.invCableConnectorFiltered.get());
-		CompoundTag old = new CompoundTag();
-		old.putString("id", LegacyIds.old("inventory_cable_connector_filtered").toString());
-		old.putInt("x", h.absolutePos(rel).getX());
-		old.putInt("y", h.absolutePos(rel).getY());
-		old.putInt("z", h.absolutePos(rel).getZ());
-		BlockEntity loaded = BlockEntity.loadStatic(h.absolutePos(rel), h.getBlockState(rel), old);
-		h.assertTrue(loaded instanceof FilteredInventoryCableConnectorBlockEntity, "old filtered connector loaded as " + loaded);
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			CompoundTag old = new CompoundTag();
+			old.putString("id", LegacyIds.old(ns, "inventory_cable_connector_filtered").toString());
+			old.putInt("x", h.absolutePos(rel).getX());
+			old.putInt("y", h.absolutePos(rel).getY());
+			old.putInt("z", h.absolutePos(rel).getZ());
+			BlockEntity loaded = BlockEntity.loadStatic(h.absolutePos(rel), h.getBlockState(rel), old);
+			h.assertTrue(loaded instanceof FilteredInventoryCableConnectorBlockEntity, ns + " filtered connector loaded as " + loaded);
+		}
 	}
 
 	/** Old saved data file layout: {@code {data: ..., DataVersion: n}}, gzip compressed (as SavedData#save writes it). */
@@ -256,8 +272,13 @@ public final class LegacyMigrationChecks {
 		NbtIo.writeCompressed(root, file.toFile());
 	}
 
-	/** Inventory Link channels in {@code toms_storage_rc.dat} are moved to the new file and read. */
+	/** Inventory Link channels in {@code obscuras_storage_rc.dat} or {@code toms_storage_rc.dat} are moved to the new file and read. */
 	public static void checkSavedData(GameTestHelper h) {
+		for (String ns : LegacyIds.OLD_NAMESPACES)checkSavedData(h, ns);
+		checkNewestSavedDataWins(h);
+	}
+
+	private static void checkSavedData(GameTestHelper h, String ns) {
 		var server = h.getLevel().getServer();
 		Path dir = null;
 		try {
@@ -270,15 +291,15 @@ public final class LegacyMigrationChecks {
 			ch.putBoolean(RemoteConnections.PUBLIC_TAG, true);
 			UUID channel = rc.makeChannel(ch, owner);
 			h.assertTrue(channel != null, "channel not created");
-			Path oldFile = dir.resolve(RemoteConnections.LEGACY_ID + ".dat");
+			Path oldFile = dir.resolve(RemoteConnections.legacyId(ns) + ".dat");
 			Path newFile = dir.resolve(RemoteConnections.ID + ".dat");
-			GameTestUtil.eq(RemoteConnections.LEGACY_ID, "toms_storage_rc", "old file name");
+			GameTestUtil.eq(RemoteConnections.legacyId(ns), ns + "_rc", "old file name");
 			writeSavedData(oldFile, rc.save(new CompoundTag()));
 
 			h.assertTrue(RemoteConnections.migrateLegacyFile(dir), "old file not migrated");
 			h.assertTrue(Files.isRegularFile(newFile), "new file missing");
 			h.assertFalse(Files.exists(oldFile), "old file still in place");
-			h.assertTrue(Files.isRegularFile(dir.resolve(RemoteConnections.LEGACY_ID + ".dat" + LegacyFiles.MIGRATED_SUFFIX)), "old file not kept as .migrated");
+			h.assertTrue(Files.isRegularFile(dir.resolve(RemoteConnections.legacyId(ns) + ".dat" + LegacyFiles.MIGRATED_SUFFIX)), "old file not kept as .migrated");
 			h.assertFalse(RemoteConnections.migrateLegacyFile(dir), "migration ran twice");
 
 			RemoteConnections.Channel c = RemoteConnections.load(new DimensionDataStorage(dir.toFile(), server.getFixerUpper())).getChannel(channel);
@@ -293,12 +314,51 @@ public final class LegacyMigrationChecks {
 		}
 	}
 
+	/** A world with both old files (v4 data a v5 version already moved): the v5 file is used, the v4 file stays untouched. */
+	private static void checkNewestSavedDataWins(GameTestHelper h) {
+		var server = h.getLevel().getServer();
+		Path dir = null;
+		try {
+			dir = Files.createTempDirectory("obscura-rc-migration-both");
+			Player owner = h.makeMockPlayer();
+			RemoteConnections v5 = RemoteConnections.load(new DimensionDataStorage(dir.resolve("v5").toFile(), server.getFixerUpper()));
+			CompoundTag ch = new CompoundTag();
+			ch.putString(RemoteConnections.DISPLAY_NAME, "v5 channel");
+			UUID channel5 = v5.makeChannel(ch, owner);
+			RemoteConnections v4 = RemoteConnections.load(new DimensionDataStorage(dir.resolve("v4").toFile(), server.getFixerUpper()));
+			ch.putString(RemoteConnections.DISPLAY_NAME, "v4 channel");
+			UUID channel4 = v4.makeChannel(ch, owner);
+			Path file5 = dir.resolve(RemoteConnections.legacyId(LegacyIds.OBSCURA_NAMESPACE) + ".dat");
+			Path file4 = dir.resolve(RemoteConnections.legacyId(LegacyIds.TOMS_NAMESPACE) + ".dat");
+			writeSavedData(file5, v5.save(new CompoundTag()));
+			writeSavedData(file4, v4.save(new CompoundTag()));
+			byte[] v4Bytes = Files.readAllBytes(file4);
+
+			h.assertTrue(RemoteConnections.migrateLegacyFile(dir), "old file not migrated");
+			h.assertFalse(Files.exists(file5), "v5 file still in place");
+			h.assertTrue(Files.isRegularFile(dir.resolve(file5.getFileName() + LegacyFiles.MIGRATED_SUFFIX)), "v5 file not kept as .migrated");
+			h.assertTrue(java.util.Arrays.equals(Files.readAllBytes(file4), v4Bytes), "v4 file changed");
+			h.assertFalse(RemoteConnections.migrateLegacyFile(dir), "migration ran twice");
+			RemoteConnections loaded = RemoteConnections.load(new DimensionDataStorage(dir.toFile(), server.getFixerUpper()));
+			h.assertTrue(loaded.getChannel(channel5) != null, "v5 channel lost");
+			h.assertTrue(loaded.getChannel(channel4) == null, "v4 channel read although a v5 file exists");
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		} finally {
+			delete(dir);
+		}
+	}
+
 	/**
 	 * Inventory Configurator settings (block filters, on a vanilla chest and on a mod block) in
-	 * {@code toms_storage_block_filters.dat}, with old item ids in the filter item, are moved to the new
+	 * {@code <old namespace>_block_filters.dat}, with old item ids in the filter item, are moved to the new
 	 * file and read with all their settings.
 	 */
 	public static void checkBlockFilterData(GameTestHelper h, BlockPos chestRel, BlockPos cabinetRel) {
+		for (String ns : LegacyIds.OLD_NAMESPACES)checkBlockFilterData(h, chestRel, cabinetRel, ns);
+	}
+
+	private static void checkBlockFilterData(GameTestHelper h, BlockPos chestRel, BlockPos cabinetRel, String ns) {
 		var server = h.getLevel().getServer();
 		var level = h.getLevel();
 		BlockPos chest = h.absolutePos(chestRel);
@@ -315,15 +375,15 @@ public final class LegacyMigrationChecks {
 			g.setPriority(Priority.HIGH);
 			g.filter.setItem(0, GameTestUtil.itemFilter(Items.DIAMOND));
 			CompoundTag current = data.save(new CompoundTag());
-			Tag old = toLegacy(current);
-			assertLegacyOnly(h, old);
-			Path oldFile = dir.resolve(BlockFilterData.LEGACY_ID + ".dat");
-			GameTestUtil.eq(BlockFilterData.LEGACY_ID, "toms_storage_block_filters", "old file name");
+			Tag old = toLegacy(current, ns);
+			assertLegacyOnly(h, old, ns);
+			Path oldFile = dir.resolve(BlockFilterData.legacyId(ns) + ".dat");
+			GameTestUtil.eq(BlockFilterData.legacyId(ns), ns + "_block_filters", "old file name");
 			writeSavedData(oldFile, (CompoundTag) old);
 
 			h.assertTrue(BlockFilterData.migrateLegacyFile(dir), "old file not migrated");
 			h.assertTrue(Files.isRegularFile(dir.resolve(BlockFilterData.ID + ".dat")), "new file missing");
-			h.assertTrue(Files.isRegularFile(dir.resolve(BlockFilterData.LEGACY_ID + ".dat" + LegacyFiles.MIGRATED_SUFFIX)), "old file not kept as .migrated");
+			h.assertTrue(Files.isRegularFile(dir.resolve(BlockFilterData.legacyId(ns) + ".dat" + LegacyFiles.MIGRATED_SUFFIX)), "old file not kept as .migrated");
 			h.assertFalse(BlockFilterData.migrateLegacyFile(dir), "migration ran twice");
 
 			BlockFilterData loaded = BlockFilterData.load(new DimensionDataStorage(dir.toFile(), server.getFixerUpper()));

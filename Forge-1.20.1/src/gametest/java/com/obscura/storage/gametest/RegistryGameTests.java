@@ -28,21 +28,21 @@ public class RegistryGameTests {
 	private static final Set<String> BLOCKS = Set.of("inventory_connector", "storage_terminal", "trim", "open_crate", "painted_trim",
 			"inventory_cable", "inventory_cable_framed", "inventory_cable_connector", "inventory_cable_connector_filtered",
 			"inventory_cable_connector_framed", "inventory_proxy", "crafting_terminal", "basic_inventory_hopper", "level_emitter",
-			"inventory_interface", "filing_cabinet", "shulker_dock", "exporter", "ejector", "disposal",
+			"inventory_interface", "filing_cabinet", "shulker_dock", "exporter", "ejector", "disposal", "extractor", "workshop_terminal", "compressed_bookshelf", "fluid_connector",
 			"ts.inventory_cable_painted", "ts.inventory_cable_connector_painted", "ts.inventory_proxy_painted");
 	private static final Set<String> ITEMS = Set.of("inventory_connector", "storage_terminal", "trim", "open_crate", "painted_trim",
 			"inventory_cable", "inventory_cable_framed", "inventory_cable_connector", "inventory_cable_connector_filtered",
 			"inventory_cable_connector_framed", "inventory_proxy", "crafting_terminal", "basic_inventory_hopper", "level_emitter",
-			"inventory_interface", "filing_cabinet", "shulker_dock", "exporter", "ejector", "disposal",
+			"inventory_interface", "filing_cabinet", "shulker_dock", "exporter", "ejector", "disposal", "extractor", "workshop_terminal", "compressed_bookshelf", "fluid_connector",
 			"paint_kit", "wireless_terminal", "adv_wireless_terminal", "item_filter", "polymorphic_item_filter", "tag_item_filter",
 			"condition_filter", "inventory_configurator");
 	private static final Set<String> BLOCK_ENTITIES = Set.of("inventory_connector", "storage_terminal", "open_crate", "painted",
 			"inventory_cable_connector", "inventory_cable_connector_filtered", "inventory_proxy", "crafting_terminal",
 			"basic_inventory_hopper", "level_emitter", "inventory_interface", "filing_cabinet", "shulker_dock",
-			"exporter", "ejector", "disposal");
+			"exporter", "ejector", "disposal", "extractor", "workshop_terminal", "fluid_connector");
 	private static final Set<String> MENUS = Set.of("storage_terminal", "crafting_terminal", "level_emitter", "inventory_link",
 			"item_filter", "tag_item_filter", "condition_filter", "inventory_configurator", "filing_cabinet",
-			"exporter", "ejector", "disposal");
+			"exporter", "ejector", "disposal", "extractor", "workshop_terminal");
 
 	private static Set<String> ours(IForgeRegistry<?> reg) {
 		return reg.getKeys().stream().filter(k -> k.getNamespace().equals(StorageMod.modid)).map(ResourceLocation::getPath).collect(Collectors.toCollection(TreeSet::new));

@@ -18,12 +18,12 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 
 import com.obscura.storage.migration.LegacyFiles;
-import com.obscura.storage.migration.LegacyIds;
 
 /**
- * Moves the TOML config files that versions before v5.0.0 wrote under the old mod id
- * ({@code toms_storage-common.toml}, {@code toms_storage-server.toml}) to the new names
- * ({@code obscuras_storage-common.toml}, {@code obscuras_storage-server.toml}). The TOML keys never
+ * Moves the TOML config files that older versions wrote under an old mod id (v5.x
+ * {@code obscuras_storage-common.toml}, {@code obscuras_storage-server.toml}; before v5.0.0 {@code toms_storage-*};
+ * the newest one) to the new names
+ * ({@code simple_storage_remastered-common.toml}, {@code simple_storage_remastered-server.toml}). The TOML keys never
  * changed, so the old content is used as is; {@link Config#migrate} then applies the usual
  * {@code configVersion} steps. See {@link LegacyFiles#migrate} for the rules (once, never overwrites,
  * old file kept as {@code *.migrated}).
@@ -37,8 +37,8 @@ public final class LegacyConfigFiles {
 
 	private LegacyConfigFiles() {}
 
-	public static String oldFileName(ModConfig.Type type) {
-		return LegacyIds.OLD_NAMESPACE + "-" + type.extension() + ".toml";
+	public static String oldFileName(String namespace, ModConfig.Type type) {
+		return namespace + "-" + type.extension() + ".toml";
 	}
 
 	/** Same name NeoForge picks for {@code registerConfig(type, spec)}. */
@@ -50,7 +50,7 @@ public final class LegacyConfigFiles {
 	public static boolean migrateDir(Path dir) {
 		boolean any = false;
 		for (ModConfig.Type type : TYPES) {
-			any |= LegacyFiles.migrate(dir.resolve(oldFileName(type)), dir.resolve(fileName(type)));
+			any |= LegacyFiles.migrateNewest(dir, ns -> oldFileName(ns, type), dir.resolve(fileName(type)));
 		}
 		return any;
 	}
@@ -107,13 +107,13 @@ public final class LegacyConfigFiles {
 	 * creates from the defaults) {@code config/<file>} instead, so the new name never exists in the
 	 * world directory at this point and {@link LegacyFiles#migrate} is not blocked. Verified on a
 	 * dedicated server started with {@code --world}, with and without an existing
-	 * {@code config/obscuras_storage-server.toml}.
+	 * {@code config/simple_storage_remastered-server.toml}.
 	 */
 	public static void migrateWorld(MinecraftServer server) {
 		try {
 			Path dir = server.getWorldPath(new LevelResource(SERVERCONFIG));
 			ModConfig.Type type = ModConfig.Type.SERVER;
-			if (LegacyFiles.migrate(dir.resolve(oldFileName(type)), dir.resolve(fileName(type)))) {
+			if (LegacyFiles.migrateNewest(dir, ns -> oldFileName(ns, type), dir.resolve(fileName(type)))) {
 				ConfigTracker.INSTANCE.unloadConfigs(type);
 				ConfigTracker.INSTANCE.loadConfigs(type, FMLPaths.CONFIGDIR.get(), dir);
 				StorageMod.LOGGER.info("Reloaded the server configs after moving the world's server config file");

@@ -47,6 +47,8 @@ public final class TargetExclusion {
 	/** The handlers of the target, the handlers they resolve to and the stacks in their slots, compared by identity. */
 	private final Set<Object> identity = Collections.newSetFromMap(new IdentityHashMap<>());
 	private final Set<Location> blocks = new HashSet<>();
+	/** Set by {@link #forFilterBlock}: members of a network source standing on a machine are excluded too. */
+	private Level machineLevel;
 
 	private TargetExclusion(boolean all, ResourceKey<Level> dimension) {
 		this.all = all;
@@ -65,6 +67,22 @@ public final class TargetExclusion {
 		ex.addTarget(target, targetPos, level, level.dimension(), 0);
 		// The whole source is one of the inventories of the target
 		if (ex.identity.contains(source) || sourceRoot != null && ex.identity.contains(sourceRoot))return ALL;
+		return ex;
+	}
+
+	/**
+	 * What a filter block (Exporter, Ejector, Disposal, Extractor) must not take from: the target
+	 * ({@code null} for none), and every member of a network source whose block is a machine (tag
+	 * {@code #simple_storage_remastered:not_storage} or config {@code notStorageBlocks}), however the network
+	 * reached it. A Cable Connector or Inventory Proxy facing a furnace still makes it a member, so that
+	 * terminals and players can use it, but two Exporters feeding two such furnaces would pass the fuel
+	 * between them for ever. A source that is a single inventory is never excluded for being a machine:
+	 * the block was put on it on purpose.
+	 */
+	public static TargetExclusion forFilterBlock(IItemHandler source, IItemHandler target, Level level, BlockPos targetPos) {
+		if (source == null)return NONE;
+		TargetExclusion ex = target != null ? of(source, target, level, targetPos) : new TargetExclusion(false, level.dimension());
+		if (!ex.all)ex.machineLevel = level;
 		return ex;
 	}
 
@@ -115,6 +133,13 @@ public final class TargetExclusion {
 	}
 
 	/** The whole source is the target: there is nothing to move. */
+	/** Whether the block at {@code pos} is loaded and a machine, never network storage; only asked for a filter block. */
+	private boolean isMachine(BlockPos pos, ResourceKey<Level> dim) {
+		if (machineLevel == null)return false;
+		Level bl = dim == machineLevel.dimension() ? machineLevel : machineLevel.getServer() == null ? null : machineLevel.getServer().getLevel(dim);
+		return bl != null && bl.isLoaded(pos) && InventoryConnectorConfigUtil.isNotStorage(bl.getBlockState(pos));
+	}
+
 	public boolean isAll() {
 		return all;
 	}
@@ -135,7 +160,9 @@ public final class TargetExclusion {
 		// A nested network is no single block, its inventories are told apart one by one
 		if (root instanceof MergedStorage)return false;
 		BlockPos pos = blockOf(part, owner.getPosition(part));
-		return pos != null && blocks.contains(new Location(pos, dimensionOf(part, dim)));
+		if (pos == null)return false;
+		ResourceKey<Level> d = dimensionOf(part, dim);
+		return blocks.contains(new Location(pos, d)) || isMachine(pos, d);
 	}
 
 	/** Whether {@code stack}, the stack a slot of the source shows, sits in a slot of the target. */

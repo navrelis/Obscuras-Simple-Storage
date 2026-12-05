@@ -235,9 +235,13 @@ public final class FilterBlockAccess {
 		private MergedStorage linked;
 		private ResourceKey<Level> linkedDimension;
 		private int nextLinked;
+		/** The member of {@link #linked} the slots come from, null outside a linked network. */
+		private Storage<ItemVariant> linkedPart;
 		private StorageView<ItemVariant> view;
 		/** Whether {@link #part} lies in the target: 0 not asked yet, 1 no, 2 yes. */
 		private int partExcluded;
+		/** The same for {@link #linkedPart}. */
+		private int linkedPartExcluded;
 
 		/** @return the next stocked slot, null at the end */
 		StorageView<ItemVariant> next() {
@@ -251,10 +255,15 @@ public final class FilterBlockAccess {
 				if (linked != null) {
 					if (nextLinked < linked.parts.size()) {
 						Storage<ItemVariant> p = linked.parts.get(nextLinked++);
-						if (p != InfoHandler.INSTANCE && !unloaded(linked, p, linkedDimension))current = p.iterator();
+						if (p != InfoHandler.INSTANCE && !unloaded(linked, p, linkedDimension)) {
+							linkedPart = p;
+							linkedPartExcluded = 0;
+							current = p.iterator();
+						}
 						continue;
 					}
 					linked = null;
+					linkedPart = null;
 				}
 				if (merged == null || nextPart >= merged.parts.size())return view = null;
 				part = merged.parts.get(nextPart++);
@@ -274,8 +283,13 @@ public final class FilterBlockAccess {
 		/** Whether the slot {@link #next()} returned lies in the target. */
 		boolean excluded(TargetExclusion exclusion) {
 			if (part != null) {
-				if (partExcluded == 0)partExcluded = exclusion.excludes(merged, part) ? 2 : 1;
+				if (partExcluded == 0)partExcluded = exclusion.excludes(merged, part, level.dimension()) ? 2 : 1;
 				if (partExcluded == 2)return true;
+			}
+			if (linkedPart != null) {
+				// A member of the network an Inventory Link leads into: told apart like one of this network
+				if (linkedPartExcluded == 0)linkedPartExcluded = exclusion.excludes(linked, linkedPart, linkedDimension) ? 2 : 1;
+				if (linkedPartExcluded == 2)return true;
 			}
 			return exclusion.excludes(view);
 		}
@@ -290,6 +304,8 @@ public final class FilterBlockAccess {
 	 */
 	public ItemStack extractBatch(GhostFilter filter, FilterAmount amount) {
 		ItemVariant type = null;
+		// Machines on a network source (a furnace a Cable Connector or Proxy faces) are never taken from
+		TargetExclusion machines = null;
 		long got = 0, max = 1;
 		// Stocked slots looked at since the first one that gave items
 		int visits = 0;
@@ -306,6 +322,9 @@ public final class FilterBlockAccess {
 					if (!type.equals(resource))continue;
 					want = max - got;
 				}
+				// Worked out for the first candidate only: most attempts of an idle network find none
+				if (machines == null)machines = TargetExclusion.forFilterBlock(storage, null, level, null);
+				if (views.excluded(machines))continue;
 				long ex = view.extract(resource, want, tx);
 				if (ex <= 0)continue;
 				if (type == null) {
@@ -340,9 +359,26 @@ public final class FilterBlockAccess {
 	 * see {@link TargetExclusion}. An item type the target has no room for is passed over, the next
 	 * matching one is tried.
 	 *
+	 * @param room most items the target may get (Keep N), {@link Integer#MAX_VALUE} for no limit
 	 * @return the number of items that arrived in the target
 	 */
-	public int moveTo(FilterBlockAccess target, GhostFilter filter, FilterAmount amount) {
+	public int moveTo(FilterBlockAccess target, GhostFilter filter, FilterAmount amount, int room) {
+		return transfer(target, filter, amount, room, false);
+	}
+
+	/**
+	 * Extractor: moves matching items like {@link #moveTo}, from this storage (the block in front) into
+	 * the network {@code target}. Every slot here may be taken from; the items never go into a member of
+	 * the network that is this block or a machine, see {@link TargetExclusion#forFilterBlock}.
+	 *
+	 * @return the number of items that arrived in the target
+	 */
+	public int extractTo(FilterBlockAccess target, GhostFilter filter, FilterAmount amount) {
+		return transfer(target, filter, amount, Integer.MAX_VALUE, true);
+	}
+
+	/** @param extracting {@link #extractTo}, else {@link #moveTo} */
+	private int transfer(FilterBlockAccess target, GhostFilter filter, FilterAmount amount, int room, boolean extracting) {
 		refused = false;
 		TargetExclusion exclusion = null;
 		ItemVariant type = null;
@@ -363,12 +399,12 @@ public final class FilterBlockAccess {
 				}
 				// Worked out for the first candidate only: most attempts of an idle network find none
 				if (exclusion == null) {
-					exclusion = exclusion(target);
+					exclusion = extracting ? TargetExclusion.forFilterBlock(target.storage, storage, level, pos) : exclusion(target);
 					if (exclusion.isAll())break;
 				}
-				if (views.excluded(exclusion))continue;
-				long want = type != null ? max - moved : FilterBlockLogic.batchSize(amount, resource.getItem().getMaxStackSize());
-				long n = move(view, resource, Math.min(want, view.getAmount()), target.storage, tx);
+				if (!extracting && views.excluded(exclusion))continue;
+				long want = type != null ? max - moved : Math.min(room, FilterBlockLogic.batchSize(amount, resource.getItem().getMaxStackSize()));
+				long n = move(view, resource, Math.min(want, view.getAmount()), target, extracting ? exclusion : null, tx);
 				if (n > 0) {
 					if (type == null) {
 						type = resource;
@@ -393,21 +429,50 @@ public final class FilterBlockAccess {
 	 * Moves up to {@code want} items out of one slot: what the slot gives is offered to the target,
 	 * and only what the target took is taken out of the slot.
 	 *
+	 * @param dest network members of {@code to} that get nothing, null for none
 	 * @return the number of items moved; {@link #NO_ROOM} when the target took none (0: the slot gave none)
 	 */
-	private static long move(StorageView<ItemVariant> from, ItemVariant resource, long want, Storage<ItemVariant> to, Transaction tx) {
+	private static long move(StorageView<ItemVariant> from, ItemVariant resource, long want, FilterBlockAccess to, TargetExclusion dest, Transaction tx) {
 		long available;
 		try (Transaction simulation = tx.openNested()) {
 			available = from.extract(resource, want, simulation);
 		}
 		if (available <= 0)return 0;
 		try (Transaction step = tx.openNested()) {
-			long accepted = to.insert(resource, available, step);
+			long accepted = to.insert(resource, available, dest, step);
 			if (accepted <= 0)return NO_ROOM;
 			if (from.extract(resource, accepted, step) != accepted)return 0;
 			step.commit();
 			return accepted;
 		}
+	}
+
+	/**
+	 * Keep N: the filter-matching items in this storage, counted up to {@code limit} within
+	 * {@link FilterBlockLogic#MAX_SLOT_VISITS} matching slots.
+	 */
+	public long count(GhostFilter filter, long limit) {
+		long n = 0;
+		if (storage == null)return n;
+		Views views = new Views();
+		int visits = 0;
+		for (StorageView<ItemVariant> view; n < limit && visits < FilterBlockLogic.MAX_SLOT_VISITS && (view = views.next()) != null;) {
+			if (!matches(filter, view.getResource()))continue;
+			visits++;
+			n += view.getAmount();
+		}
+		return n;
+	}
+
+	/** Inserts into the resolved storage; a network never into a member {@code dest} excludes (null: none). */
+	private long insert(ItemVariant resource, long amount, TargetExclusion dest, Transaction tx) {
+		if (dest == null || !(storage instanceof MergedStorage m))return storage.insert(resource, amount, tx);
+		long n = 0;
+		for (Storage<ItemVariant> part : new ArrayList<>(m.parts)) {
+			if (n >= amount)break;
+			if (!dest.excludes(m, part, level.dimension()))n += part.insert(resource, amount - n, tx);
+		}
+		return n;
 	}
 
 	/** Whether the last {@link #moveTo} found matching items the target had no room for. */
@@ -417,7 +482,7 @@ public final class FilterBlockAccess {
 
 	/** Which slots of this resolved storage lie in the resolved {@code target}. */
 	public TargetExclusion exclusion(FilterBlockAccess target) {
-		return TargetExclusion.of(storage, target.storage, target.level, target.pos);
+		return TargetExclusion.forFilterBlock(storage, target.storage, target.level, target.pos);
 	}
 
 	/** For tests and diagnostics: the stocked slots of this storage {inside the target, outside it}. */

@@ -14,7 +14,7 @@ import com.obscura.storage.gametest.SpawnHook;
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelMixin {
 	@Inject(method = "addFreshEntity", at = @At("HEAD"), cancellable = true)
-	private void obscuras_storage_gametest$beforeAdd(Entity entity, CallbackInfoReturnable<Boolean> ci) {
+	private void simple_storage_remastered_gametest$beforeAdd(Entity entity, CallbackInfoReturnable<Boolean> ci) {
 		if (SpawnHook.beforeAdd != null && SpawnHook.beforeAdd.test(entity))ci.setReturnValue(false);
 	}
 }

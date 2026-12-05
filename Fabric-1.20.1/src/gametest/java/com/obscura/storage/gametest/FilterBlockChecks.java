@@ -1634,9 +1634,9 @@ public final class FilterBlockChecks {
 		MinecraftServer server = h.getLevel().getServer();
 		for (Block b : List.of(Content.exporter.get(), Content.ejector.get(), Content.disposal.get())) {
 			String path = BuiltInRegistries.BLOCK.getKey(b).getPath();
-			ResourceLocation id = new ResourceLocation("obscuras_storage", path);
+			ResourceLocation id = new ResourceLocation("simple_storage_remastered", path);
 			BlockState state = b.defaultBlockState();
-			eq(b.asItem().getDescriptionId(), "block.obscuras_storage." + path, "description id");
+			eq(b.asItem().getDescriptionId(), "block.simple_storage_remastered." + path, "description id");
 			h.assertTrue(BuiltInRegistries.ITEM.getKey(b.asItem()).equals(id), "block item of " + path);
 			h.assertTrue(BuiltInRegistries.BLOCK_ENTITY_TYPE.get(id) != null && BuiltInRegistries.BLOCK_ENTITY_TYPE.get(id).isValid(state), "block entity type of " + path);
 			h.assertTrue(BuiltInRegistries.MENU.get(id) != null, "menu type of " + path);
@@ -1653,8 +1653,8 @@ public final class FilterBlockChecks {
 			h.assertTrue(r != null, "recipe " + id + " not loaded");
 			h.assertTrue(r.getResultItem(h.getLevel().registryAccess()).is(b.asItem()), "recipe result of " + path);
 			h.assertTrue(r.getIngredients().stream().anyMatch(i -> i.test(new ItemStack(Content.invCable.get()))), path + ": cable ingredient");
-			h.assertTrue(server.getAdvancements().getAdvancement(new ResourceLocation("obscuras_storage", "recipes/redstone/" + path)) != null, "recipe advancement of " + path);
-			eq(b.getLootTable(), new ResourceLocation("obscuras_storage", "blocks/" + path), "loot table id");
+			h.assertTrue(server.getAdvancements().getAdvancement(new ResourceLocation("simple_storage_remastered", "recipes/redstone/" + path)) != null, "recipe advancement of " + path);
+			eq(b.getLootTable(), new ResourceLocation("simple_storage_remastered", "blocks/" + path), "loot table id");
 			h.assertTrue(server.getLootData().getLootTable(b.getLootTable()) != LootTable.EMPTY, "loot table of " + path);
 		}
 		h.succeed();

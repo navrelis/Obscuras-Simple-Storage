@@ -40,6 +40,8 @@ public class Config implements ConfigData {
 	//public int inventoryConnectorMaxSlots = Integer.MAX_VALUE;
 	public List<String> blockedBlocks = new ArrayList<>(Arrays.asList("create:belt"));
 	public List<String> blockedMods = new ArrayList<>();
+	/** Machines the Inventory Connector never treats as storage, on top of the block tag #simple_storage_remastered:not_storage. */
+	public List<String> notStorageBlocks = new ArrayList<>();
 	/** Pick-block (middle click) pulls a block missing from the inventory out of storage through a carried wireless terminal. */
 	@Tooltip
 	public boolean buildersReachEnabled = true;
@@ -149,6 +151,21 @@ public class Config implements ConfigData {
 			StorageMod.blockedBlocks = result;
 		}
 		return result;
+	}
+
+	public Set<Block> getNotStorageBlocks() {
+		Set<Block> result = StorageMod.notStorageBlocks;
+		if (result == null) {
+			result = Set.copyOf(notStorageBlocks.stream().map(ResourceLocation::tryParse).filter(e -> e != null).
+					map(id -> BuiltInRegistries.BLOCK.get(id)).filter(e -> e != null && e != Blocks.AIR).collect(Collectors.toSet()));
+			StorageMod.notStorageBlocks = result;
+		}
+		return result;
+	}
+
+	/** The notStorageBlocks option as written (block ids), see {@link #getNotStorageBlocks()} for the resolved blocks. */
+	public List<String> getNotStorageBlockIds() {
+		return notStorageBlocks;
 	}
 
 	public List<String> getBlockedMods() {

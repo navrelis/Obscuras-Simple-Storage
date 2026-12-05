@@ -52,21 +52,25 @@ public class BlockFilterComponent implements Component {
 	}
 
 	/**
-	 * Moves a block filter saved before v5.0.0 ({@code cardinal_components/toms_storage:block_filter}) to
-	 * the current key in a block entity tag that is about to be loaded, see BlockEntityMixin. An entry
-	 * under the current key wins; the old entry is dropped either way.
+	 * Moves a block filter saved under an old mod id ({@code cardinal_components/obscuras_storage:block_filter},
+	 * before v5.0.0 {@code toms_storage:block_filter}) to the current key in a block entity tag that is
+	 * about to be loaded, see BlockEntityMixin. An entry under the current key wins, then the newest old
+	 * one; the old entries are dropped either way.
 	 *
 	 * @return whether the tag was changed
 	 */
 	public static boolean migrateLegacyKey(CompoundTag beTag) {
 		if (beTag == null || !beTag.contains(CCA_KEY, Tag.TAG_COMPOUND))return false;
 		CompoundTag cca = beTag.getCompound(CCA_KEY);
-		String old = LegacyIds.oldBlockFilterKey();
-		if (!cca.contains(old, Tag.TAG_COMPOUND))return false;
-		Tag legacy = cca.get(old);
-		cca.remove(old);
 		String current = LegacyIds.blockFilterKey();
-		if (!cca.contains(current, Tag.TAG_COMPOUND))cca.put(current, legacy);
-		return true;
+		boolean changed = false;
+		for (String old : LegacyIds.oldBlockFilterKeys()) {
+			if (!cca.contains(old, Tag.TAG_COMPOUND))continue;
+			Tag legacy = cca.get(old);
+			cca.remove(old);
+			if (!cca.contains(current, Tag.TAG_COMPOUND))cca.put(current, legacy);
+			changed = true;
+		}
+		return changed;
 	}
 }

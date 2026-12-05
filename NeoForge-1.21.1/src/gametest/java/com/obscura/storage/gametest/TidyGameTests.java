@@ -340,8 +340,8 @@ public class TidyGameTests {
 		})
 		.thenExecute(() -> {
 			// The Network Doctor shows the run
-			DoctorGameTests.Run at = DoctorGameTests.run(h, "obscuras_storage doctor at " + DoctorGameTests.abs(h, CONNECTOR));
-			h.assertTrue(at.text().contains("<chat.obscuras_storage.doctor.at.tidy.running>"), "doctor at shows the running tidy: " + at.text());
+			DoctorGameTests.Run at = DoctorGameTests.run(h, "simple_storage_remastered doctor at " + DoctorGameTests.abs(h, CONNECTOR));
+			h.assertTrue(at.text().contains("<chat.simple_storage_remastered.doctor.at.tidy.running>"), "doctor at shows the running tidy: " + at.text());
 			int planned = running(h).planned();
 			h.assertValueEqual(TidyManager.stop(stats(h), null), TidyManager.Result.STOPPED, "stop");
 			TidyManager.Summary j = finished(h);

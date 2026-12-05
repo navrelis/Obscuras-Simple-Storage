@@ -23,9 +23,10 @@ import com.obscura.storage.migration.LegacyFiles;
 import com.obscura.storage.migration.LegacyIds;
 
 /**
- * Moves the TOML config files that versions before v5.0.0 wrote under the old mod id
- * ({@code toms_storage-common.toml}, {@code toms_storage-server.toml}) to the new names
- * ({@code obscuras_storage-common.toml}, {@code obscuras_storage-server.toml}). The TOML keys never
+ * Moves the TOML config files that older versions wrote under an old mod id (v5.x
+ * {@code obscuras_storage-common.toml}, {@code obscuras_storage-server.toml}; before v5.0.0
+ * {@code toms_storage-*}; the newest one) to the new names
+ * ({@code simple_storage_remastered-common.toml}, {@code simple_storage_remastered-server.toml}). The TOML keys never
  * changed, so the old content is used as is; {@link Config#migrate} then applies the usual
  * {@code configVersion} steps. See {@link LegacyFiles#migrate} for the rules (once, never overwrites,
  * old file kept as {@code *.migrated}).
@@ -41,8 +42,8 @@ public final class LegacyConfigFiles {
 
 	private LegacyConfigFiles() {}
 
-	public static String oldFileName(ModConfig.Type type) {
-		return LegacyIds.OLD_NAMESPACE + "-" + type.extension() + ".toml";
+	public static String oldFileName(String namespace, ModConfig.Type type) {
+		return namespace + "-" + type.extension() + ".toml";
 	}
 
 	/** Same name Forge picks for {@code registerConfig(type, spec)}. */
@@ -54,7 +55,7 @@ public final class LegacyConfigFiles {
 	public static boolean migrateDir(Path dir) {
 		boolean any = false;
 		for (ModConfig.Type type : TYPES) {
-			any |= LegacyFiles.migrate(dir.resolve(oldFileName(type)), dir.resolve(fileName(type)));
+			any |= LegacyFiles.migrateNewest(dir, ns -> oldFileName(ns, type), dir.resolve(fileName(type)));
 		}
 		return any;
 	}
@@ -106,7 +107,7 @@ public final class LegacyConfigFiles {
 	 * the SERVER configs when this runs (ServerAboutToStartEvent) and, as the new file did not exist, has
 	 * just written it from the defaults (or from defaultconfigs/). An old file that is still in place was
 	 * never migrated (a migrated one is renamed to {@code *.migrated}), so that fresh file only holds
-	 * defaults: it is kept as {@code obscuras_storage-server.toml.generated}, the old file is moved in and
+	 * defaults: it is kept as {@code simple_storage_remastered-server.toml.generated}, the old file is moved in and
 	 * the SERVER configs are read again. Only happens on the first start of such a world.
 	 */
 	public static void migrateWorld(MinecraftServer server) {
@@ -129,9 +130,16 @@ public final class LegacyConfigFiles {
 	 */
 	public static boolean migrateWorldDir(Path dir, Runnable unloadServerConfigs) {
 		ModConfig.Type type = ModConfig.Type.SERVER;
-		Path oldFile = dir.resolve(oldFileName(type));
+		Path oldFile = null;
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			Path p = dir.resolve(oldFileName(ns, type));
+			if (Files.isRegularFile(p)) {
+				oldFile = p;
+				break;
+			}
+		}
 		Path newFile = dir.resolve(fileName(type));
-		if (!Files.isRegularFile(oldFile))return false;
+		if (oldFile == null)return false;
 		// Close the freshly generated file (Forge watches it) before it is moved
 		unloadServerConfigs.run();
 		if (Files.exists(newFile)) {

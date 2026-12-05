@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "inv_changed-item_filter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "simple_storage_remastered:item_filter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "simple_storage_remastered:condition_filter"
+    ]
+  },
+  "requirements": [
+    [
+      "inv_changed-item_filter"
+    ]
+  ]
+}

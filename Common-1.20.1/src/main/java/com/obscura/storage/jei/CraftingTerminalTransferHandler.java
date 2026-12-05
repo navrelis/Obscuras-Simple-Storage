@@ -19,6 +19,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 
 import com.obscura.storage.Content;
 import com.obscura.storage.gui.CraftingTerminalMenu;
+import com.obscura.storage.gui.WorkshopTerminalMenu;
 import com.obscura.storage.util.IAutoFillTerminal;
 import com.obscura.storage.util.StoredItemStack;
 
@@ -98,7 +99,7 @@ public class CraftingTerminalTransferHandler<C extends AbstractContainerMenu & I
 			}
 
 			if(!missing.isEmpty()) {
-				return new TransferWarning(helper.createUserErrorForMissingSlots(Component.translatable("tooltip.obscuras_storage.items_missing"), missing));
+				return new TransferWarning(helper.createUserErrorForMissingSlots(Component.translatable("tooltip.simple_storage_remastered.items_missing"), missing));
 			}
 		} else {
 			return ERROR_INSTANCE;
@@ -108,6 +109,7 @@ public class CraftingTerminalTransferHandler<C extends AbstractContainerMenu & I
 
 	public static void registerTransferHandlers(IRecipeTransferRegistration recipeTransferRegistry) {
 		recipeTransferRegistry.addRecipeTransferHandler(new CraftingTerminalTransferHandler<>(CraftingTerminalMenu.class, recipeTransferRegistry.getTransferHelper()), RecipeTypes.CRAFTING);
+		recipeTransferRegistry.addRecipeTransferHandler(new CraftingTerminalTransferHandler<>(WorkshopTerminalMenu.class, recipeTransferRegistry.getTransferHelper()), RecipeTypes.CRAFTING);
 	}
 
 	private static class TransferWarning implements IRecipeTransferError {
@@ -132,6 +134,6 @@ public class CraftingTerminalTransferHandler<C extends AbstractContainerMenu & I
 	@SuppressWarnings("unchecked")
 	@Override
 	public Optional<MenuType<C>> getMenuType() {
-		return Optional.<MenuType<C>>ofNullable((MenuType<C>) Content.craftingTerminalCont.get());
+		return Optional.<MenuType<C>>ofNullable((MenuType<C>) (containerClass == WorkshopTerminalMenu.class ? Content.workshopTerminalCont.get() : Content.craftingTerminalCont.get()));
 	}
 }

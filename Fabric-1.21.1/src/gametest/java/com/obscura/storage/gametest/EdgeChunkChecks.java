@@ -50,7 +50,7 @@ import com.obscura.storage.util.Priority;
  * Every problem of a test is reported, not only the first one. Same file in both loaders' gametest sources.
  */
 public final class EdgeChunkChecks {
-	private static final TicketType<ChunkPos> TICKET = TicketType.create("obscuras_storage_edge_test", Comparator.comparingLong(ChunkPos::toLong));
+	private static final TicketType<ChunkPos> TICKET = TicketType.create("simple_storage_remastered_edge_test", Comparator.comparingLong(ChunkPos::toLong));
 	/** The last level at which the game marks changed chunks as unsaved. */
 	private static final int LAST_SAVED_LEVEL = 33;
 	/** Items of each kind that are stored at the start. */

@@ -169,20 +169,20 @@ public class BuildersReach {
 			return c;
 		});
 		if (te == null) {
-			if (carries[0])player.displayClientMessage(Component.translatable("chat.obscuras_storage.pick_block.no_terminal"), true);
+			if (carries[0])player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.pick_block.no_terminal"), true);
 			return;
 		}
 
 		// Decide the slot before pulling, so nothing leaves the storage when there is no room
 		Placement place = choosePlacement(inv.selected, i -> inv.getItem(i).isEmpty());
 		if (place.kind() == PlacementKind.FULL) {
-			player.displayClientMessage(Component.translatable("chat.obscuras_storage.pick_block.inventory_full"), true);
+			player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.pick_block.inventory_full"), true);
 			return;
 		}
 
 		StoredItemStack pulled = te.pullStack(new StoredItemStack(pick, 1), pick.getMaxStackSize());
 		if (pulled == null) {
-			player.displayClientMessage(Component.translatable("chat.obscuras_storage.pick_block.not_in_storage", pick.getHoverName()), true);
+			player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.pick_block.not_in_storage", pick.getHoverName()), true);
 			return;
 		}
 		ItemStack got = pulled.getActualStack();
@@ -216,18 +216,18 @@ public class BuildersReach {
 	public static void toggleRestock(ServerPlayer player) {
 		if (player.isSpectator())return;
 		if (!Config.get().restockEnabled) {
-			player.displayClientMessage(Component.translatable("chat.obscuras_storage.restock.disabled"), true);
+			player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.restock.disabled"), true);
 			return;
 		}
 		ItemStack t = PlayerInvUtil.findItem(player, s -> s.getItem() instanceof AdvWirelessTerminalItem, ItemStack.EMPTY, Function.identity());
 		if (t.isEmpty()) {
-			player.displayClientMessage(Component.translatable("chat.obscuras_storage.restock.no_terminal"), true);
+			player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.restock.no_terminal"), true);
 			return;
 		}
 		boolean on = !AdvWirelessTerminalItem.isRestockOn(t);
 		AdvWirelessTerminalItem.setRestock(t, on);
 		player.getInventory().setChanged();
-		player.displayClientMessage(Component.translatable(on ? "chat.obscuras_storage.restock.on" : "chat.obscuras_storage.restock.off"), true);
+		player.displayClientMessage(Component.translatable(on ? "chat.simple_storage_remastered.restock.on" : "chat.simple_storage_remastered.restock.off"), true);
 	}
 
 	/** Server, end of every tick. */

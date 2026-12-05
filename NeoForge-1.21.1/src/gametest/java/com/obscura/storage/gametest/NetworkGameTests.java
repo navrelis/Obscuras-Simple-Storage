@@ -19,8 +19,11 @@ import net.minecraft.world.level.block.Blocks;
 
 import com.obscura.storage.Content;
 import com.obscura.storage.block.InventoryCableConnectorBlock;
+import com.obscura.storage.block.entity.ExporterBlockEntity;
 import com.obscura.storage.block.entity.InventoryConnectorBlockEntity;
 import com.obscura.storage.block.entity.StorageTerminalBlockEntity;
+import com.obscura.storage.doctor.DoctorScan;
+import com.obscura.storage.doctor.NetworkReport;
 import com.obscura.storage.inventory.BlockFilter;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.util.ItemLocator;
@@ -232,5 +235,53 @@ public class NetworkGameTests {
 			h.assertValueEqual(res.unknown(), 0, "unknown");
 		})
 		.thenSucceed();
+	}
+
+	// ---- Machines are not storage (#simple_storage_remastered:not_storage) ----
+	// Connector with a chest west of it, a furnace (coal in its fuel slot) east of it and a terminal on top
+	private static final BlockPos M_FURNACE = new BlockPos(4, 2, 3);
+
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+	public void furnaceNextToConnectorIsNotStorage(GameTestHelper h) {
+		chest(h, SINGLE, new ItemStack(Items.IRON_INGOT, 10));
+		h.setBlock(M_FURNACE, Blocks.FURNACE.defaultBlockState());
+		container(h, M_FURNACE).setItem(1, new ItemStack(Items.COAL, 8));
+		h.setBlock(CONNECTOR, Content.connector.get());
+		terminalAbove(h, TERMINAL);
+		StorageTerminalBlockEntity te = terminal(h, TERMINAL);
+		h.startSequence()
+		.thenWaitUntil(() -> h.assertValueEqual(terminalCount(te, Items.IRON_INGOT), 10L, "network ready"))
+		.thenExecute(() -> {
+			h.assertValueEqual(terminalCount(te, Items.COAL), 0L, "the furnace's coal is not in the terminal");
+			h.assertValueEqual(te.getSlotCount(), 27, "only the chest's 27 slots");
+			h.assertValueEqual(DoctorScan.blacklistReason(h.getBlockState(M_FURNACE)), NetworkReport.Reasons.NOT_STORAGE, "Doctor reason for the furnace");
+			// Pulling coal never takes it out of the furnace
+			StoredItemStack pulled = te.pullStack(new StoredItemStack(new ItemStack(Items.COAL)), 64);
+			h.assertTrue(pulled == null || pulled.getQuantity() == 0, "coal pulled out of the furnace");
+			// Fuel and smeltables go into the chest, never into the furnace
+			h.assertTrue(te.pushStack(new StoredItemStack(new ItemStack(Items.COAL), 32)) == null, "coal push left a remainder");
+			h.assertTrue(te.pushStack(new StoredItemStack(new ItemStack(Items.RAW_IRON), 16)) == null, "raw iron push left a remainder");
+			h.assertValueEqual(count(h, SINGLE, Items.COAL), 32, "coal in the chest");
+			h.assertValueEqual(count(h, SINGLE, Items.RAW_IRON), 16, "raw iron in the chest");
+			h.assertValueEqual(count(h, M_FURNACE, Items.COAL), 8, "furnace fuel untouched");
+			h.assertValueEqual(count(h, M_FURNACE, Items.RAW_IRON), 0, "nothing smeltable put into the furnace");
+		})
+		.thenSucceed();
+	}
+
+	/** The Exporter acts on the block in front of it, so a furnace (not storage for the connector) still gets fuel. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)
+	public void exporterStillFillsFurnaceFuel(GameTestHelper h) {
+		// Connector (1,2,3) with a coal chest north of it, a cable to an Exporter (3,2,3) facing east into a furnace (4,2,3)
+		BlockPos connector = new BlockPos(1, 2, 3), coalChest = new BlockPos(1, 2, 2), exporter = new BlockPos(3, 2, 3);
+		chest(h, coalChest, new ItemStack(Items.COAL, 16));
+		h.setBlock(connector, Content.connector.get());
+		h.setBlock(M_FURNACE, Blocks.FURNACE.defaultBlockState());
+		h.setBlock(exporter, facing(Content.exporter.get(), Direction.EAST));
+		ExporterBlockEntity x = h.getBlockEntity(exporter);
+		x.setFilterStack(0, new ItemStack(Items.COAL));
+		place(h, new BlockPos(2, 2, 3), Content.invCable.get());
+		h.onEachTick(() -> h.assertValueEqual(count(h, coalChest, Items.COAL) + count(h, M_FURNACE, Items.COAL), 16, "conservation"));
+		h.succeedWhen(() -> h.assertTrue(container(h, M_FURNACE).getItem(1).is(Items.COAL), "coal in the furnace's fuel slot"));
 	}
 }

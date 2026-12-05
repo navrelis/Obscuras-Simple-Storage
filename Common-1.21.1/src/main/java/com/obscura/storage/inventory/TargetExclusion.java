@@ -7,6 +7,9 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.world.level.Level;
+
+import com.obscura.storage.util.InventoryConnectorConfigUtil;
 import com.obscura.storage.util.ItemLocator;
 import com.obscura.storage.util.ItemLocator.Location;
 
@@ -40,22 +43,39 @@ public final class TargetExclusion {
 	}
 
 	public static TargetExclusion of(IInventoryAccess source, IInventoryAccess target) {
-		if (source == null || target == null)return NONE;
+		return of(source, target, null);
+	}
+
+	/**
+	 * What a filter block (Exporter, Ejector, Disposal) must not take from: the target ({@code null} for
+	 * none), and every member of a network source whose block is a machine (tag
+	 * {@code #simple_storage_remastered:not_storage} or config {@code notStorageBlocks}), however the network
+	 * reached it. A Cable Connector or Inventory Proxy facing a furnace still makes it a member, so that
+	 * terminals and players can use it, but two Exporters feeding two such furnaces would pass the fuel
+	 * between them for ever. A source that is a single inventory is never excluded for being a machine:
+	 * the block was put on it on purpose.
+	 */
+	public static TargetExclusion forFilterBlock(IInventoryAccess source, IInventoryAccess target, Level level) {
+		return of(source, target, level);
+	}
+
+	private static TargetExclusion of(IInventoryAccess source, IInventoryAccess target, Level level) {
+		if (source == null || (target == null && level == null))return NONE;
 		if (source == target)return ALL;
 		Keys keys = new Keys();
-		keys.addTarget(target, 0);
+		if (target != null)keys.addTarget(target, 0);
 		if (source instanceof MultiInventoryAccess m) {
 			if (keys.identity.contains(m))return ALL;
 			List<IInventoryAccess> ex = null;
 			for (IInventoryAccess a : m.getConnected()) {
-				if (keys.matches(a)) {
+				if (keys.matches(a) || (level != null && keys.isMachine(a, level))) {
 					if (ex == null)ex = new ArrayList<>(2);
 					ex.add(a);
 				}
 			}
 			return ex == null ? NONE : new TargetExclusion(ex, false);
 		}
-		return keys.matches(source) ? ALL : NONE;
+		return target != null && keys.matches(source) ? ALL : NONE;
 	}
 
 	/** The whole source is the target: there is nothing to move. */
@@ -68,7 +88,7 @@ public final class TargetExclusion {
 		return excluded.size();
 	}
 
-	/** Whether {@code slot}, handed out by the source's tracker, lies in the target. */
+	/** Whether {@code slot}, handed out by the source's tracker, lies in an excluded member. */
 	public boolean excludes(InventorySlot slot) {
 		if (all)return true;
 		for (int i = 0; i < excluded.size(); i++) {
@@ -114,6 +134,16 @@ public final class TargetExclusion {
 			if (l != null && blocks.contains(l))return true;
 			Object sid = PlatformMultiInventoryAccess.storageIdentity(root);
 			return sid != null && identity.contains(sid);
+		}
+
+		/** Whether {@code a} is the inventory of a loaded block that is never network storage. */
+		boolean isMachine(IInventoryAccess a, Level level) {
+			IInventoryAccess root = rootOf(a);
+			if (root instanceof MultiInventoryAccess)return false;
+			Location l = ItemLocator.locateBlock(a, root);
+			if (l == null)return false;
+			Level bl = l.dimension() == level.dimension() ? level : level.getServer() == null ? null : level.getServer().getLevel(l.dimension());
+			return bl != null && bl.isLoaded(l.pos()) && InventoryConnectorConfigUtil.isNotStorage(bl.getBlockState(l.pos()));
 		}
 	}
 }

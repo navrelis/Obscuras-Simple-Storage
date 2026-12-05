@@ -117,7 +117,7 @@ public class ShulkerDockBlockEntity extends BlockEntity implements ComparatorOut
 		// From here on the items only exist in `out`: the live slots are cleared and the dock reports
 		// 0 slots before anything else can run (everything is on the server thread).
 		box = ItemStack.EMPTY;
-		inv.clear();
+		inv.clearDock();
 		changed();
 		return out;
 	}
@@ -292,7 +292,7 @@ public class ShulkerDockBlockEntity extends BlockEntity implements ComparatorOut
 		boolean legacy = boxTag instanceof CompoundTag ct && LegacyData.isLegacyItemStack(ct);
 		ItemStack loaded = boxTag != null ? LegacyData.parseItemStack(provider, boxTag).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
 		box = ItemStack.EMPTY;
-		inv.clear();
+		inv.clearDock();
 		if (!loaded.isEmpty()) {
 			// No tag check here: a box that was docked stays docked even if a pack removed it from the tag.
 			NonNullList<ItemStack> items = NonNullList.withSize(ShulkerDockContainer.SLOTS, ItemStack.EMPTY);

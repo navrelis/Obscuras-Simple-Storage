@@ -72,7 +72,7 @@ legacyForge {
     accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
 
     mods {
-        obscuras_storage {
+        simple_storage_remastered {
             sourceSet sourceSets.main
             sourceSet sourceSets.gametest
         }
@@ -88,13 +88,13 @@ legacyForge {
             gameDirectory = project.file('run/server')
             programArgument '--nogui'
         }
-        // Starts the GameTest server, runs every registered test of the obscuras_storage namespace and exits
+        // Starts the GameTest server, runs every registered test of the simple_storage_remastered namespace and exits
         // with the number of failed required tests (so a failing test fails the task). Run: gradlew runGameTestServer
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = layout.buildDirectory.dir('gametest').get().asFile
             systemProperty 'forge.enableGameTest', 'true'
-            systemProperty 'forge.enabledGameTestNamespaces', 'obscuras_storage'
+            systemProperty 'forge.enabledGameTestNamespaces', 'simple_storage_remastered'
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
@@ -142,10 +142,10 @@ jar {
     from("../LICENSE")
     manifest {
         attributes([
-            "Specification-Title"     : "obscuras_storage",
+            "Specification-Title"     : "simple_storage_remastered",
             "Specification-Vendor"    : "Navrelis",
             "Specification-Version"   : "1",
-            "Implementation-Title"    : "Obscura's Simple Storage",
+            "Implementation-Title"    : "Simple Storage Remastered",
             "Implementation-Version"  : project.version,
             "Implementation-Vendor"   : "Navrelis",
         ])

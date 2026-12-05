@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:block/cube",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [0, 135, 0],
+      "translation": [0, 0, 0],
+      "scale": [0.40, 0.40, 0.40]
+    }
+  },
+  "textures": {
+    "particle": "simple_storage_remastered:block/inventory_block",
+    "north": "simple_storage_remastered:block/ejector_front",
+    "south": "simple_storage_remastered:block/filter_block_back",
+    "east": "simple_storage_remastered:block/inventory_block",
+    "west": "simple_storage_remastered:block/inventory_block",
+    "up": "simple_storage_remastered:block/inventory_block",
+    "down": "simple_storage_remastered:block/inventory_block"
+  }
+}

@@ -91,8 +91,8 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 	@Override
 	protected void renderLabels(GuiGraphics st, int mouseX, int mouseY) {
 		super.renderLabels(st, mouseX, mouseY);
-		drawFitted(st, Component.translatable("tooltip.obscuras_storage.disposal.warning"), TEXT_X, TEXT_Y, WARNING_COLOR);
-		drawFitted(st, Component.translatable("tooltip.obscuras_storage.filter_block.status", Component.translatable(menu.status.getTranslationKey())), TEXT_X, TEXT_Y + LINE, LABEL_COLOR);
+		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.disposal.warning"), TEXT_X, TEXT_Y, WARNING_COLOR);
+		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.filter_block.status", Component.translatable(menu.status.getTranslationKey())), TEXT_X, TEXT_Y + LINE, LABEL_COLOR);
 		drawFitted(st, destroyedLine(NumberFormatUtil.formatNumber(total)), TEXT_X, TEXT_Y + 2 * LINE, LABEL_COLOR);
 		for (int i = 0; i < top.size(); i++) {
 			TopItem t = top.get(i);
@@ -103,7 +103,7 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 	}
 
 	private static Component destroyedLine(String count) {
-		return Component.translatable("tooltip.obscuras_storage.disposal.destroyed", count);
+		return Component.translatable("tooltip.simple_storage_remastered.disposal.destroyed", count);
 	}
 
 	/** Draws {@code text}, shrunk when it is wider than the text area (longer translations). */

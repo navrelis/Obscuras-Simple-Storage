@@ -28,10 +28,10 @@ import com.obscura.storage.network.NetworkHandler;
 import com.obscura.storage.util.IDataReceiver;
 
 public class TagItemFilterScreen extends AbstractFilteredScreen<TagItemFilterMenu> implements IDataReceiver {
-	private static final ResourceLocation GUI_TEXTURES = new ResourceLocation("obscuras_storage", "textures/gui/tag_filter.png");
+	private static final ResourceLocation GUI_TEXTURES = new ResourceLocation("simple_storage_remastered", "textures/gui/tag_filter.png");
 
 	private static ResourceLocation iconTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/" + id + ".png");
 	}
 	private static final int LINES = 4;
 	private GuiButton buttonAllowList, buttonAdd, buttonRemove;
@@ -52,7 +52,7 @@ public class TagItemFilterScreen extends AbstractFilteredScreen<TagItemFilterMen
 			click(0, buttonAllowList.getState() != 1);
 		}));
 		buttonAllowList.iconFactory = s -> s == 1 ? iconTex("allow") : iconTex("deny");
-		buttonAllowList.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.allowList_" + s));
+		buttonAllowList.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.allowList_" + s));
 
 		itemTagList = new ListHandler(leftPos + 28, topPos + 15);
 		itemTagList.list = () -> itemTags;

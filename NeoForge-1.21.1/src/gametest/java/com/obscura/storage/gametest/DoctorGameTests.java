@@ -178,22 +178,22 @@ public class DoctorGameTests {
 			h.assertTrue(r.windowSeconds() > 0, "timing window is empty");
 
 			// The command finds the network from the connector, a cable, the terminal and a chest behind the cable connector
-			Run at = run(h, "obscuras_storage doctor at " + abs(h, CONNECTOR));
+			Run at = run(h, "simple_storage_remastered doctor at " + abs(h, CONNECTOR));
 			h.assertValueEqual(at.result(), 2, "doctor at result (inventories)");
-			h.assertTrue(at.text().contains("chat.obscuras_storage.doctor.at.inventories> 2"), "inventories line: " + at.text());
-			h.assertTrue(at.text().contains("chat.obscuras_storage.doctor.at.slots> 3 54"), "slots line: " + at.text());
-			h.assertTrue(at.text().contains("chat.obscuras_storage.doctor.reason.not_inventory"), "skipped reason: " + at.text());
+			h.assertTrue(at.text().contains("chat.simple_storage_remastered.doctor.at.inventories> 2"), "inventories line: " + at.text());
+			h.assertTrue(at.text().contains("chat.simple_storage_remastered.doctor.at.slots> 3 54"), "slots line: " + at.text());
+			h.assertTrue(at.text().contains("chat.simple_storage_remastered.doctor.reason.not_inventory"), "skipped reason: " + at.text());
 			h.assertTrue(at.text().contains(bracket(h, TABLE)), "skipped position: " + at.text());
-			h.assertTrue(at.text().contains("chat.obscuras_storage.doctor.footnote"), "footnote");
+			h.assertTrue(at.text().contains("chat.simple_storage_remastered.doctor.footnote"), "footnote");
 			for (BlockPos p : List.of(new BlockPos(3, 2, 3), TERMINAL, REMOTE_CHEST, LOCAL_CHEST, CABLE_CONNECTOR)) {
-				h.assertValueEqual(run(h, "obscuras_storage doctor at " + abs(h, p)).result(), 2, "doctor at from " + p);
+				h.assertValueEqual(run(h, "simple_storage_remastered doctor at " + abs(h, p)).result(), 2, "doctor at from " + p);
 			}
-			h.assertValueEqual(run(h, "obscuras_storage doctor at " + abs(h, new BlockPos(7, 5, 7))).result(), 0, "no network in the air");
+			h.assertValueEqual(run(h, "simple_storage_remastered doctor at " + abs(h, new BlockPos(7, 5, 7))).result(), 0, "no network in the air");
 
-			Run top = run(h, "obscuras_storage doctor top 100");
+			Run top = run(h, "simple_storage_remastered doctor top 100");
 			h.assertTrue(top.result() >= 1, "top lists networks");
 			h.assertTrue(top.text().contains(bracket(h, CONNECTOR)), "top lists this network: " + top.text());
-			h.assertTrue(top.text().contains("chat.obscuras_storage.doctor.top.total"), "top total line");
+			h.assertTrue(top.text().contains("chat.simple_storage_remastered.doctor.top.total"), "top total line");
 		})
 		.thenSucceed();
 	}
@@ -208,7 +208,7 @@ public class DoctorGameTests {
 			h.assertValueEqual(c.getInventoryCount(), 2, "inventories");
 		})
 		.thenExecute(() -> {
-			Run ex = run(h, "obscuras_storage doctor export");
+			Run ex = run(h, "simple_storage_remastered doctor export");
 			h.assertTrue(ex.result() >= 1, "export result");
 			Path dir = DoctorCommand.exportDir(h.getLevel().getServer());
 			try (Stream<Path> files = Files.list(dir)) {
@@ -236,12 +236,12 @@ public class DoctorGameTests {
 			} catch (IOException e) {
 				throw new GameTestAssertException("export unreadable: " + e);
 			}
-			Run cfg = run(h, "obscuras_storage doctor config");
+			Run cfg = run(h, "simple_storage_remastered doctor config");
 			h.assertTrue(cfg.result() > 5, "config lists the options");
 			h.assertTrue(cfg.text().contains("invConnectorScanRange = "), "config value line: " + cfg.text());
 			h.assertTrue(cfg.text().contains("doctorMaxInventories = 0"), "doctor cap option");
-			h.assertTrue(cfg.text().contains("#obscuras_storage:inventory_connector_skip"), "skip tag listed");
-			h.assertTrue(cfg.text().contains("obscuras_storage:inventory_connector"), "skip tag contents listed");
+			h.assertTrue(cfg.text().contains("#simple_storage_remastered:inventory_connector_skip"), "skip tag listed");
+			h.assertTrue(cfg.text().contains("simple_storage_remastered:inventory_connector"), "skip tag contents listed");
 		})
 		.thenSucceed();
 	}
@@ -253,24 +253,24 @@ public class DoctorGameTests {
 		h.startSequence()
 		.thenWaitUntil(() -> h.assertValueEqual(c.getInventoryCount(), 2, "inventories"))
 		.thenExecute(() -> {
-			Run chestId = run(h, "obscuras_storage doctor block minecraft:chest");
+			Run chestId = run(h, "simple_storage_remastered doctor block minecraft:chest");
 			h.assertValueEqual(chestId.result(), DoctorScan.Verdict.JOINS.ordinal() + 1, "chest by id");
-			h.assertTrue(chestId.text().contains("chat.obscuras_storage.doctor.block.container"), "chest decided by its class: " + chestId.text());
-			h.assertValueEqual(run(h, "obscuras_storage doctor block minecraft:barrel").result(), DoctorScan.Verdict.JOINS.ordinal() + 1, "barrel by id");
+			h.assertTrue(chestId.text().contains("chat.simple_storage_remastered.doctor.block.container"), "chest decided by its class: " + chestId.text());
+			h.assertValueEqual(run(h, "simple_storage_remastered doctor block minecraft:barrel").result(), DoctorScan.Verdict.JOINS.ordinal() + 1, "barrel by id");
 			// By id no block entity is created: a block entity that is not a known vanilla container is unknown until placed
-			Run proxyId = run(h, "obscuras_storage doctor block obscuras_storage:inventory_proxy");
+			Run proxyId = run(h, "simple_storage_remastered doctor block simple_storage_remastered:inventory_proxy");
 			h.assertValueEqual(proxyId.result(), DoctorScan.Verdict.CHECK_PLACED.ordinal() + 1, "mod block entity by id");
-			h.assertTrue(proxyId.text().contains("chat.obscuras_storage.doctor.block.block_entity"), "block entity finding: " + proxyId.text());
-			h.assertValueEqual(run(h, "obscuras_storage doctor block minecraft:ender_chest").result(), DoctorScan.Verdict.CHECK_PLACED.ordinal() + 1, "vanilla non-container block entity by id");
-			h.assertValueEqual(run(h, "obscuras_storage doctor block obscuras_storage:storage_terminal").result(), DoctorScan.Verdict.NETWORK_BLOCK.ordinal() + 1, "terminal by id");
-			h.assertValueEqual(run(h, "obscuras_storage doctor block obscuras_storage:inventory_cable").result(), DoctorScan.Verdict.NETWORK_BLOCK.ordinal() + 1, "cable by id");
-			h.assertValueEqual(run(h, "obscuras_storage doctor block obscuras_storage:trim").result(), DoctorScan.Verdict.TRIM.ordinal() + 1, "trim by id");
-			Run table = run(h, "obscuras_storage doctor block at " + abs(h, TABLE));
+			h.assertTrue(proxyId.text().contains("chat.simple_storage_remastered.doctor.block.block_entity"), "block entity finding: " + proxyId.text());
+			h.assertValueEqual(run(h, "simple_storage_remastered doctor block minecraft:ender_chest").result(), DoctorScan.Verdict.CHECK_PLACED.ordinal() + 1, "vanilla non-container block entity by id");
+			h.assertValueEqual(run(h, "simple_storage_remastered doctor block simple_storage_remastered:storage_terminal").result(), DoctorScan.Verdict.NETWORK_BLOCK.ordinal() + 1, "terminal by id");
+			h.assertValueEqual(run(h, "simple_storage_remastered doctor block simple_storage_remastered:inventory_cable").result(), DoctorScan.Verdict.NETWORK_BLOCK.ordinal() + 1, "cable by id");
+			h.assertValueEqual(run(h, "simple_storage_remastered doctor block simple_storage_remastered:trim").result(), DoctorScan.Verdict.TRIM.ordinal() + 1, "trim by id");
+			Run table = run(h, "simple_storage_remastered doctor block at " + abs(h, TABLE));
 			h.assertValueEqual(table.result(), DoctorScan.Verdict.CANNOT_JOIN.ordinal() + 1, "placed enchanting table");
-			h.assertTrue(table.text().contains("chat.obscuras_storage.doctor.block.no_inventory"), "no inventory finding: " + table.text());
-			Run chest = run(h, "obscuras_storage doctor block at " + abs(h, REMOTE_CHEST));
+			h.assertTrue(table.text().contains("chat.simple_storage_remastered.doctor.block.no_inventory"), "no inventory finding: " + table.text());
+			Run chest = run(h, "simple_storage_remastered doctor block at " + abs(h, REMOTE_CHEST));
 			h.assertValueEqual(chest.result(), DoctorScan.Verdict.JOINS.ordinal() + 1, "placed chest");
-			h.assertTrue(chest.text().contains("chat.obscuras_storage.doctor.block.in_network") && chest.text().contains(bracket(h, CONNECTOR)), "network of the chest: " + chest.text());
+			h.assertTrue(chest.text().contains("chat.simple_storage_remastered.doctor.block.in_network") && chest.text().contains(bracket(h, CONNECTOR)), "network of the chest: " + chest.text());
 			DoctorScan.BlockCheck conn = DoctorScan.checkBlock(Content.connector.get(), null, null);
 			h.assertValueEqual(conn.verdict(), DoctorScan.Verdict.NETWORK_BLOCK, "connector");
 		})
@@ -299,14 +299,14 @@ public class DoctorGameTests {
 			h.assertValueEqual(r.details().overCap(), 1, "over cap");
 			h.assertTrue(r.details().skipped().stream().filter(s -> s.reason().equals(NetworkReport.Reasons.OVER_CAP)).count() == 1, "one skipped over cap: " + r.details().skipped());
 			h.assertTrue(r.details().hints().contains(NetworkReport.Hints.OVER_CAP), "over cap hint");
-			Run at = run(h, "obscuras_storage doctor at " + abs(h, conn));
-			h.assertTrue(at.text().contains("chat.obscuras_storage.doctor.at.cap> 2 1"), "cap line: " + at.text());
-			h.assertTrue(at.text().contains("chat.obscuras_storage.doctor.reason.over_cap"), "over cap reason: " + at.text());
+			Run at = run(h, "simple_storage_remastered doctor at " + abs(h, conn));
+			h.assertTrue(at.text().contains("chat.simple_storage_remastered.doctor.at.cap> 2 1"), "cap line: " + at.text());
+			h.assertTrue(at.text().contains("chat.simple_storage_remastered.doctor.reason.over_cap"), "over cap reason: " + at.text());
 			Config.get().doctorMaxInventories = before;
 		})
 		.thenWaitUntil(() -> h.assertValueEqual(c.getInventoryCount(), 3, "inventories after the cap was lifted"))
 		.thenExecute(() -> {
-			Run reset = run(h, "obscuras_storage doctor reset");
+			Run reset = run(h, "simple_storage_remastered doctor reset");
 			h.assertTrue(reset.result() >= 1, "reset clears at least this network");
 			h.assertValueEqual(c.getDoctorStats().samples(h.getLevel().getGameTime()), 0, "samples after reset");
 		})

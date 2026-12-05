@@ -19,9 +19,9 @@ import com.obscura.storage.util.ComponentJoiner;
 import com.obscura.storage.util.IDataReceiver;
 
 public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu> implements IDataReceiver {
-	private static final ResourceLocation gui = new ResourceLocation("obscuras_storage", "textures/gui/level_emitter.png");
+	private static final ResourceLocation gui = new ResourceLocation("simple_storage_remastered", "textures/gui/level_emitter.png");
 	private static ResourceLocation iconTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/" + id + ".png");
 	}
 
 	private GuiButton lessThanBtn, analogBtn;
@@ -54,7 +54,7 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 		clearWidgets();
 		amountBtns.clear();
 		super.init();
-		textF = new EditBox(font, leftPos + 70, topPos + 41, 89, font.lineHeight, Component.translatable("narrator.obscuras_storage.level_emitter_amount"));
+		textF = new EditBox(font, leftPos + 70, topPos + 41, 89, font.lineHeight, Component.translatable("narrator.simple_storage_remastered.level_emitter_amount"));
 		textF.setMaxLength(100);
 		textF.setBordered(false);
 		textF.setVisible(true);
@@ -79,7 +79,7 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 			send();
 		});
 		lessThanBtn.iconFactory = s -> s == 1 ? iconTex("less_than") : iconTex("greater_than");
-		lessThanBtn.tooltipFactory = s -> Tooltip.create(Arrays.stream(I18n.get("tooltip.obscuras_storage.lvlEm_lt_" + s).split("\\\\")).map(Component::literal).collect(ComponentJoiner.joining(Component.empty(), Component.literal("\n"))));
+		lessThanBtn.tooltipFactory = s -> Tooltip.create(Arrays.stream(I18n.get("tooltip.simple_storage_remastered.lvlEm_lt_" + s).split("\\\\")).map(Component::literal).collect(ComponentJoiner.joining(Component.empty(), Component.literal("\n"))));
 		lessThanBtn.setState(lt ? 1 : 0);
 		addRenderableWidget(lessThanBtn);
 		analogBtn = new GuiButton(leftPos - 18, topPos + 23, 0, b -> {
@@ -89,7 +89,7 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 		});
 		analogBtn.iconFactory = s -> s == 1 ? iconTex("emitter_analog") : iconTex("emitter_digital");
 		// The analog button explains the signal for the current comparison and amount
-		analogBtn.tooltipFactory = s -> s == 1 ? tooltip(lt ? "tooltip.obscuras_storage.level_emitter.mode_analog_less" : "tooltip.obscuras_storage.level_emitter.mode_analog_greater", count) : tooltip("tooltip.obscuras_storage.level_emitter.mode_digital");
+		analogBtn.tooltipFactory = s -> s == 1 ? tooltip(lt ? "tooltip.simple_storage_remastered.level_emitter.mode_analog_less" : "tooltip.simple_storage_remastered.level_emitter.mode_analog_greater", count) : tooltip("tooltip.simple_storage_remastered.level_emitter.mode_digital");
 		updateTooltips();
 		addRenderableWidget(analogBtn);
 		amountBtns.add(new AmountBtn( 20, 0,    1,  1, 20));

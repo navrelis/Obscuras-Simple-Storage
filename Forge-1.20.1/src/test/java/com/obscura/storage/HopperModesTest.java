@@ -115,7 +115,7 @@ public class HopperModesTest {
 	@DisplayName("Every mode has a translation in the English language file")
 	void modeTranslations() throws IOException {
 		JsonObject lang;
-		try (InputStream in = HopperModesTest.class.getResourceAsStream("/assets/obscuras_storage/lang/en_us.json");
+		try (InputStream in = HopperModesTest.class.getResourceAsStream("/assets/simple_storage_remastered/lang/en_us.json");
 				Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
 			assertNotNull(in);
 			lang = JsonParser.parseReader(r).getAsJsonObject();

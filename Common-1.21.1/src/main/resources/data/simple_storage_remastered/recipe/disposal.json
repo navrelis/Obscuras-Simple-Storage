@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PcP",
+    "KUK"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "c": {
+      "item": "simple_storage_remastered:inventory_cable"
+    },
+    "K": {
+      "item": "minecraft:cactus"
+    },
+    "U": {
+      "item": "minecraft:cauldron"
+    }
+  },
+  "result": {
+    "id": "simple_storage_remastered:disposal"
+  }
+}

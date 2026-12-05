@@ -46,7 +46,7 @@ public class TagItemFilterScreen extends AbstractFilteredScreen<TagItemFilterMen
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/deny")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/allow")).
 				build(s -> click(0, s)));
-		buttonAllowList.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.denyList")), Tooltip.create(Component.translatable("tooltip.obscuras_storage.allowList")));
+		buttonAllowList.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.denyList")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.allowList")));
 
 		itemTagList = addRenderableWidget(new ListHandler(leftPos + 28, topPos + 15));
 		itemTagList.setList(() -> itemTags);

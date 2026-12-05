@@ -485,7 +485,7 @@ public class TerminalSafetyGameTests implements FabricGameTest {
 			RecipeManager rm = h.getLevel().getRecipeManager();
 			List<RecipeHolder<?>> old = List.copyOf(rm.getRecipes());
 			List<RecipeHolder<?>> all = new ArrayList<>();
-			all.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("obscuras_storage_test", "sponges"), recipe));
+			all.add(new RecipeHolder<>(ResourceLocation.fromNamespaceAndPath("simple_storage_remastered_test", "sponges"), recipe));
 			all.addAll(old);
 			rm.replaceRecipes(all);
 			try {

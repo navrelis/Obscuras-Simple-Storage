@@ -23,6 +23,7 @@ import com.obscura.storage.inventory.IInventoryAccess;
 import com.obscura.storage.inventory.IInventoryAccess.IInventoryChangeTracker;
 import com.obscura.storage.inventory.InventorySlot;
 import com.obscura.storage.inventory.NetworkInventory;
+import com.obscura.storage.inventory.TargetExclusion;
 import com.obscura.storage.inventory.filter.GhostFilter;
 import com.obscura.storage.inventory.filter.ItemPredicate;
 import com.obscura.storage.item.IItemFilter;
@@ -323,6 +324,8 @@ public abstract class AbstractFilterBlockEntity extends PlatformBlockEntity impl
 	protected ItemStack extractBatch(IInventoryAccess source, IInventoryChangeTracker tt, FilterAmount amount) {
 		InventorySlot slot = takeResume();
 		ItemStack batch = ItemStack.EMPTY;
+		// Machines on a network source (a furnace a Cable Connector or Proxy faces) are never taken from
+		TargetExclusion machines = null;
 		int max = 1;
 		for (int visits = 0; ; visits++) {
 			if (visits >= MAX_SLOT_VISITS) {
@@ -331,6 +334,9 @@ public abstract class AbstractFilterBlockEntity extends PlatformBlockEntity impl
 			}
 			slot = tt.findSlotAfter(slot, filter, false, false);
 			if (slot == null)break;
+			// Worked out for the first candidate only: most attempts of an idle network find none
+			if (machines == null)machines = TargetExclusion.forFilterBlock(source, null, level);
+			if (machines.excludes(slot))continue;
 			ItemStack cur = slot.getStack();
 			if (cur.isEmpty() || !filter.test(cur))continue;
 			if (batch.isEmpty())max = FilterBlockLogic.batchSize(amount, cur.getMaxStackSize());
@@ -403,7 +409,7 @@ public abstract class AbstractFilterBlockEntity extends PlatformBlockEntity impl
 
 	@Override
 	public Component getDisplayName() {
-		return Component.translatable("menu.obscuras_storage." + getMenuKey());
+		return Component.translatable("menu.simple_storage_remastered." + getMenuKey());
 	}
 
 	public boolean stillValid(Player p_59619_) {

@@ -35,17 +35,17 @@ public class ConditionFilterItem extends Item implements IItemFilter {
 		StorageModClient.tooltip("condition_filter", tooltip);
 		ConditionFilterState c = ConditionFilterState.read(stack);
 		if (c.isEmpty()) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.condition_filter.none").withStyle(ChatFormatting.RED));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.condition_filter.none").withStyle(ChatFormatting.RED));
 			return;
 		}
 		Component req = names(c, ConditionFilterState.STATE_REQUIRED);
 		Component exc = names(c, ConditionFilterState.STATE_EXCLUDED);
 		if (req != null && exc != null) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.condition_filter.requires_excludes", req, exc).withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.condition_filter.requires_excludes", req, exc).withStyle(ChatFormatting.GRAY));
 		} else if (req != null) {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.condition_filter.requires", req).withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.condition_filter.requires", req).withStyle(ChatFormatting.GRAY));
 		} else {
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.condition_filter.excludes", exc).withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.condition_filter.excludes", exc).withStyle(ChatFormatting.GRAY));
 		}
 	}
 

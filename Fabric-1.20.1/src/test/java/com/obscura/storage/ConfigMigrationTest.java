@@ -152,4 +152,14 @@ public class ConfigMigrationTest {
 		assertEquals(16384, c.invConnectorMaxCables);
 		assertEquals(4, c.wirelessRange);
 	}
+
+	@Test
+	@DisplayName("notStorageBlocks: empty by default, read from the config file, missing key in an old file stays empty")
+	void notStorageBlocks() {
+		assertEquals(java.util.List.of(), new Config().notStorageBlocks);
+		Config c = new Gson().fromJson("{\"configVersion\":2,\"notStorageBlocks\":[\"minecraft:dropper\",\"mymod:crusher\"]}", Config.class);
+		assertEquals(java.util.List.of("minecraft:dropper", "mymod:crusher"), c.getNotStorageBlockIds());
+		Config old = new Gson().fromJson("{\"configVersion\":2,\"blockedMods\":[\"create\"]}", Config.class);
+		assertEquals(java.util.List.of(), old.notStorageBlocks);
+	}
 }

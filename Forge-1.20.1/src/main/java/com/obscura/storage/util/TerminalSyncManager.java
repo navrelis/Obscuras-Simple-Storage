@@ -95,7 +95,7 @@ public class TerminalSyncManager {
 		tag.put("display", d);
 		ListTag lore = new ListTag();
 		d.put("Lore", lore);
-		lore.add(StringTag.valueOf("{\"translate\":\"tooltip.obscuras_storage.nbt_overflow\",\"color\":\"red\"}"));
+		lore.add(StringTag.valueOf("{\"translate\":\"tooltip.simple_storage_remastered.nbt_overflow\",\"color\":\"red\"}"));
 		tag.putInt("uid", id);
 		buf.writeNbt(tag);
 	}

@@ -32,7 +32,7 @@ import com.obscura.storage.migration.LegacyIds;
 import com.obscura.storage.platform.LegacyRegistryAliases;
 
 /**
- * Worlds, configs and saved data written before v5.0.0 (mod id {@code toms_storage}) load in this
+ * Worlds, configs and saved data written by an older version (mod id {@code obscuras_storage} or {@code toms_storage}) load in this
  * version: registry aliases and the remapping of the missing ids of a world's registry id map, block
  * states, block entities, item stacks with old ids in their NBT, the block filter and Inventory Link saved
  * data, the removed Filtered Connector (still converts itself) and the config files.
@@ -50,10 +50,12 @@ public class MigrationGameTests {
 			int n = 0;
 			for (ResourceLocation id : Set.copyOf(reg.getKeys())) {
 				if (!id.getNamespace().equals(StorageMod.modid))continue;
-				ResourceLocation old = LegacyIds.old(id.getPath());
-				h.assertTrue(reg.getValue(old) == reg.getValue(id), reg.getRegistryName() + " " + old + ": ForgeRegistry#getValue");
-				h.assertTrue(reg.containsKey(old), reg.getRegistryName() + " " + old + ": alias");
-				h.assertFalse(reg.getKeys().contains(old), reg.getRegistryName() + " " + old + " is registered itself");
+				for (String ns : LegacyIds.OLD_NAMESPACES) {
+					ResourceLocation old = LegacyIds.old(ns, id.getPath());
+					h.assertTrue(reg.getValue(old) == reg.getValue(id), reg.getRegistryName() + " " + old + ": ForgeRegistry#getValue");
+					h.assertTrue(reg.containsKey(old), reg.getRegistryName() + " " + old + ": alias");
+					h.assertFalse(reg.getKeys().contains(old), reg.getRegistryName() + " " + old + " is registered itself");
+				}
 				n++;
 			}
 			h.assertTrue(n > 0, "no entries in " + reg.getRegistryName());
@@ -73,18 +75,22 @@ public class MigrationGameTests {
 		checkRemap(h, ForgeRegistries.Keys.ITEMS, ForgeRegistries.ITEMS, "item_filter", Content.itemFilter.get());
 		checkRemap(h, ForgeRegistries.Keys.BLOCK_ENTITY_TYPES, ForgeRegistries.BLOCK_ENTITY_TYPES, "filing_cabinet", Content.filingCabinetTile.get());
 		// Unknown old ids and other namespaces are left to Forge
-		h.assertTrue(LegacyRegistryAliases.remapTarget(ForgeRegistries.BLOCKS, LegacyIds.old("no_such_block")) == null, "unknown old id remapped");
+		for (String ns : LegacyIds.OLD_NAMESPACES)h.assertTrue(LegacyRegistryAliases.remapTarget(ForgeRegistries.BLOCKS, LegacyIds.old(ns, "no_such_block")) == null, ns + ": unknown old id remapped");
 		h.assertTrue(LegacyRegistryAliases.remapTarget(ForgeRegistries.BLOCKS, new ResourceLocation("minecraft", "storage_terminal")) == null, "other namespace remapped");
 		h.succeed();
 	}
 
+	/** One id map with the entry under both old namespaces (and another mod's): both old ones are remapped. */
 	private static <T> void checkRemap(GameTestHelper h, ResourceKey<? extends Registry<T>> key, IForgeRegistry<T> reg, String path, T expected) throws ReflectiveOperationException {
-		MissingMappingsEvent.Mapping<T> old = new MissingMappingsEvent.Mapping<>(reg, reg, LegacyIds.old(path), 12345);
+		MissingMappingsEvent.Mapping<T> obscura = new MissingMappingsEvent.Mapping<>(reg, reg, LegacyIds.old(LegacyIds.OBSCURA_NAMESPACE, path), 12345);
+		MissingMappingsEvent.Mapping<T> toms = new MissingMappingsEvent.Mapping<>(reg, reg, LegacyIds.old(LegacyIds.TOMS_NAMESPACE, path), 12347);
 		MissingMappingsEvent.Mapping<T> other = new MissingMappingsEvent.Mapping<>(reg, reg, new ResourceLocation("othermod", path), 12346);
-		MissingMappingsEvent event = new MissingMappingsEvent(key, reg, List.of(old, other));
+		MissingMappingsEvent event = new MissingMappingsEvent(key, reg, List.of(obscura, toms, other));
 		LegacyRegistryAliases.onMissingMappings(event);
-		GameTestUtil.eq(field(old, "action"), MissingMappingsEvent.Action.REMAP, path + " action");
-		h.assertTrue(field(old, "target") == expected, path + " remapped to " + field(old, "target"));
+		for (MissingMappingsEvent.Mapping<T> old : List.of(obscura, toms)) {
+			GameTestUtil.eq(field(old, "action"), MissingMappingsEvent.Action.REMAP, old.getKey() + " action");
+			h.assertTrue(field(old, "target") == expected, old.getKey() + " remapped to " + field(old, "target"));
+		}
 		GameTestUtil.eq(field(other, "action"), MissingMappingsEvent.Action.DEFAULT, "other namespace touched");
 	}
 
@@ -139,24 +145,55 @@ public class MigrationGameTests {
 
 	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
 	public void oldConfigFilesMove(GameTestHelper h) {
+		for (String ns : LegacyIds.OLD_NAMESPACES)checkConfigFilesMove(h, ns);
+		h.succeed();
+	}
+
+	private static void checkConfigFilesMove(GameTestHelper h, String ns) {
 		Path dir = null;
 		try {
 			dir = Files.createTempDirectory("obscura-config-migration");
 			String server = "configVersion = 0\nwirelessReach = 16\n";
 			String common = "blockedMods = [\"create\"]\n";
-			Files.writeString(dir.resolve("toms_storage-server.toml"), server, StandardCharsets.UTF_8);
-			Files.writeString(dir.resolve("toms_storage-common.toml"), common, StandardCharsets.UTF_8);
-			GameTestUtil.eq(LegacyConfigFiles.fileName(ModConfig.Type.SERVER), "obscuras_storage-server.toml", "server file name");
-			GameTestUtil.eq(LegacyConfigFiles.fileName(ModConfig.Type.COMMON), "obscuras_storage-common.toml", "common file name");
+			Files.writeString(dir.resolve(ns + "-server.toml"), server, StandardCharsets.UTF_8);
+			Files.writeString(dir.resolve(ns + "-common.toml"), common, StandardCharsets.UTF_8);
+			GameTestUtil.eq(LegacyConfigFiles.fileName(ModConfig.Type.SERVER), "simple_storage_remastered-server.toml", "server file name");
+			GameTestUtil.eq(LegacyConfigFiles.fileName(ModConfig.Type.COMMON), "simple_storage_remastered-common.toml", "common file name");
 			h.assertTrue(LegacyConfigFiles.migrateDir(dir), "nothing migrated");
-			GameTestUtil.eq(Files.readString(dir.resolve("obscuras_storage-server.toml")), server, "server config content");
-			GameTestUtil.eq(Files.readString(dir.resolve("obscuras_storage-common.toml")), common, "common config content");
-			h.assertTrue(Files.exists(dir.resolve("toms_storage-server.toml" + LegacyFiles.MIGRATED_SUFFIX)), "old server file not kept");
-			h.assertFalse(Files.exists(dir.resolve("toms_storage-server.toml")), "old server file still active");
+			GameTestUtil.eq(Files.readString(dir.resolve("simple_storage_remastered-server.toml")), server, "server config content");
+			GameTestUtil.eq(Files.readString(dir.resolve("simple_storage_remastered-common.toml")), common, "common config content");
+			h.assertTrue(Files.exists(dir.resolve(ns + "-server.toml" + LegacyFiles.MIGRATED_SUFFIX)), "old server file not kept");
+			h.assertFalse(Files.exists(dir.resolve(ns + "-server.toml")), "old server file still active");
 			// Runs once: an old file that shows up again never replaces the new one
-			Files.writeString(dir.resolve("toms_storage-server.toml"), "wirelessReach = 99\n", StandardCharsets.UTF_8);
+			Files.writeString(dir.resolve(ns + "-server.toml"), "wirelessReach = 99\n", StandardCharsets.UTF_8);
 			h.assertFalse(LegacyConfigFiles.migrateDir(dir), "migrated over an existing file");
-			GameTestUtil.eq(Files.readString(dir.resolve("obscuras_storage-server.toml")), server, "the new file was overwritten");
+			GameTestUtil.eq(Files.readString(dir.resolve("simple_storage_remastered-server.toml")), server, "the new file was overwritten");
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		} finally {
+			LegacyMigrationChecks.delete(dir);
+		}
+	}
+
+	/** Config files of both old ids (v4 files a v5 version already moved): the v5 files are used, the v4 ones stay untouched. */
+	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
+	public void newestOldConfigFileWins(GameTestHelper h) {
+		Path dir = null;
+		try {
+			dir = Files.createTempDirectory("obscura-config-migration-both");
+			Files.writeString(dir.resolve("obscuras_storage-server.toml"), "wirelessReach = 20\n", StandardCharsets.UTF_8);
+			Files.writeString(dir.resolve("toms_storage-server.toml"), "wirelessReach = 4\n", StandardCharsets.UTF_8);
+			h.assertTrue(LegacyConfigFiles.migrateDir(dir), "nothing migrated");
+			GameTestUtil.eq(Files.readString(dir.resolve("simple_storage_remastered-server.toml")), "wirelessReach = 20\n", "v5 config used");
+			GameTestUtil.eq(Files.readString(dir.resolve("toms_storage-server.toml")), "wirelessReach = 4\n", "v4 file untouched");
+			h.assertTrue(Files.exists(dir.resolve("obscuras_storage-server.toml" + LegacyFiles.MIGRATED_SUFFIX)), "v5 file not kept");
+
+			Path world = Files.createDirectory(dir.resolve("world"));
+			Files.writeString(world.resolve("obscuras_storage-server.toml"), "wirelessReach = 21\n", StandardCharsets.UTF_8);
+			Files.writeString(world.resolve("toms_storage-server.toml"), "wirelessReach = 5\n", StandardCharsets.UTF_8);
+			h.assertTrue(LegacyConfigFiles.migrateWorldDir(world, () -> {}), "world config not migrated");
+			GameTestUtil.eq(Files.readString(world.resolve("simple_storage_remastered-server.toml")), "wirelessReach = 21\n", "v5 world config used");
+			GameTestUtil.eq(Files.readString(world.resolve("toms_storage-server.toml")), "wirelessReach = 5\n", "v4 world file untouched");
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		} finally {
@@ -171,19 +208,24 @@ public class MigrationGameTests {
 	 */
 	@GameTest(template = GameTestUtil.EMPTY, timeoutTicks = 20)
 	public void oldWorldServerConfigMovesAfterForgeWroteDefaults(GameTestHelper h) {
+		for (String ns : LegacyIds.OLD_NAMESPACES)checkWorldServerConfig(h, ns);
+		h.succeed();
+	}
+
+	private static void checkWorldServerConfig(GameTestHelper h, String ns) {
 		Path dir = null;
 		try {
 			dir = Files.createTempDirectory("obscura-serverconfig-migration");
 			String old = "configVersion = 2\nwirelessReach = 99\n";
 			String generated = "configVersion = 2\nwirelessReach = 32\n";
-			Files.writeString(dir.resolve("toms_storage-server.toml"), old, StandardCharsets.UTF_8);
-			Files.writeString(dir.resolve("obscuras_storage-server.toml"), generated, StandardCharsets.UTF_8);
+			Files.writeString(dir.resolve(ns + "-server.toml"), old, StandardCharsets.UTF_8);
+			Files.writeString(dir.resolve("simple_storage_remastered-server.toml"), generated, StandardCharsets.UTF_8);
 			int[] unloads = {0};
 			h.assertTrue(LegacyConfigFiles.migrateWorldDir(dir, () -> unloads[0]++), "not migrated");
 			GameTestUtil.eq(unloads[0], 1, "server configs unloaded before the move");
-			GameTestUtil.eq(Files.readString(dir.resolve("obscuras_storage-server.toml")), old, "old values in use");
-			GameTestUtil.eq(Files.readString(dir.resolve("obscuras_storage-server.toml" + LegacyConfigFiles.GENERATED_SUFFIX)), generated, "generated file kept");
-			h.assertTrue(Files.exists(dir.resolve("toms_storage-server.toml" + LegacyFiles.MIGRATED_SUFFIX)), "old file not kept");
+			GameTestUtil.eq(Files.readString(dir.resolve("simple_storage_remastered-server.toml")), old, "old values in use");
+			GameTestUtil.eq(Files.readString(dir.resolve("simple_storage_remastered-server.toml" + LegacyConfigFiles.GENERATED_SUFFIX)), generated, "generated file kept");
+			h.assertTrue(Files.exists(dir.resolve(ns + "-server.toml" + LegacyFiles.MIGRATED_SUFFIX)), "old file not kept");
 			// Once: nothing to do the next time
 			h.assertFalse(LegacyConfigFiles.migrateWorldDir(dir, () -> unloads[0]++), "ran twice");
 			GameTestUtil.eq(unloads[0], 1, "configs unloaded without a reason");
@@ -192,6 +234,5 @@ public class MigrationGameTests {
 		} finally {
 			LegacyMigrationChecks.delete(dir);
 		}
-		h.succeed();
 	}
 }

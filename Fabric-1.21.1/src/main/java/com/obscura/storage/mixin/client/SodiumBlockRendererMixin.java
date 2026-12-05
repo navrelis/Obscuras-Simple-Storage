@@ -27,7 +27,7 @@ import com.obscura.storage.client.BakedPaintedModel;
 public abstract class SodiumBlockRendererMixin {
 	@Redirect(method = "getGeometry", remap = false, require = 0, at = @At(value = "INVOKE", remap = true,
 			target = "Lnet/minecraft/client/resources/model/BakedModel;getQuads(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;)Ljava/util/List;"))
-	private List<BakedQuad> obscuras_storage$paintedQuads(BakedModel model, BlockState state, Direction face,
+	private List<BakedQuad> simple_storage_remastered$paintedQuads(BakedModel model, BlockState state, Direction face,
 			RandomSource random, BlockRenderContext ctx, Direction faceArg) {
 		List<BakedQuad> quads = model.getQuads(state, face, random);
 		if (model instanceof BakedPaintedModel) {

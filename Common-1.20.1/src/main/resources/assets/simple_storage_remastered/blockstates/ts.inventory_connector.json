@@ -1,0 +1,5 @@
+{
+	"variants": {
+		"": { "model": "simple_storage_remastered:block/inventory_connector" }
+	}
+}

@@ -1,9 +1,9 @@
 {
   "type": "fabric",
-  "name": "obscuras_storage_fabric-1.21",
+  "name": "simple_storage_remastered_fabric-1.21",
   "mcVer": "1.21",
   "verId": "1.21",
-  "display": "Obscura's Simple Storage 1.21",
+  "display": "Simple Storage Remastered 1.21",
   "onGit": true,
   "subver": [
     "1.21",

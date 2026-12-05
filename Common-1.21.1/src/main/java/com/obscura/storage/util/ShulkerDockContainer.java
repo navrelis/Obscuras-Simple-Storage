@@ -111,7 +111,7 @@ public class ShulkerDockContainer implements Container, ITidyExempt {
 	/** Not used by the platforms; empties the slots like any container would. */
 	@Override
 	public void clearContent() {
-		clear();
+		clearDock();
 		setChanged();
 	}
 
@@ -128,7 +128,7 @@ public class ShulkerDockContainer implements Container, ITidyExempt {
 	}
 
 	/** Empties all slots without any notification (owner only, the box was taken out). */
-	public void clear() {
+	public void clearDock() {
 		for (int i = 0; i < SLOTS; i++)items.set(i, ItemStack.EMPTY);
 	}
 }

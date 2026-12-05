@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "up": "simple_storage_remastered:block/opencrate_top",
+        "down": "simple_storage_remastered:block/opencrate_bottom",
+        "north": "simple_storage_remastered:block/opencrate_side",
+         "east": "simple_storage_remastered:block/opencrate_side",
+        "south": "simple_storage_remastered:block/opencrate_side",
+         "west": "simple_storage_remastered:block/opencrate_side",
+        "particle": "simple_storage_remastered:block/opencrate_side"
+    }
+}

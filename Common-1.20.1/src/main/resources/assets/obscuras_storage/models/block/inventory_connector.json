@@ -1,6 +1,0 @@
-{
-	"parent": "block/cube_all",
-	"textures": {
-		"all": "obscuras_storage:block/inventory_connector"
-	}
-}

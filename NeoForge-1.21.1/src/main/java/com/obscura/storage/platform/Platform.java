@@ -66,7 +66,7 @@ public class Platform {
 	private static List<Item> tabItems = new ArrayList<>();
 	public static final DeferredHolder<CreativeModeTab, CreativeModeTab> STORAGE_MOD_TAB = TAB.register("tab", () ->
 	CreativeModeTab.builder()
-	.title(Component.translatable("itemGroup.obscuras_storage.tab"))
+	.title(Component.translatable("itemGroup.simple_storage_remastered.tab"))
 	.icon(() -> new ItemStack(Content.terminal.get()))
 	.displayItems((p, out) -> {
 		tabItems.forEach(out::accept);
@@ -86,6 +86,8 @@ public class Platform {
 	}
 
 	public static boolean vivecraft = ModList.get().isLoaded("vivecraft");
+	/** Open Parties and Claims, used only through compat/opac/OpacCompat. */
+	public static final boolean opac = ModList.get().isLoaded("openpartiesandclaims");
 	/** How this loader finds the item inventory of a block, named by the Network Doctor. */
 	public static final String INVENTORY_API = "NeoForge item handler capability (Capabilities.ItemHandler.BLOCK)";
 

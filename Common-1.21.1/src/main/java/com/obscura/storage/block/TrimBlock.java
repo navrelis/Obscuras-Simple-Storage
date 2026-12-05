@@ -25,7 +25,7 @@ public class TrimBlock extends Block implements IPaintable {
 	@Override
 	public void appendHoverText(ItemStack itemStack, TooltipContext tooltipContext, List<Component> tooltip,
 			TooltipFlag tooltipFlag) {
-		tooltip.add(Component.translatable("tooltip.obscuras_storage.paintable"));
+		tooltip.add(Component.translatable("tooltip.simple_storage_remastered.paintable"));
 		ClientUtil.tooltip("trim", tooltip);
 	}
 

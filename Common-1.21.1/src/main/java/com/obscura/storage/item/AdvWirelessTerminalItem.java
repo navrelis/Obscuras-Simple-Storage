@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import com.obscura.storage.Config;
 import com.obscura.storage.Content;
+import com.obscura.storage.compat.opac.OpacCompat;
 import com.obscura.storage.StorageTags;
 import com.obscura.storage.block.entity.StorageTerminalBlockEntity;
 import com.obscura.storage.client.ClientUtil;
@@ -60,14 +61,14 @@ public class AdvWirelessTerminalItem extends Item implements WirelessTerminal {
 			int y = pos.pos().getY();
 			int z = pos.pos().getZ();
 			String dim = pos.dim().location().toString();
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.adv_wireless_terminal.bound", x, y, z, dim));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.adv_wireless_terminal.bound", x, y, z, dim));
 		}
-		tooltip.add(Component.translatable("tooltip.obscuras_storage.adv_wireless_terminal.keybind", Component.translatable("tooltip.obscuras_storage.adv_wireless_terminal.keybind.outline", Component.keybind("key.obscuras_storage.open_terminal")).withStyle(ChatFormatting.GREEN)));
+		tooltip.add(Component.translatable("tooltip.simple_storage_remastered.adv_wireless_terminal.keybind", Component.translatable("tooltip.simple_storage_remastered.adv_wireless_terminal.keybind.outline", Component.keybind("key.simple_storage_remastered.open_terminal")).withStyle(ChatFormatting.GREEN)));
 		if (Config.get().restockEnabled) {
 			boolean on = isRestockOn(stack);
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.adv_wireless_terminal.restock",
-					Component.translatable(on ? "tooltip.obscuras_storage.restock.on" : "tooltip.obscuras_storage.restock.off").withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY)));
-			tooltip.add(Component.translatable("tooltip.obscuras_storage.adv_wireless_terminal.restock_keybind", Component.translatable("tooltip.obscuras_storage.adv_wireless_terminal.keybind.outline", Component.keybind("key.obscuras_storage.toggle_restock")).withStyle(ChatFormatting.GREEN)));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.adv_wireless_terminal.restock",
+					Component.translatable(on ? "tooltip.simple_storage_remastered.restock.on" : "tooltip.simple_storage_remastered.restock.off").withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY)));
+			tooltip.add(Component.translatable("tooltip.simple_storage_remastered.adv_wireless_terminal.restock_keybind", Component.translatable("tooltip.simple_storage_remastered.adv_wireless_terminal.keybind.outline", Component.keybind("key.simple_storage_remastered.toggle_restock")).withStyle(ChatFormatting.GREEN)));
 		}
 	}
 
@@ -103,9 +104,12 @@ public class AdvWirelessTerminalItem extends Item implements WirelessTerminal {
 				BlockState state = c.getLevel().getBlockState(pos);
 				if(state.is(StorageTags.REMOTE_ACTIVATE)) {
 					ItemStack stack = c.getItemInHand();
+					// Not to a terminal in an Open Parties and Claims claim the player may not use
+					if(c.getPlayer() != null && !OpacCompat.checkInteract(c.getPlayer(), c.getLevel(), pos, stack))
+						return InteractionResult.FAIL;
 					stack.applyComponents(DataComponentPatch.builder().set(Content.boundPosComponent.get(), new WorldPos(c.getLevel().dimension(), pos)).build());
 					if(c.getPlayer() != null)
-						c.getPlayer().displayClientMessage(Component.translatable("chat.obscuras_storage.terminal_bound"), true);
+						c.getPlayer().displayClientMessage(Component.translatable("chat.simple_storage_remastered.terminal_bound"), true);
 					return InteractionResult.SUCCESS;
 				}
 			} else

@@ -131,7 +131,7 @@ public class InventoryConfiguratorItem extends Item implements ILeftClickListene
 								level.blockEntityChanged(bound);
 								conf.massSelectEnd(filter.getConnectedBlocks());
 							} else {
-								player.displayClientMessage(Component.translatable("chat.obscuras_storage.area_too_big"), true);
+								player.displayClientMessage(Component.translatable("chat.simple_storage_remastered.area_too_big"), true);
 								conf.massSelectEnd();
 							}
 						} else {
@@ -178,7 +178,7 @@ public class InventoryConfiguratorItem extends Item implements ILeftClickListene
 		}
 
 		if (rightClick) {
-			player.displayClientMessage(Component.translatable("tooltip.obscuras_storage.inventory_configurator.selection"), true);
+			player.displayClientMessage(Component.translatable("tooltip.simple_storage_remastered.inventory_configurator.selection"), true);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -194,6 +194,6 @@ public class InventoryConfiguratorItem extends Item implements ILeftClickListene
 		}
 		final Component title = blockName;
 		player.openMenu(new SimpleMenuProvider((id, inv, pl) -> new InventoryConfiguratorMenu(id, inv, pos, filter, hand),
-				Component.translatable("menu.obscuras_storage.inventory_configurator", title)));
+				Component.translatable("menu.simple_storage_remastered.inventory_configurator", title)));
 	}
 }

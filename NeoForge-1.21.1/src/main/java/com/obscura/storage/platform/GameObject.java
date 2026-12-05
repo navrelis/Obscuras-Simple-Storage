@@ -51,7 +51,8 @@ public class GameObject<T> {
 	}
 
 	/**
-	 * Worlds saved before v5.0.0 name every entry {@code toms_storage:<name>}. NeoForge resolves a
+	 * Worlds saved by an older version name every entry {@code obscuras_storage:<name>} (v5.x) or
+	 * {@code toms_storage:<name>} (before v5.0.0). NeoForge resolves a
 	 * registry alias in every by-name lookup (Registry#get, getHolder, the byNameCodec and
 	 * holderByNameCodec used for chunk palettes, item stacks, data component patches, block entity ids
 	 * and data attachment keys) when the old name itself is not registered, so old worlds load the new
@@ -60,12 +61,16 @@ public class GameObject<T> {
 	 * construction.
 	 */
 	public static void addLegacyAlias(DeferredRegister<?> register, String name) {
-		register.addAlias(LegacyIds.old(name), ResourceLocation.fromNamespaceAndPath(register.getNamespace(), name));
-		// Entries the 1.20.1 builds registered under another path (inventory_proxy -> inv_proxy), both namespaces
 		ResourceLocation current = ResourceLocation.fromNamespaceAndPath(register.getNamespace(), name);
+		for (String ns : LegacyIds.OLD_NAMESPACES) {
+			register.addAlias(LegacyIds.old(ns, name), current);
+		}
+		// Entries the 1.20.1 builds registered under another path (inventory_proxy -> inv_proxy), every namespace
 		for (String old : LegacyIds.renamedFrom(register.getRegistryKey(), name)) {
 			register.addAlias(ResourceLocation.fromNamespaceAndPath(register.getNamespace(), old), current);
-			register.addAlias(LegacyIds.old(old), current);
+			for (String ns : LegacyIds.OLD_NAMESPACES) {
+				register.addAlias(LegacyIds.old(ns, old), current);
+			}
 		}
 	}
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+  	{
+  		"item": "simple_storage_remastered:item_filter"
+  	},
+  	{
+  		"item": "minecraft:comparator"
+  	},
+  	{
+  		"item": "minecraft:name_tag"
+  	}
+  ],
+  "result": {
+    "item": "simple_storage_remastered:tag_item_filter",
+    "count": 1
+  }
+}

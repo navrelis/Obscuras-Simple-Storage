@@ -40,7 +40,7 @@ public class NetworkHandler {
 	 * channels were in another namespace) is refused when connecting, with NeoForge's channel mismatch
 	 * screen.
 	 */
-	public static final String PROTOCOL_VERSION = "obscuras_storage-5";
+	public static final String PROTOCOL_VERSION = "simple_storage_remastered-5";
 
 	@SubscribeEvent
 	public static void onPayloadRegister(RegisterPayloadHandlersEvent event) {

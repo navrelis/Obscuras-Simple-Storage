@@ -12,8 +12,8 @@ import com.obscura.storage.migration.LegacyIds;
 
 /**
  * Fabric counterpart of Forge's registry aliases (Fabric API for 1.20.1 has no alias API): a by-name
- * lookup of a missing {@code toms_storage:<path>} id in one of the registries this mod registers into
- * resolves to {@code obscuras_storage:<path>}. Applied by {@code MappedRegistryMixin}.
+ * lookup of a missing {@code obscuras_storage:<path>} or {@code toms_storage:<path>} id in one of the registries this mod registers into
+ * resolves to {@code simple_storage_remastered:<path>}. Applied by {@code MappedRegistryMixin}.
  *
  * <p>Rules, same as Forge's aliases:
  * <ul>

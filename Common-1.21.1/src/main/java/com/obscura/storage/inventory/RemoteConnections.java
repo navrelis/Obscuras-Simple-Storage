@@ -16,6 +16,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelResource;
 
+import com.obscura.storage.compat.opac.OpacCompat;
 import com.obscura.storage.components.WorldPos;
 import com.obscura.storage.migration.LegacyFiles;
 import com.obscura.storage.migration.LegacyIds;
@@ -34,11 +36,15 @@ public class RemoteConnections extends SavedData {
 	public static final String CHANNEL_ID = "id";
 	public static final String OWNER_ID = "owner";
 	public static final String PUBLIC_TAG = "public";
+	/** Since v6.0.0; older saves only have {@link #PUBLIC_TAG}, which is still written for them. */
+	public static final String VISIBILITY_TAG = "visibility";
 	public static final String DISPLAY_NAME = "name";
-	/** Saved data name, stored as {@code <world>/data/obscuras_storage_rc.dat}. */
-	public static final String ID = "obscuras_storage_rc";
-	/** Name used before v5.0.0, see {@link #migrateLegacyFile}. */
-	public static final String LEGACY_ID = LegacyIds.OLD_NAMESPACE + "_rc";
+	/** Saved data name, stored as {@code <world>/data/simple_storage_remastered_rc.dat}. */
+	public static final String ID = "simple_storage_remastered_rc";
+	/** Name an old mod id ({@link LegacyIds#OLD_NAMESPACES}) used, see {@link #migrateLegacyFile}. */
+	public static String legacyId(String namespace) {
+		return namespace + "_rc";
+	}
 	private static final SavedData.Factory<RemoteConnections> FACTORY = new SavedData.Factory<>(RemoteConnections::new, RemoteConnections::new, DataFixTypes.LEVEL);
 	public static final String OWNER_NAME = "owner_name";
 	private Map<UUID, Channel> connections = new HashMap<>();
@@ -78,14 +84,15 @@ public class RemoteConnections extends SavedData {
 	}
 
 	/**
-	 * Inventory Link channels saved by a version before v5.0.0 live in {@code toms_storage_rc.dat}. The
-	 * file content never changed (UUIDs, names and flags only), so it is moved to the new name once.
+	 * Inventory Link channels saved by v5.x live in {@code obscuras_storage_rc.dat}, before v5.0.0 in
+	 * {@code toms_storage_rc.dat}. The file content never changed (UUIDs, names and flags only), so the
+	 * newest old file is moved to the new name once.
 	 *
 	 * @param dataDir the overworld's saved data directory ({@code <world>/data})
 	 * @return whether an old file was moved
 	 */
 	public static boolean migrateLegacyFile(Path dataDir) {
-		return LegacyFiles.migrate(dataDir.resolve(LEGACY_ID + ".dat"), dataDir.resolve(ID + ".dat"));
+		return LegacyFiles.migrateNewest(dataDir, ns -> legacyId(ns) + ".dat", dataDir.resolve(ID + ".dat"));
 	}
 
 	@Override
@@ -105,18 +112,24 @@ public class RemoteConnections extends SavedData {
 		public Set<WorldPos> connectors = new HashSet<>();
 		public UUID owner;
 		public String ownerName;
-		public boolean publicChannel;
+		public ChannelVisibility visibility;
 		public String displayName;
 
-		public Channel(UUID owner, String ownerName, boolean publicChannel, String displayName) {
+		public Channel(UUID owner, String ownerName, ChannelVisibility visibility, String displayName) {
 			this.owner = owner;
 			this.ownerName = ownerName;
-			this.publicChannel = publicChannel;
+			this.visibility = visibility;
 			this.displayName = displayName;
 		}
 
 		private Channel(CompoundTag t) {
-			this(t.getUUID(OWNER_ID), t.getString(OWNER_NAME), t.getBoolean(PUBLIC_TAG), t.getString(DISPLAY_NAME));
+			this(t.getUUID(OWNER_ID), t.getString(OWNER_NAME), readVisibility(t), t.getString(DISPLAY_NAME));
+		}
+
+		/** Saves before v6.0.0 only have the public flag: true is public, false private. */
+		static ChannelVisibility readVisibility(CompoundTag t) {
+			if (t.contains(VISIBILITY_TAG, Tag.TAG_BYTE))return ChannelVisibility.byId(t.getByte(VISIBILITY_TAG));
+			return t.getBoolean(PUBLIC_TAG) ? ChannelVisibility.PUBLIC : ChannelVisibility.PRIVATE;
 		}
 
 		public void register(ServerLevel world, BlockPos blockPos) {
@@ -146,13 +159,20 @@ public class RemoteConnections extends SavedData {
 
 		public void save(CompoundTag t) {
 			t.putUUID(OWNER_ID, owner);
-			t.putBoolean(PUBLIC_TAG, publicChannel);
+			t.putByte(VISIBILITY_TAG, (byte) visibility.ordinal());
+			// Read by older versions: a party channel stays closed there
+			t.putBoolean(PUBLIC_TAG, visibility == ChannelVisibility.PUBLIC);
 			t.putString(DISPLAY_NAME, displayName);
 			t.putString(OWNER_NAME, ownerName);
 		}
 
 		public boolean canAccess(Player player) {
-			return publicChannel || owner.equals(player.getUUID());
+			return canAccess(player.getServer(), player.getUUID());
+		}
+
+		/** Whether the player may see and use this channel, see {@link ChannelVisibility#allows}. */
+		public boolean canAccess(MinecraftServer server, UUID player) {
+			return visibility.allows(owner, player, (a, b) -> OpacCompat.sameParty(server, a, b));
 		}
 	}
 
@@ -160,7 +180,7 @@ public class RemoteConnections extends SavedData {
 		return connections.get(connection);
 	}
 
-	public UUID makeChannel(String name, boolean isPublic, Player owner) {
+	public UUID makeChannel(String name, ChannelVisibility visibility, Player owner) {
 		UUID playerId = owner.getGameProfile().getId();
 		Set<UUID> owned = ownerToChannels.getOrDefault(playerId, Set.of());
 		if (owned.size() >= 20) return null;
@@ -172,7 +192,7 @@ public class RemoteConnections extends SavedData {
 		// follows Character.isWhitespace, which deliberately excludes U+00A0, so a name made only of
 		// non-breaking spaces would otherwise pass and render as an empty channel label.
 		if(name.replaceAll("\\p{Z}", "").isBlank() || name.length() > 50)name = "Channel " + System.currentTimeMillis();
-		connections.put(id, new Channel(owner.getGameProfile().getId(), owner.getGameProfile().getName(), isPublic, name));
+		connections.put(id, new Channel(owner.getGameProfile().getId(), owner.getGameProfile().getName(), visibility, name));
 		ownerToChannels.computeIfAbsent(playerId, k -> new HashSet<>()).add(id);
 		setDirty();
 		return id;
@@ -191,10 +211,10 @@ public class RemoteConnections extends SavedData {
 		}
 	}
 
-	public void editChannel(UUID id, boolean pub, UUID player) {
+	public void editChannel(UUID id, ChannelVisibility visibility, UUID player) {
 		Channel c = connections.get(id);
 		if(c != null && c.owner.equals(player)) {
-			c.publicChannel = pub;
+			c.visibility = visibility;
 			setDirty();
 		}
 	}
@@ -207,8 +227,6 @@ public class RemoteConnections extends SavedData {
 	}
 
 	public Stream<Entry<UUID, Channel>> streamChannels(Player player) {
-		UUID playerId = player.getUUID();
-		Set<UUID> ownedIds = ownerToChannels.getOrDefault(playerId, Set.of());
-		return connections.entrySet().stream().filter(c -> ownedIds.contains(c.getKey()) || c.getValue().publicChannel);
+		return connections.entrySet().stream().filter(c -> c.getValue().canAccess(player));
 	}
 }

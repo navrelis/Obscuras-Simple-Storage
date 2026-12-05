@@ -24,17 +24,17 @@ public class ItemFilterScreen extends AbstractFilteredScreen<ItemFilterMenu> {
 			click(1, buttonAllowList.getState() != 1);
 		}));
 		buttonAllowList.iconFactory = s -> s == 1 ? iconTex("allow") : iconTex("deny");
-		buttonAllowList.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.allowList_" + s));
+		buttonAllowList.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.allowList_" + s));
 
 		buttonMatchNBT = addRenderableWidget(new GuiButton(leftPos - 18, topPos + 5 + 18, 1, b -> {
 			click(0, buttonMatchNBT.getState() != 1);
 		}));
 		buttonMatchNBT.iconFactory = s -> s == 1 ? iconTex("match_tag_on") : iconTex("match_tag_off");
-		buttonMatchNBT.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.matchNBT_" + s));
+		buttonMatchNBT.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.matchNBT_" + s));
 	}
 
 	private static ResourceLocation iconTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/" + id + ".png");
 	}
 
 

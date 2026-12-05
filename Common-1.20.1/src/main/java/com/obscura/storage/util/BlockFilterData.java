@@ -18,7 +18,6 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 
 import com.obscura.storage.StorageMod;
 
-import com.obscura.storage.migration.LegacyIds;
 import com.obscura.storage.migration.LegacySavedData;
 import com.obscura.storage.platform.SavedDataFactory;
 
@@ -27,14 +26,16 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 public class BlockFilterData extends SavedData {
 	/**
-	 * Saved data name, stored as {@code <world>/data/obscuras_storage_block_filters.dat}. The Inventory
+	 * Saved data name, stored as {@code <world>/data/simple_storage_remastered_block_filters.dat}. The Inventory
 	 * Configurator settings of every block (also vanilla and other mods' blocks) live here, not in the
 	 * block entities, on both loaders.
 	 */
-	public static final String ID = "obscuras_storage_block_filters";
-	/** Name used before v5.0.0, see {@link #migrateLegacyFile}. */
-	public static final String LEGACY_ID = LegacyIds.OLD_NAMESPACE + "_block_filters";
-	private static final LegacySavedData LEGACY = new LegacySavedData(LEGACY_ID, ID);
+	public static final String ID = "simple_storage_remastered_block_filters";
+	/** Name used by the old mod id {@code namespace} (v5.x, before v5.0.0 toms_storage), see {@link #migrateLegacyFile}. */
+	public static String legacyId(String namespace) {
+		return namespace + "_block_filters";
+	}
+	private static final LegacySavedData LEGACY = new LegacySavedData("_block_filters", ID);
 	private static final String LIST_TAG = "filters";
 	private static final SavedDataFactory<BlockFilterData> FACTORY = new SavedDataFactory<>(BlockFilterData::new, BlockFilterData::new, ID);
 
@@ -63,7 +64,7 @@ public class BlockFilterData extends SavedData {
 	}
 
 	/**
-	 * Block filters saved by a version before v5.0.0 live in {@code toms_storage_block_filters.dat}. The
+	 * Block filters saved by an older version live in {@code obscuras_storage_block_filters.dat} (v5.x) or {@code toms_storage_block_filters.dat}; the newest one is used. The
 	 * file content never changed (dimension, position and the filter settings; item stacks inside are
 	 * read by id, which resolves the old ids), so it is moved to the new name once.
 	 *

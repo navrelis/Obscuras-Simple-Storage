@@ -324,6 +324,8 @@ public final class FilterBlockAccess {
 		private final FilterAmount amount;
 		private ItemStack batch = ItemStack.EMPTY;
 		private int max = 1;
+		/** Machines on a network source (a furnace a Cable Connector or Proxy faces) are never taken from. */
+		private TargetExclusion machines;
 
 		Batch(GhostFilter filter, FilterAmount amount) {
 			this.filter = filter;
@@ -341,6 +343,9 @@ public final class FilterBlockAccess {
 				if (!sameType(batch, cur))return true;
 				want = max - batch.getCount();
 			}
+			// Worked out for the first candidate only: most attempts of an idle network find none
+			if (machines == null)machines = TargetExclusion.forFilterBlock(storage, null, level, null);
+			if (machines.excludes(owner, part, dim))return true;
 			// A copy: a slot may hand out its live stack, which changes when it is extracted from
 			ItemStack ref = cur.copyWithCount(1);
 			ItemStack ex = h.extractItem(slot, want, false);
@@ -373,11 +378,27 @@ public final class FilterBlockAccess {
 	 * see {@link TargetExclusion}. An item type the target has no room for is passed over, the next
 	 * matching one is tried.
 	 *
+	 * @param room most items the target may get (Keep N), {@link Integer#MAX_VALUE} for no limit
 	 * @return the number of items that arrived in the target
 	 */
-	public int moveTo(FilterBlockAccess target, GhostFilter filter, FilterAmount amount) {
+	public int moveTo(FilterBlockAccess target, GhostFilter filter, FilterAmount amount, int room) {
 		refused = false;
-		Move m = new Move(target, filter, amount);
+		return transfer(new Move(target, filter, amount, room, false));
+	}
+
+	/**
+	 * Extractor: moves matching items like {@link #moveTo}, from this storage (the block in front) into
+	 * the network {@code target}. Every slot here may be taken from; the items never go into a member of
+	 * the network that is this block or a machine, see {@link TargetExclusion#forFilterBlock}.
+	 *
+	 * @return the number of items that arrived in the target
+	 */
+	public int extractTo(FilterBlockAccess target, GhostFilter filter, FilterAmount amount) {
+		refused = false;
+		return transfer(new Move(target, filter, amount, Integer.MAX_VALUE, true));
+	}
+
+	private int transfer(Move m) {
 		walk(m);
 		m.returnStrays();
 		return m.moved;
@@ -391,12 +412,17 @@ public final class FilterBlockAccess {
 		private ItemStack type = ItemStack.EMPTY;
 		/** Item types the target took nothing of in this attempt, not offered to it again. */
 		private List<ItemStack> full;
+		private final int room;
+		/** {@link #extractTo}: every slot may be taken from, the exclusion names destinations instead. */
+		private final boolean extracting;
 		private int max = 1, moved;
 
-		Move(FilterBlockAccess target, GhostFilter filter, FilterAmount amount) {
+		Move(FilterBlockAccess target, GhostFilter filter, FilterAmount amount, int room, boolean extracting) {
 			this.target = target;
 			this.filter = filter;
 			this.amount = amount;
+			this.room = room;
+			this.extracting = extracting;
 		}
 
 		@Override
@@ -409,11 +435,11 @@ public final class FilterBlockAccess {
 			}
 			// Worked out for the first candidate only: most attempts of an idle network find none
 			if (exclusion == null) {
-				exclusion = exclusion(target);
+				exclusion = extracting ? TargetExclusion.forFilterBlock(target.storage, storage, level, pos) : exclusion(target);
 				if (exclusion.isAll())return false;
 			}
-			if (exclusion.excludes(owner, part, dim) || exclusion.excludes(cur))return true;
-			int want = !type.isEmpty() ? max - moved : FilterBlockLogic.batchSize(amount, cur.getMaxStackSize());
+			if (!extracting && (exclusion.excludes(owner, part, dim) || exclusion.excludes(cur)))return true;
+			int want = !type.isEmpty() ? max - moved : Math.min(room, FilterBlockLogic.batchSize(amount, cur.getMaxStackSize()));
 			// A copy: a slot may hand out its live stack, which changes when items are moved out of it
 			ItemStack ref = cur.copyWithCount(1);
 			int n = move(h, slot, ref, Math.min(want, cur.getCount()));
@@ -452,7 +478,8 @@ public final class FilterBlockAccess {
 		private int move(IItemHandler h, int slot, ItemStack ref, int want) {
 			ItemStack sim = h.extractItem(slot, want, true);
 			if (sim.isEmpty() || !sameType(sim, ref))return 0;
-			int can = sim.getCount() - ItemHandlers.insert(target.storage, sim, true).getCount();
+			TargetExclusion dest = extracting ? exclusion : null;
+			int can = sim.getCount() - target.insert(sim, dest, true).getCount();
 			if (can <= 0)return NO_ROOM;
 			ItemStack ex = h.extractItem(slot, can, false);
 			if (ex.isEmpty())return 0;
@@ -461,13 +488,46 @@ public final class FilterBlockAccess {
 				return 0;
 			}
 			int n = ex.getCount();
-			ItemStack rest = ItemHandlers.insert(target.storage, ex, false);
+			ItemStack rest = target.insert(ex, dest, false);
 			if (!rest.isEmpty()) {
 				n -= rest.getCount();
 				putBack(h, slot, rest);
 			}
 			return n;
 		}
+	}
+
+	/**
+	 * Keep N: the filter-matching items in this storage, counted up to {@code limit} within
+	 * {@link FilterBlockLogic#MAX_SLOT_VISITS} matching slots.
+	 */
+	public long count(GhostFilter filter, long limit) {
+		long[] n = {0};
+		int[] visits = {0};
+		walk(new SlotVisitor() {
+			@Override
+			boolean visit(MergedStorage owner, IItemHandler part, ResourceKey<Level> dim, IItemHandler h, int slot, ItemStack stack) {
+				if (!filter.test(stack))return true;
+				n[0] += stack.getCount();
+				return n[0] < limit && ++visits[0] < FilterBlockLogic.MAX_SLOT_VISITS;
+			}
+		});
+		return n[0];
+	}
+
+	/** Inserts into the resolved storage like {@link ItemHandlers#insert}; a network never into a member {@code dest} excludes (null: none). */
+	private ItemStack insert(ItemStack stack, TargetExclusion dest, boolean simulate) {
+		if (dest == null || !(storage instanceof MergedStorage m))return ItemHandlers.insert(storage, stack, simulate);
+		if (!m.enter())return stack;
+		try {
+			for (int i = 0; i < m.parts.size() && !stack.isEmpty(); i++) {
+				IItemHandler p = m.parts.get(i);
+				if (!dest.excludes(m, p, level.dimension()))stack = ItemHandlers.insert(p, stack, simulate);
+			}
+		} finally {
+			m.exit();
+		}
+		return stack;
 	}
 
 	/** Whether the last {@link #moveTo} found matching items the target had no room for. */
@@ -477,7 +537,7 @@ public final class FilterBlockAccess {
 
 	/** Which slots of this resolved storage lie in the resolved {@code target}. */
 	public TargetExclusion exclusion(FilterBlockAccess target) {
-		return TargetExclusion.of(storage, target.storage, target.level, target.pos);
+		return TargetExclusion.forFilterBlock(storage, target.storage, target.level, target.pos);
 	}
 
 	/** For tests and diagnostics: the stocked slots of this storage {inside the target, outside it}. */

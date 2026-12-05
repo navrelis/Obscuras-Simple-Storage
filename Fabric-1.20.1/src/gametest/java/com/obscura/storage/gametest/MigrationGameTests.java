@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 import com.obscura.storage.Content;
 
 /**
- * Worlds and saved data written before v5.0.0 (mod id {@code toms_storage}) load in this version:
+ * Worlds and saved data written by an older version (mod id {@code obscuras_storage} or {@code toms_storage}) load in this version:
  * registry aliases (MappedRegistryMixin, also for the holder lookups), block states, block entities, item
  * stacks with old ids in their NBT, the block filter and Inventory Link saved data, and the removed
  * Filtered Connector, which still converts itself.

@@ -27,16 +27,16 @@ public class TerminalSearchModeButton extends IconButton {
 	private static OnPress handleClick(PopupMenuManager menu, boolean canSync, Runnable sendUpdate) {
 		return b0 -> {
 			TerminalSearchModeButton b = (TerminalSearchModeButton) b0;
-			String sh = IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.obscuras_storage.recipe_book"));
+			String sh = IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.simple_storage_remastered.recipe_book"));
 			menu.open(b.getX() + 16, b.getY() + 16,
 					new ButtonElement(
-							() -> Component.translatable("tooltip.obscuras_storage.opt.search_auto", (b.searchType & 1) != 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO),
+							() -> Component.translatable("tooltip.simple_storage_remastered.opt.search_auto", (b.searchType & 1) != 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO),
 							() -> {
 								b.flipBit(1);
 								sendUpdate.run();
 							}),
 					new ButtonElement(
-							() -> Component.translatable("tooltip.obscuras_storage.opt.search_keep", (b.searchType & 2) != 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO),
+							() -> Component.translatable("tooltip.simple_storage_remastered.opt.search_keep", (b.searchType & 2) != 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO),
 							() -> {
 								b.flipBit(2);
 								sendUpdate.run();
@@ -44,8 +44,8 @@ public class TerminalSearchModeButton extends IconButton {
 					new ButtonElement(
 							() -> {
 								return canSync ?
-										Component.translatable("tooltip.obscuras_storage.opt.search_sync", sh, (b.searchType & 4) != 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO) :
-											Component.literal("").append(Component.translatable("tooltip.obscuras_storage.opt.search_sync", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
+										Component.translatable("tooltip.simple_storage_remastered.opt.search_sync", sh, (b.searchType & 4) != 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO) :
+											Component.literal("").append(Component.translatable("tooltip.simple_storage_remastered.opt.search_sync", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
 							},
 							() -> {
 								b.flipBit(4);
@@ -54,8 +54,8 @@ public class TerminalSearchModeButton extends IconButton {
 					new ButtonElement(
 							() -> {
 								return canSync ?
-										Component.translatable("tooltip.obscuras_storage.opt.search_smart", sh, (b.searchType & 8) == 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO) :
-											Component.literal("").append(Component.translatable("tooltip.obscuras_storage.opt.search_smart", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
+										Component.translatable("tooltip.simple_storage_remastered.opt.search_smart", sh, (b.searchType & 8) == 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO) :
+											Component.literal("").append(Component.translatable("tooltip.simple_storage_remastered.opt.search_smart", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
 							},
 							() -> {
 								b.flipBit(8);
@@ -86,11 +86,11 @@ public class TerminalSearchModeButton extends IconButton {
 
 	public void setSearchType(int searchType) {
 		if (this.searchType != searchType) {
-			StringBuilder sb = new StringBuilder("tooltip.obscuras_storage.search");
+			StringBuilder sb = new StringBuilder("tooltip.simple_storage_remastered.search");
 			if((searchType & 1) > 0)sb.append("_auto");
 			if((searchType & 2) > 0)sb.append("_keep");
 			if((searchType & 4) > 0)sb.append("_sync");
-			setTooltip(Tooltip.create(Component.translatable(sb.toString(), IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.obscuras_storage.recipe_book")))));
+			setTooltip(Tooltip.create(Component.translatable(sb.toString(), IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.simple_storage_remastered.recipe_book")))));
 		}
 		this.searchType = searchType;
 	}

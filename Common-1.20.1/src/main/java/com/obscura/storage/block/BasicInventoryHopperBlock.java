@@ -179,7 +179,7 @@ public class BasicInventoryHopperBlock extends BaseEntityBlock implements IInven
 		if(player.isSecondaryUseActive())h.cycleAmount();
 		else h.cycleMode();
 		HopperMode mode = h.getMode();
-		String key = mode.needsFilter() && h.getFilter().isEmpty() ? "tooltip.obscuras_storage.hopper_mode_amount_no_filter" : "tooltip.obscuras_storage.hopper_mode_amount";
+		String key = mode.needsFilter() && h.getFilter().isEmpty() ? "tooltip.simple_storage_remastered.hopper_mode_amount_no_filter" : "tooltip.simple_storage_remastered.hopper_mode_amount";
 		player.displayClientMessage(Component.translatable(key, Component.translatable(mode.getTranslationKey()), h.getAmount()), true);
 		return true;
 	}
@@ -187,8 +187,8 @@ public class BasicInventoryHopperBlock extends BaseEntityBlock implements IInven
 	/** Filter, mode and amount in one action bar line. */
 	public static Component statusMessage(BasicInventoryHopperBlockEntity h) {
 		ItemStack s = h.getFilter();
-		Component txt = s.isEmpty() ? Component.translatable("tooltip.obscuras_storage.empty") : s.getHoverName();
-		return Component.translatable("tooltip.obscuras_storage.hopper_status", txt, Component.translatable(h.getMode().getTranslationKey()), h.getAmount());
+		Component txt = s.isEmpty() ? Component.translatable("tooltip.simple_storage_remastered.empty") : s.getHoverName();
+		return Component.translatable("tooltip.simple_storage_remastered.hopper_status", txt, Component.translatable(h.getMode().getTranslationKey()), h.getAmount());
 	}
 
 	@Override

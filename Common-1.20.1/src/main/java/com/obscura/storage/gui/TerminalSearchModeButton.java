@@ -36,16 +36,16 @@ public class TerminalSearchModeButton extends ButtonExt {
 	private static OnPress handleClick(PopupMenuManager menu, boolean canSync, Runnable sendUpdate) {
 		return b0 -> {
 			TerminalSearchModeButton b = (TerminalSearchModeButton) b0;
-			String sh = IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.obscuras_storage.recipe_book"));
+			String sh = IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.simple_storage_remastered.recipe_book"));
 			menu.open(b.getX() + 16, b.getY() + 16,
 					new ButtonElement(
-							() -> Component.translatable("tooltip.obscuras_storage.opt.search_auto", yesNo((b.searchType & SearchModes.AUTO) != 0)),
+							() -> Component.translatable("tooltip.simple_storage_remastered.opt.search_auto", yesNo((b.searchType & SearchModes.AUTO) != 0)),
 							() -> {
 								b.flipBit(SearchModes.AUTO);
 								sendUpdate.run();
 							}),
 					new ButtonElement(
-							() -> Component.translatable("tooltip.obscuras_storage.opt.search_keep", yesNo((b.searchType & SearchModes.KEEP) != 0)),
+							() -> Component.translatable("tooltip.simple_storage_remastered.opt.search_keep", yesNo((b.searchType & SearchModes.KEEP) != 0)),
 							() -> {
 								b.flipBit(SearchModes.KEEP);
 								sendUpdate.run();
@@ -53,8 +53,8 @@ public class TerminalSearchModeButton extends ButtonExt {
 					new ButtonElement(
 							() -> {
 								return canSync ?
-										Component.translatable("tooltip.obscuras_storage.opt.search_sync", sh, yesNo((b.searchType & SearchModes.SYNC) != 0)) :
-											Component.literal("").append(Component.translatable("tooltip.obscuras_storage.opt.search_sync", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
+										Component.translatable("tooltip.simple_storage_remastered.opt.search_sync", sh, yesNo((b.searchType & SearchModes.SYNC) != 0)) :
+											Component.literal("").append(Component.translatable("tooltip.simple_storage_remastered.opt.search_sync", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
 							},
 							() -> {
 								b.flipBit(SearchModes.SYNC);
@@ -63,8 +63,8 @@ public class TerminalSearchModeButton extends ButtonExt {
 					new ButtonElement(
 							() -> {
 								return canSync ?
-										Component.translatable("tooltip.obscuras_storage.opt.search_smart", sh, yesNo(SearchModes.isSmartSearch(b.searchType))) :
-											Component.literal("").append(Component.translatable("tooltip.obscuras_storage.opt.search_smart", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
+										Component.translatable("tooltip.simple_storage_remastered.opt.search_smart", sh, yesNo(SearchModes.isSmartSearch(b.searchType))) :
+											Component.literal("").append(Component.translatable("tooltip.simple_storage_remastered.opt.search_smart", sh, CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY));
 							},
 							() -> {
 								b.flipBit(SearchModes.NO_SMART);
@@ -107,7 +107,7 @@ public class TerminalSearchModeButton extends ButtonExt {
 
 	public void setSearchType(int searchType) {
 		if (this.searchType != searchType) {
-			setTooltip(Tooltip.create(Component.translatable(SearchModes.tooltipKey(searchType), IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.obscuras_storage.recipe_book")))));
+			setTooltip(Tooltip.create(Component.translatable(SearchModes.tooltipKey(searchType), IAutoFillTerminal.getHandlerNameOr(I18n.get("tooltip.simple_storage_remastered.recipe_book")))));
 		}
 		this.searchType = searchType;
 	}
@@ -117,10 +117,10 @@ public class TerminalSearchModeButton extends ButtonExt {
 	}
 
 	private static ResourceLocation iconTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/icons/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/icons/" + id + ".png");
 	}
 
 	private static ResourceLocation widgetTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/widget/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/widget/" + id + ".png");
 	}
 }

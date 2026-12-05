@@ -19,6 +19,7 @@ import com.obscura.storage.util.IAutoFillTerminal.ISearchHandler;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.RecipeType;
@@ -68,12 +69,15 @@ public class JEIHandler implements IModPlugin {
 	@Override
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
 		registration.addRecipeCatalyst(new ItemStack(Content.craftingTerminal.get()), new RecipeType[] { RecipeTypes.CRAFTING });
+		registration.addRecipeCatalyst(new ItemStack(Content.workshopTerminal.get()), new RecipeType[] { RecipeTypes.CRAFTING });
 	}
 
 	private static IJeiRuntime jeiRuntime;
 	@Override
 	public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
 		JEIHandler.jeiRuntime = jeiRuntime;
+		// No longer craftable, kept registered only for old worlds
+		jeiRuntime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, List.of(new ItemStack(Content.basicInvHopper.get())));
 	}
 
 	static {

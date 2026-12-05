@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+  	{
+  		"item": "simple_storage_remastered:item_filter"
+  	},
+  	{
+  		"item": "minecraft:comparator"
+  	},
+  	{
+  		"tag": "c:gems/diamond"
+  	}
+  ],
+  "result": {
+    "id": "simple_storage_remastered:polymorphic_item_filter"
+  }
+}

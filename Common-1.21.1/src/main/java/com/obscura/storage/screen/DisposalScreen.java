@@ -54,7 +54,7 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 	@Override
 	protected void initButtons() {
 		pauseBtn = addRenderableWidget(ToggleButton.builder(leftPos - 18, nextButtonY()).
-				name(Component.translatable("narrator.obscuras_storage.disposal_pause")).
+				name(Component.translatable("narrator.simple_storage_remastered.disposal_pause")).
 				iconOff(icon("disposal_running")).
 				iconOn(icon("disposal_paused")).
 				build(s -> {
@@ -62,7 +62,7 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 					send(DisposalMenu.MSG_PAUSED, s);
 				}));
 		pauseBtn.setTooltip(tooltip("disposal.running"), tooltip("disposal.paused"));
-		IconButton resetBtn = addRenderableWidget(new IconButton(leftPos - 18, nextButtonY(), Component.translatable("narrator.obscuras_storage.disposal_reset"), icon("counter_reset"), b -> {
+		IconButton resetBtn = addRenderableWidget(new IconButton(leftPos - 18, nextButtonY(), Component.translatable("narrator.simple_storage_remastered.disposal_reset"), icon("counter_reset"), b -> {
 			// Only with Shift held, a stray click must not wipe the counter
 			if (hasShiftDown())send(DisposalMenu.MSG_RESET, true);
 		}));
@@ -98,8 +98,8 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 	@Override
 	protected void renderLabels(GuiGraphics st, int mouseX, int mouseY) {
 		super.renderLabels(st, mouseX, mouseY);
-		drawFitted(st, Component.translatable("tooltip.obscuras_storage.disposal.warning"), TEXT_X, TEXT_Y, WARNING_COLOR);
-		drawFitted(st, Component.translatable("tooltip.obscuras_storage.filter_block.status", Component.translatable(menu.status.getTranslationKey())), TEXT_X, TEXT_Y + LINE, LABEL_COLOR);
+		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.disposal.warning"), TEXT_X, TEXT_Y, WARNING_COLOR);
+		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.filter_block.status", Component.translatable(menu.status.getTranslationKey())), TEXT_X, TEXT_Y + LINE, LABEL_COLOR);
 		drawFitted(st, destroyedLine(NumberFormatUtil.formatNumber(total)), TEXT_X, TEXT_Y + 2 * LINE, LABEL_COLOR);
 		for (int i = 0; i < top.size(); i++) {
 			TopItem t = top.get(i);
@@ -110,7 +110,7 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 	}
 
 	private static Component destroyedLine(String count) {
-		return Component.translatable("tooltip.obscuras_storage.disposal.destroyed", count);
+		return Component.translatable("tooltip.simple_storage_remastered.disposal.destroyed", count);
 	}
 
 	/** Draws {@code text}, shrunk when it is wider than the text area (longer translations). */

@@ -42,7 +42,7 @@ import com.obscura.storage.util.Priority;
  * Label and must end in the block's own inventory. Proxies, interfaces and anything leading into a
  * network are left out, and so are the Filing Cabinet, the Open Crate, docked shulker boxes (unless
  * {@code tidyIncludeDocks}), machines (sided inventories other than shulker boxes, the Crafter) and
- * blocks in the {@code obscuras_storage:tidy_skip} tag.
+ * blocks in the {@code simple_storage_remastered:tidy_skip} tag.
  */
 public final class TidyMember {
 	public final IInventoryAccess access;

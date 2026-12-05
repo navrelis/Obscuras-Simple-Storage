@@ -400,7 +400,7 @@ public class FrameLabelGameTests implements FabricGameTest {
 		if (AttackEntityCallback.EVENT.invoker().interact(p, p.level(), InteractionHand.MAIN_HAND, f, null) == InteractionResult.PASS)p.attack(f);
 	}
 
-	private static final String MSG_SET = "chat.obscuras_storage.frame_label.set", MSG_REMOVED = "chat.obscuras_storage.frame_label.removed";
+	private static final String MSG_SET = "chat.simple_storage_remastered.frame_label.set", MSG_REMOVED = "chat.simple_storage_remastered.frame_label.removed";
 
 	/** The reported case: an item put into an empty glow frame. No crash, the label applies, one message. */
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300)

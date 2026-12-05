@@ -24,12 +24,12 @@ import com.obscura.storage.migration.LegacyBlockFilters;
 @Mixin(ChunkSerializer.class)
 public abstract class ChunkSerializerMixin {
 	@Inject(method = "read", at = @At("RETURN"))
-	private static void obscuras_storage$readUsedFilters(ServerLevel level, PoiManager poi, RegionStorageInfo info, ChunkPos pos, CompoundTag tag, CallbackInfoReturnable<ProtoChunk> cir) {
+	private static void simple_storage_remastered$readUsedFilters(ServerLevel level, PoiManager poi, RegionStorageInfo info, ChunkPos pos, CompoundTag tag, CallbackInfoReturnable<ProtoChunk> cir) {
 		LegacyBlockFilters.onChunkRead(level.dimension(), cir.getReturnValue(), tag);
 	}
 
 	@Inject(method = "write", at = @At("RETURN"))
-	private static void obscuras_storage$writeUsedFilters(ServerLevel level, ChunkAccess chunk, CallbackInfoReturnable<CompoundTag> cir) {
+	private static void simple_storage_remastered$writeUsedFilters(ServerLevel level, ChunkAccess chunk, CallbackInfoReturnable<CompoundTag> cir) {
 		LegacyBlockFilters.onChunkWrite(chunk, cir.getReturnValue());
 	}
 }

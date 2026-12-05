@@ -596,31 +596,31 @@ public final class ShulkerDockChecks {
 	/** @param ironTag the loader's iron ingot tag in the recipe */
 	static void recipeTagsAndLoot(GameTestHelper h, String ironTag) {
 		MinecraftServer server = h.getLevel().getServer();
-		ResourceLocation id = new ResourceLocation("obscuras_storage", "shulker_dock");
+		ResourceLocation id = new ResourceLocation("simple_storage_remastered", "shulker_dock");
 		Recipe<?> r = server.getRecipeManager().byKey(id).orElse(null);
-		h.assertTrue(r != null, "recipe obscuras_storage:shulker_dock not loaded");
+		h.assertTrue(r != null, "recipe simple_storage_remastered:shulker_dock not loaded");
 		h.assertTrue(r.getResultItem(h.getLevel().registryAccess()).is(Content.shulkerDock.get().asItem()), "recipe result");
 		List<Ingredient> ing = r.getIngredients();
 		eq(ing.size(), 4, "recipe ingredients");
 		h.assertTrue(ing.stream().anyMatch(i -> i.test(new ItemStack(Items.BARREL))), "barrel ingredient");
 		h.assertTrue(ing.stream().anyMatch(i -> i.test(new ItemStack(Content.invCable.get()))), "cable ingredient");
 		eq(ing.stream().filter(i -> i.test(new ItemStack(Items.IRON_INGOT))).count(), 2L, "iron ingredients (" + ironTag + ")");
-		h.assertTrue(server.getAdvancements().getAdvancement(new ResourceLocation("obscuras_storage", "recipes/decorations/shulker_dock")) != null, "recipe advancement");
+		h.assertTrue(server.getAdvancements().getAdvancement(new ResourceLocation("simple_storage_remastered", "recipes/decorations/shulker_dock")) != null, "recipe advancement");
 		h.assertTrue(Content.shulkerDock.get().defaultBlockState().is(BlockTags.MINEABLE_WITH_AXE), "not mineable with an axe");
 		int dockable = 0;
 		for (Item i : BuiltInRegistries.ITEM) {
 			if (new ItemStack(i).is(ShulkerDockBlockEntity.DOCKABLE))dockable++;
 		}
 		eq(dockable, 17, "dockable items");
-		eq(Content.shulkerDock.get().asItem().getDescriptionId(), "block.obscuras_storage.shulker_dock", "description id");
-		h.assertTrue(server.getLootData().getLootTable(new ResourceLocation("obscuras_storage", "blocks/shulker_dock")) != LootTable.EMPTY, "loot table");
-		eq(Content.shulkerDock.get().getLootTable(), new ResourceLocation("obscuras_storage", "blocks/shulker_dock"), "loot table id");
+		eq(Content.shulkerDock.get().asItem().getDescriptionId(), "block.simple_storage_remastered.shulker_dock", "description id");
+		h.assertTrue(server.getLootData().getLootTable(new ResourceLocation("simple_storage_remastered", "blocks/shulker_dock")) != LootTable.EMPTY, "loot table");
+		eq(Content.shulkerDock.get().getLootTable(), new ResourceLocation("simple_storage_remastered", "blocks/shulker_dock"), "loot table id");
 		h.succeed();
 	}
 
 	/** Every state of the block resolves to a blockstate variant, a model file and existing textures (no client needed). */
 	static void blockstateVariantsResolve(GameTestHelper h, Platform pf) {
-		JsonObject variants = json(h, pf, "assets/obscuras_storage/blockstates/shulker_dock.json").getAsJsonObject("variants");
+		JsonObject variants = json(h, pf, "assets/simple_storage_remastered/blockstates/shulker_dock.json").getAsJsonObject("variants");
 		List<BlockState> states = Content.shulkerDock.get().getStateDefinition().getPossibleStates();
 		eq(states.size(), 72, "block states");
 		eq(variants.size(), 72, "blockstate variants");
@@ -639,12 +639,12 @@ public final class ShulkerDockChecks {
 			eq(y, expectedY, "rotation of " + key);
 			String model = v.get("model").getAsString();
 			ShulkerDockBlock.Box box = st.getValue(ShulkerDockBlock.BOX);
-			String expectedModel = "obscuras_storage:block/shulker_dock" + (box == ShulkerDockBlock.Box.NONE ? "" : box == ShulkerDockBlock.Box.SHULKER ? "_box" : "_box_" + box.getSerializedName());
+			String expectedModel = "simple_storage_remastered:block/shulker_dock" + (box == ShulkerDockBlock.Box.NONE ? "" : box == ShulkerDockBlock.Box.SHULKER ? "_box" : "_box_" + box.getSerializedName());
 			eq(model, expectedModel, "model of " + key);
 			models.add(model);
 		}
 		eq(models.size(), 18, "distinct models");
-		models.add("obscuras_storage:item/shulker_dock");
+		models.add("simple_storage_remastered:item/shulker_dock");
 		for (String m : models)checkModel(h, pf, m, new ArrayList<>());
 		h.succeed();
 	}

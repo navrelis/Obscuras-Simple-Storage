@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:bookshelf"
+    }
+  },
+  "result": {
+    "count": 1,
+    "item": "simple_storage_remastered:compressed_bookshelf"
+  }
+}

@@ -19,6 +19,6 @@ public enum FilterBlockStatus {
 	}
 
 	public String getTranslationKey() {
-		return "tooltip.obscuras_storage.filter_block.status." + name().toLowerCase(Locale.ROOT);
+		return "tooltip.simple_storage_remastered.filter_block.status." + name().toLowerCase(Locale.ROOT);
 	}
 }

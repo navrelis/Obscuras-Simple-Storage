@@ -58,16 +58,16 @@ import com.obscura.storage.tidy.TidyManager;
 import com.obscura.storage.util.ItemLocator.Location;
 
 /**
- * {@code /obscuras_storage doctor ...}: the Network Doctor commands (permission level 2). The tree is
+ * {@code /simple_storage_remastered doctor ...}: the Network Doctor commands (permission level 2). The tree is
  * shared by both loaders, which register it from their command registration event.
  *
- * <p>All player-facing text is translatable (keys {@code chat.obscuras_storage.doctor.*}). Positions
+ * <p>All player-facing text is translatable (keys {@code chat.simple_storage_remastered.doctor.*}). Positions
  * are clickable for players (click suggests a teleport command, shift-click inserts the matching
  * {@code doctor at} command); for the console, which has no click events, they carry the dimension.
  */
 public final class DoctorCommand {
 	public static final String ROOT = StorageMod.modid;
-	private static final String K = "chat.obscuras_storage.doctor.";
+	private static final String K = "chat.simple_storage_remastered.doctor.";
 	/** Positions listed per line before "+N more". */
 	private static final int LISTED = 6;
 	/** Tag entries listed by {@code doctor config} before "+N more". */
@@ -192,7 +192,7 @@ public final class DoctorCommand {
 	}
 
 	private static Component connectorTitle() {
-		return Component.translatable("block.obscuras_storage.inventory_connector");
+		return Component.translatable("block.simple_storage_remastered.inventory_connector");
 	}
 
 	/** "3 cables", singular key for 1. */
@@ -397,11 +397,13 @@ public final class DoctorCommand {
 		configLine(src, "blockedBlocks", List.copyOf(cfg.getBlockedBlockIds()), List.copyOf(def.getBlockedBlockIds()));
 		send(src, line(label("config.blocked_resolved", val(cfg.getBlockedBlocks().size()))));
 		configLine(src, "blockedMods", List.copyOf(cfg.getBlockedMods()), List.copyOf(def.getBlockedMods()));
+		configLine(src, "notStorageBlocks", List.copyOf(cfg.getNotStorageBlockIds()), List.copyOf(def.getNotStorageBlockIds()));
 		configLine(src, "multiblockInv", List.copyOf(cfg.multiblockInv), List.copyOf(def.multiblockInv));
-		n += 3;
+		n += 4;
 
 		header(src, tr("config.tags").withStyle(ChatFormatting.WHITE));
 		tagLines(src, StorageTags.INV_CONNECTOR_SKIP, "connector_skip");
+		tagLines(src, StorageTags.NOT_STORAGE, "not_storage");
 		tagLines(src, TRIMS, "trims");
 		tagLines(src, StorageTags.INV_CONFIG_SKIP, "configurator_skip");
 		tagLines(src, StorageTags.REMOTE_ACTIVATE, "remote_activate");
@@ -494,7 +496,7 @@ public final class DoctorCommand {
 
 	private static final DateTimeFormatter FILE_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT);
 
-	/** Where {@code doctor export} writes: {@code <world>/obscuras_storage/doctor}. */
+	/** Where {@code doctor export} writes: {@code <world>/simple_storage_remastered/doctor}. */
 	public static Path exportDir(MinecraftServer server) {
 		return server.getWorldPath(LevelResource.ROOT).resolve(StorageMod.modid).resolve("doctor").normalize();
 	}

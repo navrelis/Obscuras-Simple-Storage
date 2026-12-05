@@ -35,7 +35,7 @@ public class PaintedFramedInventoryCableBlock extends BaseEntityBlock implements
 	@Override
 	public void appendHoverText(ItemStack stack, BlockGetter worldIn, List<Component> tooltip,
 			TooltipFlag flagIn) {
-		tooltip.add(Component.translatable("tooltip.obscuras_storage.paintable"));
+		tooltip.add(Component.translatable("tooltip.simple_storage_remastered.paintable"));
 		StorageModClient.tooltip("inventory_cable", tooltip);
 	}
 

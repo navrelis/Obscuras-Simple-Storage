@@ -18,12 +18,12 @@ public class EjectorScreen extends AbstractFilterBlockScreen<EjectorMenu> {
 
 	@Override
 	protected void initButtons() {
-		modeBtn = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, nextButtonY(), Component.translatable("narrator.obscuras_storage.ejector_mode"), "ejector_mode", EjectorMode.VALUES, n -> {
+		modeBtn = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, nextButtonY(), Component.translatable("narrator.simple_storage_remastered.ejector_mode"), "ejector_mode", EjectorMode.VALUES, n -> {
 			menu.mode = n;
 			send(EjectorMenu.MSG_MODE, n);
 		}));
 		modeBtn.tooltipFactory = s -> tooltip("ejector.mode_" + lower(s));
-		amountBtn = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, nextButtonY(), Component.translatable("narrator.obscuras_storage.filter_amount"), "amount", FilterAmount.VALUES, n -> {
+		amountBtn = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, nextButtonY(), Component.translatable("narrator.simple_storage_remastered.filter_amount"), "amount", FilterAmount.VALUES, n -> {
 			menu.amount = n;
 			send(EjectorMenu.MSG_AMOUNT, n);
 		}));

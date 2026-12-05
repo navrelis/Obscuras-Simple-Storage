@@ -33,6 +33,6 @@ public enum HopperMode {
 	}
 
 	public String getTranslationKey() {
-		return "tooltip.obscuras_storage.hopper_mode." + name().toLowerCase(Locale.ROOT);
+		return "tooltip.simple_storage_remastered.hopper_mode." + name().toLowerCase(Locale.ROOT);
 	}
 }

@@ -34,55 +34,55 @@ public class InventoryConfiguratorScreen extends PlatformContainerScreen<Invento
 	protected void init() {
 		super.init();
 
-		buttonPriority = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5, Component.translatable("narrator.obscuras_storage.priority"), "priority", Priority.VALUES, n -> {
+		buttonPriority = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5, Component.translatable("narrator.simple_storage_remastered.priority"), "priority", Priority.VALUES, n -> {
 			buttonPriority.setState(n);
 			click(n.ordinal() << 3);
 		}));
 
-		buttonAddConnected = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18, Component.translatable("narrator.obscuras_storage.add"), ResourceLocation.tryBuild(StorageMod.modid, "icons/add"), b -> {
+		buttonAddConnected = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18, Component.translatable("narrator.simple_storage_remastered.add"), ResourceLocation.tryBuild(StorageMod.modid, "icons/add"), b -> {
 			click(1);
 		}));
-		buttonAddConnected.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.add_connected")));
+		buttonAddConnected.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.add_connected")));
 
-		buttonRemoveAll = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18 * 2, Component.translatable("narrator.obscuras_storage.removeAll"), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
+		buttonRemoveAll = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18 * 2, Component.translatable("narrator.simple_storage_remastered.removeAll"), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
 			click(2);
 		}));
-		buttonRemoveAll.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.remove_all_connected")));
+		buttonRemoveAll.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.remove_all_connected")));
 
-		buttonSide = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5 + 18 * 3, Component.translatable("narrator.obscuras_storage.side"), "side", Direction.values(), n -> {
+		buttonSide = addRenderableWidget(new EnumCycleButton<>(leftPos - 18, topPos + 5 + 18 * 3, Component.translatable("narrator.simple_storage_remastered.side"), "side", Direction.values(), n -> {
 			buttonSide.setState(n);
 			click((n.ordinal() << 3) | 3);
 		}));
 
 		buttonSkip = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18 * 4).
-				name(Component.translatable("narrator.obscuras_storage.skip")).
+				name(Component.translatable("narrator.simple_storage_remastered.skip")).
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/include_inv")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/skip_inv")).
 				build(s -> {
 					click(((s ? 1 : 0) << 3) | 4);
 				}));
 		buttonSkip.setTooltip(
-				Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.include")),
-				Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.skip")));
+				Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.include")),
+				Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.skip")));
 
 		buttonKeepLast = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18 * 5).
-				name(Component.translatable("narrator.obscuras_storage.skip")).
+				name(Component.translatable("narrator.simple_storage_remastered.skip")).
 				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_off")).
 				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_1")).
 				build(s -> {
 					click(((s ? 1 : 0) << 3) | 5);
 				}));
 		buttonKeepLast.setTooltip(
-				Tooltip.create(Component.translatable("tooltip.obscuras_storage.keepLast_off")),
-				Tooltip.create(Component.translatable("tooltip.obscuras_storage.keepLast_on")));
+				Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.keepLast_off")),
+				Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.keepLast_on")));
 
-		buttonPriority.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.priority_" + s.name().toLowerCase(Locale.ROOT)));
-		buttonSide.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.obscuras_storage.side_" + s.name().toLowerCase(Locale.ROOT)));
+		buttonPriority.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.priority_" + s.name().toLowerCase(Locale.ROOT)));
+		buttonSide.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.side_" + s.name().toLowerCase(Locale.ROOT)));
 
-		buttonRemoveFilter = addRenderableWidget(new IconButton(leftPos + imageWidth - 22, topPos - 22, Component.translatable("narrator.obscuras_storage.removeFilter"), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
+		buttonRemoveFilter = addRenderableWidget(new IconButton(leftPos + imageWidth - 22, topPos - 22, Component.translatable("narrator.simple_storage_remastered.removeFilter"), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
 			click(7);
 		}));
-		buttonRemoveFilter.setTooltip(Tooltip.create(Component.translatable("tooltip.obscuras_storage.inv_config.remove_filter")));
+		buttonRemoveFilter.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.remove_filter")));
 	}
 
 	@Override

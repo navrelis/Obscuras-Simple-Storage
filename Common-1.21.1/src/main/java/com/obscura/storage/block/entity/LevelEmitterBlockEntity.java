@@ -220,7 +220,7 @@ public class LevelEmitterBlockEntity extends PlatformBlockEntity implements Tick
 
 	@Override
 	public Component getDisplayName() {
-		return Component.translatable("menu.obscuras_storage.level_emitter");
+		return Component.translatable("menu.simple_storage_remastered.level_emitter");
 	}
 
 	public boolean stillValid(Player p_59619_) {

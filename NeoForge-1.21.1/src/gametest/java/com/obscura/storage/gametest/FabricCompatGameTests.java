@@ -49,8 +49,8 @@ public class FabricCompatGameTests {
 		BlockEntity srcBe = h.getBlockEntity(src);
 		CompoundTag tag = srcBe.saveWithFullMetadata(reg);
 		// NeoForge -> Fabric: the save carries the CCA entry the Fabric build reads
-		CompoundTag cca = tag.getCompound("cardinal_components").getCompound("obscuras_storage:block_filter");
-		h.assertTrue(cca.contains("data", Tag.TAG_COMPOUND), "save lacks cardinal_components/obscuras_storage:block_filter/data: " + tag);
+		CompoundTag cca = tag.getCompound("cardinal_components").getCompound("simple_storage_remastered:block_filter");
+		h.assertTrue(cca.contains("data", Tag.TAG_COMPOUND), "save lacks cardinal_components/simple_storage_remastered:block_filter/data: " + tag);
 
 		// Fabric -> NeoForge: a save without NeoForge's attachment, like the Fabric build writes it
 		tag.remove("neoforge:attachments");
@@ -66,7 +66,7 @@ public class FabricCompatGameTests {
 
 		// The block entity's own NeoForge attachment wins over the CCA copy
 		CompoundTag both = srcBe.saveWithFullMetadata(reg);
-		both.getCompound("cardinal_components").getCompound("obscuras_storage:block_filter").getCompound("data").putBoolean("keepLast", false);
+		both.getCompound("cardinal_components").getCompound("simple_storage_remastered:block_filter").getCompound("data").putBoolean("keepLast", false);
 		BlockEntity loaded2 = BlockEntity.loadStatic(h.absolutePos(dst), h.getBlockState(dst), both, reg);
 		h.assertTrue(loaded2 != null && loaded2.getData(Platform.BLOCK_FILTER).getFilter().isKeepLast(), "the attachment must win over the CCA copy");
 		h.succeed();
@@ -93,13 +93,13 @@ public class FabricCompatGameTests {
 		NeoForge.EVENT_BUS.post(new ChunkDataEvent.Save(chunk, h.getLevel(), chunkTag));
 		CompoundTag entry = blockEntityTag(chunkTag, abs);
 		h.assertTrue(entry != null, "chest missing from the chunk NBT: " + chunkTag.getList("block_entities", Tag.TAG_COMPOUND));
-		CompoundTag cca = entry.getCompound("cardinal_components").getCompound("obscuras_storage:block_filter");
-		h.assertTrue(cca.contains("data", Tag.TAG_COMPOUND), "chunk lacks cardinal_components/obscuras_storage:block_filter/data for the chest: " + entry);
+		CompoundTag cca = entry.getCompound("cardinal_components").getCompound("simple_storage_remastered:block_filter");
+		h.assertTrue(cca.contains("data", Tag.TAG_COMPOUND), "chunk lacks cardinal_components/simple_storage_remastered:block_filter/data for the chest: " + entry);
 
 		// Fabric -> NeoForge: a chunk written by the Fabric build has no attachment
 		entry.remove("neoforge:attachments");
 		NeoForge.EVENT_BUS.post(new ChunkDataEvent.Load(chunk, chunkTag, ChunkType.LEVELCHUNK));
-		h.assertTrue(entry.getCompound("neoforge:attachments").contains("obscuras_storage:block_filter", Tag.TAG_COMPOUND), "the Fabric filter was not turned into the attachment: " + entry);
+		h.assertTrue(entry.getCompound("neoforge:attachments").contains("simple_storage_remastered:block_filter", Tag.TAG_COMPOUND), "the Fabric filter was not turned into the attachment: " + entry);
 		BlockEntity loaded = BlockEntity.loadStatic(abs, Blocks.CHEST.defaultBlockState(), entry, reg);
 		h.assertTrue(loaded != null && loaded.hasData(Platform.BLOCK_FILTER), "the Fabric block filter of the chest was not read");
 		BlockFilter g = loaded.getData(Platform.BLOCK_FILTER).getFilter();

@@ -11,7 +11,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
 
 public class GuiButton extends ButtonExt {
-	public static final ResourceLocation BUTTON_TEXTURES = new ResourceLocation("obscuras_storage", "textures/gui/filter_buttons.png");
+	public static final ResourceLocation BUTTON_TEXTURES = new ResourceLocation("simple_storage_remastered", "textures/gui/filter_buttons.png");
 	private static final ResourceLocation SLOT_BUTTON = widgetTex("slot_button");
 	private static final ResourceLocation SLOT_BUTTON_HOVERED = widgetTex("slot_button_hovered");
 	private static final ResourceLocation SLOT_BUTTON_DISABLED = widgetTex("slot_button_disabled");
@@ -73,7 +73,7 @@ public class GuiButton extends ButtonExt {
 	}
 
 	private static ResourceLocation widgetTex(String id) {
-		return new ResourceLocation("obscuras_storage", "textures/gui/sprites/widget/" + id + ".png");
+		return new ResourceLocation("simple_storage_remastered", "textures/gui/sprites/widget/" + id + ".png");
 	}
 
 	private static ResourceLocation getSmallBg(boolean active, boolean hovered, boolean selected) {

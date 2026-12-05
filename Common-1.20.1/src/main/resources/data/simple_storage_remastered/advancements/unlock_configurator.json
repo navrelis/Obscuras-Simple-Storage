@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "unlocked-trim": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "simple_storage_remastered:trim"
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "simple_storage_remastered:inventory_configurator"
+    ]
+  },
+  "requirements": [
+    [
+      "unlocked-trim"
+    ]
+  ]
+}

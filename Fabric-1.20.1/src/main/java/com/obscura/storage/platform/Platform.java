@@ -62,7 +62,7 @@ public class Platform {
 
 	private static final ResourceKey<CreativeModeTab> ITEM_GROUP = ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation(StorageMod.modid, "tab"));
 
-	public static final CreativeModeTab STORAGE_MOD_TAB = FabricItemGroup.builder().title(Component.translatable("itemGroup.obscuras_storage.tab")).icon(() -> new ItemStack(Content.terminal.get())).displayItems((p, out) -> {
+	public static final CreativeModeTab STORAGE_MOD_TAB = FabricItemGroup.builder().title(Component.translatable("itemGroup.simple_storage_remastered.tab")).icon(() -> new ItemStack(Content.terminal.get())).displayItems((p, out) -> {
 		tabItems.forEach(out::accept);
 	}).build();
 
