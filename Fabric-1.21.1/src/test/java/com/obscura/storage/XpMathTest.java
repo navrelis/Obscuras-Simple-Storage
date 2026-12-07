@@ -1,6 +1,8 @@
 package com.obscura.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -62,5 +64,34 @@ public class XpMathTest {
 		assertEquals("1.2kB", XpMath.formatMb(1_250_000));
 		assertEquals("12kB", XpMath.formatMb(12_000_000));
 		assertEquals("3.4MB", XpMath.formatMb(3_456_000_000L));
+	}
+
+	@Test
+	void enchantPayment() {
+		// Offer 3 (index 2) at level requirement 30 pays 3 levels: from level 27 to 30
+		long p = XpMath.pointsForLevel(30) - XpMath.pointsForLevel(27);
+		assertEquals(p, XpMath.enchantPoints(30, 2));
+		assertEquals(XpMath.pointsForLevel(10) - XpMath.pointsForLevel(9), XpMath.enchantPoints(10, 0));
+		// Cost 1 with offer 3 is never offered, but must not go below level 0
+		assertEquals(XpMath.pointsForLevel(1), XpMath.enchantPoints(1, 2));
+		// The network gives first, the player the rest
+		assertEquals(p, XpMath.networkShare(p, p + 100));
+		assertEquals(10, XpMath.networkShare(p, 10));
+		assertEquals(0, XpMath.networkShare(p, 0));
+	}
+
+	@Test
+	void enchantUsable() {
+		long at30 = XpMath.pointsForLevel(30);
+		long p = XpMath.enchantPoints(30, 2);
+		// Level reached: vanilla, network not needed
+		assertTrue(XpMath.enchantUsable(30, at30, 0, 30, 2));
+		assertFalse(XpMath.enchantUsable(29, XpMath.pointsForLevel(29), 0, 30, 2));
+		// Network alone covers the level, or player and network together
+		assertTrue(XpMath.enchantUsable(0, 0, at30, 30, 2));
+		assertTrue(XpMath.enchantUsable(10, XpMath.pointsForLevel(10), at30 - XpMath.pointsForLevel(10), 30, 2));
+		// One point short
+		assertFalse(XpMath.enchantUsable(10, XpMath.pointsForLevel(10), at30 - XpMath.pointsForLevel(10) - 1, 30, 2));
+		assertTrue(p <= at30);
 	}
 }

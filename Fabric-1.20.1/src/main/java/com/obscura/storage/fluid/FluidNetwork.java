@@ -60,6 +60,10 @@ public class FluidNetwork {
 			this.side = side;
 		}
 
+		public BlockPos pos() {
+			return cache.getPos();
+		}
+
 		@Override
 		public Storage<FluidVariant> get() {
 			BlockPos p = cache.getPos();
@@ -76,6 +80,15 @@ public class FluidNetwork {
 
 	public int tankCount() {
 		return tanks.size();
+	}
+
+	/** Positions of the tanks that are blocks (the highlight shows them). */
+	public List<BlockPos> tankPositions() {
+		List<BlockPos> l = new ArrayList<>(tanks.size());
+		for (var t : tanks) {
+			if (t instanceof Tank k)l.add(k.pos());
+		}
+		return l;
 	}
 
 	/** All loaded tanks as one storage; what the Fluid Connector exposes on its sides. */

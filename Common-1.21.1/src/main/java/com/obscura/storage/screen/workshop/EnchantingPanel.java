@@ -20,6 +20,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.enchantment.Enchantment;
 
+import com.obscura.storage.fluid.XpMath;
+import com.obscura.storage.fluid.XpTransfer;
 import com.obscura.storage.menu.WorkshopTerminalMenu;
 import com.obscura.storage.menu.workshop.EnchantingArea;
 
@@ -48,6 +50,12 @@ public class EnchantingPanel implements WorkshopPanel {
 		this.font = font;
 	}
 
+	/** Whether the player's level or the network's XP (as synced to the menu) allows offer {@code i}; always in creative. */
+	private boolean xpOk(Minecraft mc, int i) {
+		return mc.player.getAbilities().instabuild || XpMath.enchantUsable(mc.player.experienceLevel, XpTransfer.playerPoints(mc.player),
+				XpTransfer.storedPoints(menu.fluidsClient), table.costs[i], i);
+	}
+
 	private int offerAt(int x, int y, double mouseX, double mouseY) {
 		for (int i = 0; i < 3; i++)
 			if (mouseX >= x + OX && mouseX < x + OX + OW && mouseY >= y + OY + OH * i && mouseY < y + OY + OH * (i + 1))return i;
@@ -58,7 +66,7 @@ public class EnchantingPanel implements WorkshopPanel {
 	public void render(GuiGraphics st, int x, int y, int mouseX, int mouseY) {
 		Minecraft mc = Minecraft.getInstance();
 		int n = area.getShelfSlot().getItem().isEmpty() ? 0 : EnchantingArea.shelfCount(area.getShelfSlot().container);
-		st.drawString(font, n + "/" + EnchantingArea.MAX_SHELVES, x + 35, y + 117, 0x404040, false);
+		st.drawString(font, Integer.toString(n), x + 35, y + 117, 0x404040, false);// the "n/15" is in the tooltip: the offers start at x + 60
 		EnchantmentNames.getInstance().initSeed(table.getEnchantmentSeed());
 		int lapis = table.getGoldCount();
 		for (int i = 0; i < 3; i++) {
@@ -74,7 +82,7 @@ public class EnchantingPanel implements WorkshopPanel {
 			int w = 86 - font.width(text);
 			FormattedText name = EnchantmentNames.getInstance().getRandomName(font, w);
 			int color;
-			if ((lapis < i + 1 || mc.player.experienceLevel < cost) && !mc.player.getAbilities().instabuild) {
+			if ((lapis < i + 1 || !xpOk(mc, i)) && !mc.player.getAbilities().instabuild) {
 				st.blitSprite(SLOT_DISABLED, bx, by, 108, 19);
 				st.blitSprite(DISABLED[i], bx + 1, by + 1, 16, 16);
 				RenderSystem.disableBlend();
@@ -96,8 +104,11 @@ public class EnchantingPanel implements WorkshopPanel {
 	public void renderTooltip(GuiGraphics st, int x, int y, int mouseX, int mouseY) {
 		Minecraft mc = Minecraft.getInstance();
 		int sx = x + area.getShelfSlot().x, sy = y + area.getShelfSlot().y;
-		if (mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17 && !area.getShelfSlot().hasItem()) {
-			st.renderTooltip(font, Component.translatable("tooltip.simple_storage_remastered.workshop_bookshelves", 0, EnchantingArea.MAX_SHELVES), mouseX, mouseY);
+		boolean overSlot = mouseX >= sx - 1 && mouseX < sx + 17 && mouseY >= sy - 1 && mouseY < sy + 17;
+		boolean overCount = mouseX >= sx + 18 && mouseX < x + OX - 1 && mouseY >= sy - 1 && mouseY < sy + 17;
+		if ((overSlot && !area.getShelfSlot().hasItem()) || overCount) {
+			int n = area.getShelfSlot().getItem().isEmpty() ? 0 : EnchantingArea.shelfCount(area.getShelfSlot().container);
+			st.renderTooltip(font, Component.translatable("tooltip.simple_storage_remastered.workshop_bookshelves", n, EnchantingArea.MAX_SHELVES), mouseX, mouseY);
 			return;
 		}
 		int i = offerAt(x, y, mouseX, mouseY);
@@ -111,7 +122,7 @@ public class EnchantingPanel implements WorkshopPanel {
 		if (!mc.player.getAbilities().instabuild) {
 			list.add(CommonComponents.EMPTY);
 			int o = i + 1;
-			if (mc.player.experienceLevel < cost) {
+			if (!xpOk(mc, i)) {
 				list.add(Component.translatable("container.enchant.level.requirement", cost).withStyle(ChatFormatting.RED));
 			} else {
 				list.add((o == 1 ? Component.translatable("container.enchant.lapis.one") : Component.translatable("container.enchant.lapis.many", o))
@@ -126,7 +137,8 @@ public class EnchantingPanel implements WorkshopPanel {
 	public boolean mouseClicked(int x, int y, double mouseX, double mouseY, int button) {
 		int i = offerAt(x, y, mouseX, mouseY);
 		Minecraft mc = Minecraft.getInstance();
-		if (i >= 0 && table.clickMenuButton(mc.player, i)) {
+		if (i >= 0 && table.costs[i] > 0 && !table.getSlot(0).getItem().isEmpty()
+				&& (mc.player.getAbilities().instabuild || table.getGoldCount() >= i + 1) && xpOk(mc, i)) {
 			mc.gameMode.handleInventoryButtonClick(menu.containerId, WorkshopTerminalMenu.AREA_BUTTON + i);
 			return true;
 		}

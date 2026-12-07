@@ -293,6 +293,97 @@ public final class WorkshopChecks {
 		h.succeed();
 	}
 
+	/** An in-memory stand-in for the network's XP. */
+	static final class TestXp implements EnchantingArea.XpSource {
+		long points;
+
+		TestXp(long points) {
+			this.points = points;
+		}
+
+		@Override
+		public long points() {
+			return points;
+		}
+
+		@Override
+		public long take(long n, boolean simulate) {
+			long t = Math.min(n, points);
+			if (!simulate)points -= t;
+			return t;
+		}
+	}
+
+	/** Level 30 offer 3 with {@code netPoints} in the network and the player at {@code level}: returns the area; the player keeps its points in {@code p}. */
+	static EnchantingArea enchantWithNetwork(GameTestHelper h, ServerPlayer p, TestXp xp, int level) {
+		WorkshopTerminalBlockEntity te = network(h);
+		WorkshopTerminalMenu m = openMode(h, p, te, WorkshopMode.ENCHANTING);
+		EnchantingArea a = enchanting(h, m, Items.BOOKSHELF, 15);
+		a.setXpSource(xp);
+		a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 5));
+		p.setExperienceLevels(level);
+		p.setExperiencePoints(0);
+		m.clickMenuButton(p, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		return a;
+	}
+
+	/** The network's XP covers the whole price: the player keeps every point. */
+	public static void enchantingNetworkCovers(GameTestHelper h, ServerPlayer p) {
+		long pay = com.obscura.storage.fluid.XpMath.enchantPoints(30, 2);
+		TestXp xp = new TestXp(pay + 500);
+		EnchantingArea a = enchantWithNetwork(h, p, xp, 30);
+		check(h, a.slots.get(0).getItem().isEnchanted(), "sword not enchanted");
+		check(h, com.obscura.storage.fluid.XpTransfer.playerPoints(p) == com.obscura.storage.fluid.XpMath.pointsForLevel(30), "player points " + com.obscura.storage.fluid.XpTransfer.playerPoints(p));
+		check(h, xp.points == 500, "network points left " + xp.points);
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 2, "lapis left");
+		h.succeed();
+	}
+
+	/** The network covers a part, the player pays the rest, and may be below the level requirement. */
+	public static void enchantingNetworkPartial(GameTestHelper h, ServerPlayer p) {
+		long pay = com.obscura.storage.fluid.XpMath.enchantPoints(30, 2);
+		long at30 = com.obscura.storage.fluid.XpMath.pointsForLevel(30);
+		TestXp xp = new TestXp(100);
+		EnchantingArea a = enchantWithNetwork(h, p, xp, 30);
+		check(h, a.slots.get(0).getItem().isEnchanted(), "sword not enchanted");
+		check(h, xp.points == 0, "network points left " + xp.points);
+		check(h, com.obscura.storage.fluid.XpTransfer.playerPoints(p) == at30 - (pay - 100), "player points " + com.obscura.storage.fluid.XpTransfer.playerPoints(p));
+		h.succeed();
+	}
+
+	/** Player below the level, the network makes up the points: the player pays only what the network could not. */
+	public static void enchantingNetworkMakesUpLevel(GameTestHelper h, ServerPlayer p) {
+		long pay = com.obscura.storage.fluid.XpMath.enchantPoints(30, 2);
+		long at30 = com.obscura.storage.fluid.XpMath.pointsForLevel(30);
+		long own = com.obscura.storage.fluid.XpMath.pointsForLevel(10);
+		TestXp xp = new TestXp(at30 - own + 5);
+		EnchantingArea a = enchantWithNetwork(h, p, xp, 10);
+		check(h, a.slots.get(0).getItem().isEnchanted(), "sword not enchanted");
+		check(h, xp.points == at30 - own + 5 - pay, "network points left " + xp.points);
+		check(h, com.obscura.storage.fluid.XpTransfer.playerPoints(p) == own, "player points " + com.obscura.storage.fluid.XpTransfer.playerPoints(p));
+		h.succeed();
+	}
+
+	/** Without network XP it is vanilla: 3 levels. */
+	public static void enchantingNoNetworkXp(GameTestHelper h, ServerPlayer p) {
+		TestXp xp = new TestXp(0);
+		EnchantingArea a = enchantWithNetwork(h, p, xp, 30);
+		check(h, a.slots.get(0).getItem().isEnchanted(), "sword not enchanted");
+		check(h, p.experienceLevel == 27, "levels after enchanting: " + p.experienceLevel);
+		h.succeed();
+	}
+
+	/** Too little XP in total: nothing changes anywhere. */
+	public static void enchantingInsufficient(GameTestHelper h, ServerPlayer p) {
+		TestXp xp = new TestXp(100);
+		EnchantingArea a = enchantWithNetwork(h, p, xp, 5);
+		check(h, !a.slots.get(0).getItem().isEnchanted(), "sword enchanted");
+		check(h, xp.points == 100, "network points changed " + xp.points);
+		check(h, com.obscura.storage.fluid.XpTransfer.playerPoints(p) == com.obscura.storage.fluid.XpMath.pointsForLevel(5), "player points " + com.obscura.storage.fluid.XpTransfer.playerPoints(p));
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 5, "lapis");
+		h.succeed();
+	}
+
 	/** Enchanting without shelves: no offer above level 8, as at a bare vanilla table. More than 15 shelves don't fit. */
 	public static void enchantingNoShelves(GameTestHelper h, ServerPlayer p) {
 		WorkshopTerminalBlockEntity te = network(h);

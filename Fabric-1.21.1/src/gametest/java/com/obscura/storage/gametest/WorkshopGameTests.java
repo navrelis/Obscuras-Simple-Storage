@@ -69,6 +69,31 @@ public class WorkshopGameTests implements FabricGameTest {
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingNetworkCovers(GameTestHelper h) {
+		WorkshopChecks.enchantingNetworkCovers(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingNetworkPartial(GameTestHelper h) {
+		WorkshopChecks.enchantingNetworkPartial(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingNetworkMakesUpLevel(GameTestHelper h) {
+		WorkshopChecks.enchantingNetworkMakesUpLevel(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingNoNetworkXp(GameTestHelper h) {
+		WorkshopChecks.enchantingNoNetworkXp(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingInsufficient(GameTestHelper h) {
+		WorkshopChecks.enchantingInsufficient(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
 	public void workshopEnchantingNoShelves(GameTestHelper h) {
 		WorkshopChecks.enchantingNoShelves(h, player(h));
 	}

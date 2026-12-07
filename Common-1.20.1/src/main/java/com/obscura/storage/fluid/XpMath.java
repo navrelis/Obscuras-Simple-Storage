@@ -52,6 +52,25 @@ public final class XpMath {
 		return Math.max(0, pointsForLevel(level + levels) - total);
 	}
 
+	/** Points an enchanting offer {@code offer} (0..2) of level requirement {@code cost} takes: what a player at exactly level {@code cost} loses by paying {@code offer + 1} levels. */
+	public static long enchantPoints(int cost, int offer) {
+		return pointsForLevel(cost) - pointsForLevel(Math.max(0, cost - (offer + 1)));
+	}
+
+	/**
+	 * Whether an enchanting offer can be taken: the player is at level {@code cost}, or the player's and the network's
+	 * points together reach the start of level {@code cost}; either way they must cover {@link #enchantPoints}.
+	 */
+	public static boolean enchantUsable(int playerLevel, long playerPoints, long networkPoints, int cost, int offer) {
+		long total = playerPoints + networkPoints;
+		return (playerLevel >= cost || total >= pointsForLevel(cost)) && total >= enchantPoints(cost, offer);
+	}
+
+	/** The part of {@code pay} points the network gives first; the player gives the rest. */
+	public static long networkShare(long pay, long networkPoints) {
+		return Math.min(pay, Math.max(0, networkPoints));
+	}
+
 	/** Short amount at the 0.6 count scale: {@code 750m} under a bucket, then {@code 48B}, {@code 1.2kB}, {@code 3.4MB}. */
 	public static String formatMb(long mb) {
 		if (mb < 1000)return mb + "m";

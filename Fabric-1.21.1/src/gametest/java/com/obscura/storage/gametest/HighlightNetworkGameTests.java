@@ -182,6 +182,34 @@ public class HighlightNetworkGameTests implements FabricGameTest {
 		return positions(ItemLocator.collect(connector.getMergedHandler(), key, h.getLevel(), ItemLocator::locateBlock));
 	}
 
+	/** A block that holds only fluid (a water cauldron, no inventory) on the network is highlighted too, like in the Fluids tab. */
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+	public void locateAllIncludesFluidOnlyStorage(GameTestHelper h) {
+		BlockPos conn = new BlockPos(2, 2, 2), tank = conn.east(2);
+		h.setBlock(conn, Content.connector.get());
+		terminalAbove(h, conn.above());
+		h.setBlock(conn.east(), Content.fluidConnector.get());
+		h.setBlock(tank, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+		chest(h, conn.north(), new ItemStack(Items.GOLD_INGOT, 7));
+		StorageTerminalBlockEntity te = terminal(h, conn.above());
+		InventoryConnectorBlockEntity connector = h.getBlockEntity(conn);
+		h.startSequence()
+		.thenWaitUntil(() -> {
+			var n = te.fluids.network(h.getLevel(), te.getBlockPos());
+			h.assertTrue(n != null && n.tankCount() == 1, "the terminal sees the cauldron");
+			h.assertTrue(positions(ItemLocator.searchAll(te, h.getLevel())).contains(h.absolutePos(conn.north())), "the chest is found");
+		})
+		.thenExecute(() -> {
+			Set<BlockPos> fromTerminal = positions(ItemLocator.searchAll(te, h.getLevel()));
+			h.assertTrue(fromTerminal.contains(h.absolutePos(tank)), "cauldron highlighted from the terminal: " + fromTerminal);
+			h.assertTrue(fromTerminal.contains(h.absolutePos(conn.north())), "chest still highlighted: " + fromTerminal);
+			h.assertTrue(fromTerminal.size() == 2, "chest and cauldron once each: " + fromTerminal);
+			Set<BlockPos> fromConnector = positions(ItemLocator.searchAll(connector));
+			h.assertTrue(fromConnector.equals(fromTerminal), "same set from the connector: " + fromConnector);
+		})
+		.thenSucceed();
+	}
+
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
 	public void locateAllWithoutInventories(GameTestHelper h) {
 		// A terminal with nothing behind it, and a connector network that has no inventory

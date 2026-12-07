@@ -1,5 +1,16 @@
 # Simple Storage Remastered - Changelog
 
+## v6.0.1
+
+### Fixes
+* **Crafting and Workshop Terminal:** the Items and Fluids tabs no longer cover the scrollbar. The XP Deposit and Withdraw buttons now stay in one column with the other buttons on the left.
+* **Bookshelf counter.** In the Workshop's enchanting mode the shelf count is no longer cut off by the offers; hover it for n/15.
+* **Highlight** also outlines fluid-only storages: tanks that hold fluids or XP.
+* **Workshop enchanting pays with network XP first.** When XP is stored in the terminal's network, taking an enchantment offer uses that XP first and only takes your own XP for what the network cannot cover. An offer is available when your level reaches its requirement, or when your XP together with the network's XP reaches that level, and the total covers the price (what going down 1, 2 or 3 levels from the required level costs). Lapis is unchanged; in creative nothing is paid.
+
+### Changes
+* **Side tabs can be restyled.** The Items/Fluids tabs are drawn from textures (`widget/side_tab*` sprites on 1.21.1, `gui/side_tab*.png` on 1.20.1), so resource packs can restyle them.
+
 ## v6.0.0
 
 ### Highlights

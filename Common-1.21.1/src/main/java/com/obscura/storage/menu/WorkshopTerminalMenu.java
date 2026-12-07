@@ -28,6 +28,8 @@ import com.obscura.storage.Content;
 import com.obscura.storage.block.entity.WorkshopTerminalBlockEntity;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.menu.workshop.AnvilArea;
+import com.obscura.storage.fluid.FluidNetwork;
+import com.obscura.storage.fluid.XpTransfer;
 import com.obscura.storage.menu.workshop.EnchantingArea;
 import com.obscura.storage.menu.workshop.GrindstoneArea;
 import com.obscura.storage.menu.workshop.SmithingArea;
@@ -98,7 +100,25 @@ public class WorkshopTerminalMenu extends CraftingTerminalMenu {
 		addArea(new SmithingArea(te != null ? new SmithingMenu(0, pinv, access) : new SmithingMenu(0, pinv)));
 		addArea(new StonecutterArea(new StonecutterMenu(0, pinv, access)));
 		addArea(new GrindstoneArea(new GrindstoneMenu(0, pinv, atPlayer)));
-		addArea(new EnchantingArea(pinv, access, te != null ? workshop().getBookshelves() : new SimpleContainer(1)));
+		EnchantingArea enchanting = new EnchantingArea(pinv, access, te != null ? workshop().getBookshelves() : new SimpleContainer(1));
+		if (te != null)enchanting.setXpSource(new EnchantingArea.XpSource() {
+			private FluidNetwork net() {
+				return te.fluids.network(te.getLevel(), te.getBlockPos());
+			}
+
+			@Override
+			public long points() {
+				FluidNetwork n = net();
+				return n == null ? 0 : XpTransfer.storedPoints(n);
+			}
+
+			@Override
+			public long take(long points, boolean simulate) {
+				FluidNetwork n = net();
+				return n == null ? 0 : XpTransfer.takePoints(n, points, simulate);
+			}
+		});
+		addArea(enchanting);
 		// The player's own ender chest (on the client the local player's, filled by the slot sync)
 		List<Slot> ender = new ArrayList<>();
 		for (int r = 0; r < 3; r++)

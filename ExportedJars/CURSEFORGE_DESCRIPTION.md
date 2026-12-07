@@ -2,7 +2,7 @@
 
 **Connect the chests, barrels and other inventories you already have into one network and reach all of it from a single terminal. No power, no channels, no storage cells.**
 
-[![BisectHosting Game Server](https://media.forgecdn.net/attachments/1563/173/bisecthostingbanner-webp.webp)](https://www.bisecthosting.com/OBCR)
+[![BisectHosting Game Server](https://media.forgecdn.net/attachments/2340/970/spec_nytheria_promobanner-png.png)](https://www.bisecthosting.com/OBCR)
 
 Simple Storage Remastered is a vanilla-style storage mod and a maintained fork of [Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage-fabric) by tom5454 (formerly Obscura's Simple Storage). Your items stay in normal containers; the mod gives you one searchable list, crafting and workstations at the terminal, wireless access, filters, item and fluid transport and a few redstone tools. Worlds from Tom's Simple Storage and from Obscura's Simple Storage are converted automatically when you load them (see the FAQ). Available for Fabric and NeoForge on Minecraft 1.21.1, and for Fabric and Forge on Minecraft 1.20.1.
 
@@ -196,7 +196,7 @@ No power, no channels, no storage cells and no autocrafting. Your items stay in 
 Yes, it is MIT licensed.
 
 **Where do I report bugs or ask for help?**
-[Join my Discord](https://discord.gg/VtxfC6mAq9). Please include your Minecraft version, loader and the file name you use.
+[Join my Discord](https://discord.com/invite/eHCdUJkUQg). Please include your Minecraft version, loader and the file name you use.
 
 ---
 
@@ -212,4 +212,4 @@ All credit for the original concept and foundation goes to **tom5454**, the auth
 
 **Links**
 - Source code: [github.com/navrelis/Obscuras-Simple-Storage](https://github.com/navrelis/Obscuras-Simple-Storage)
-- Bug reports and help: [Join my Discord](https://discord.gg/VtxfC6mAq9)
+- Bug reports and help: [Join my Discord](https://discord.com/invite/eHCdUJkUQg)

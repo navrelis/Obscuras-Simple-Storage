@@ -22,6 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.obscura.storage.Config;
+import com.obscura.storage.fluid.FluidNetwork;
+import com.obscura.storage.fluid.TerminalFluids;
 import com.obscura.storage.block.AbstractStorageTerminalBlock;
 import com.obscura.storage.block.AbstractStorageTerminalBlock.TerminalPos;
 import com.obscura.storage.block.entity.InventoryConnectorBlockEntity;
@@ -117,12 +119,20 @@ public class ItemLocator {
 
 	/** Every inventory of the network the terminal reads: {@link #collect} without an item. */
 	public static SearchResult searchAll(StorageTerminalBlockEntity te, ServerLevel level) {
-		return collect(getTerminalAccess(te, level), null, level, ItemLocator::locateBlock);
+		return withFluids(collect(getTerminalAccess(te, level), null, level, ItemLocator::locateBlock), te.fluids.network(level, te.getBlockPos()), level.dimension());
 	}
 
 	/** Every inventory of the network of {@code connector}. */
 	public static SearchResult searchAll(InventoryConnectorBlockEntity connector) {
-		return collect(connector.getMergedHandler(), null, connector.getLevel(), ItemLocator::locateBlock);
+		return withFluids(collect(connector.getMergedHandler(), null, connector.getLevel(), ItemLocator::locateBlock), new TerminalFluids().network(connector.getLevel(), connector.getBlockPos()), connector.getLevel().dimension());
+	}
+
+	/** Adds the fluid tanks the terminal's Fluids tab reads. They hold no item inventory, so the item scan alone misses fluid-only blocks. */
+	private static SearchResult withFluids(SearchResult r, FluidNetwork fluids, ResourceKey<Level> dim) {
+		if (fluids == null)return r;
+		Set<Location> all = new LinkedHashSet<>(r.located());
+		for (BlockPos p : fluids.tankPositions())all.add(new Location(p.immutable(), dim));
+		return new SearchResult(new ArrayList<>(all), r.unknown());
 	}
 
 	private static void replyAll(ServerPlayer player, SearchResult res) {

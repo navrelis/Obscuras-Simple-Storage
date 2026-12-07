@@ -38,6 +38,9 @@ import com.obscura.storage.screen.widget.IconButton;
 public class TerminalFluidView {
 	private static final ResourceLocation XP_DEPOSIT = ResourceLocation.tryBuild(StorageMod.modid, "icons/xp_deposit");
 	private static final ResourceLocation XP_WITHDRAW = ResourceLocation.tryBuild(StorageMod.modid, "icons/xp_withdraw");
+	private static final ResourceLocation TAB = ResourceLocation.tryBuild(StorageMod.modid, "widget/side_tab");
+	private static final ResourceLocation TAB_SELECTED = ResourceLocation.tryBuild(StorageMod.modid, "widget/side_tab_selected");
+	private static final ResourceLocation TAB_HOVERED = ResourceLocation.tryBuild(StorageMod.modid, "widget/side_tab_hovered");
 	private static final int TAB_X = 194, TAB_Y = 18, TAB_STEP = 28, TAB_SIZE = 26;
 
 	private final AbstractStorageTerminalScreen<?> screen;
@@ -46,6 +49,7 @@ public class TerminalFluidView {
 	private List<Map.Entry<FluidKey, Long>> shown = List.of();
 	private int hovered = -1;
 	private XpButton deposit, withdraw;
+	private Tab itemsTab, fluidsTab;
 	private Object tooltipFor;
 
 	public TerminalFluidView(AbstractStorageTerminalScreen<?> screen, StorageTerminalMenu menu) {
@@ -60,11 +64,23 @@ public class TerminalFluidView {
 	/** Adds the tabs and the XP buttons; the XP buttons go below the 8 buttons of the left column. */
 	public void init(Consumer<AbstractWidget> add) {
 		int x = screen.getGuiLeft(), y = screen.getGuiTop();
-		add.accept(new Tab(x + TAB_X, y + TAB_Y, false, new ItemStack(Content.terminal.get())));
-		add.accept(new Tab(x + TAB_X, y + TAB_Y + TAB_STEP, true, new ItemStack(Items.WATER_BUCKET)));
+		add.accept(itemsTab = new Tab(x + TAB_X, y + TAB_Y, false, new ItemStack(Content.terminal.get())));
+		add.accept(fluidsTab = new Tab(x + TAB_X, y + TAB_Y + TAB_STEP, true, new ItemStack(Items.WATER_BUCKET)));
 		add.accept(deposit = new XpButton(x - 18, y + 5 + 18 * 8, true));
 		add.accept(withdraw = new XpButton(x - 18, y + 5 + 18 * 9, false));
 		tooltipFor = null;
+	}
+
+	/** The XP buttons, for screens that lay out the left button column themselves. */
+	public List<AbstractWidget> xpButtons() {
+		return List.of(deposit, withdraw);
+	}
+
+	/** Puts the tabs on the panel's right edge again after the screen changed its leftPos (recipe book). */
+	public void moveTabs() {
+		int x = screen.getGuiLeft() + TAB_X, y = screen.getGuiTop() + TAB_Y;
+		itemsTab.setPosition(x, y);
+		fluidsTab.setPosition(x, y + TAB_STEP);
 	}
 
 	private void updateButtons() {
@@ -149,10 +165,10 @@ public class TerminalFluidView {
 	}
 
 	public void getExclusionAreas(Consumer<Box> consumer) {
-		consumer.accept(new Box(screen.getGuiLeft() + TAB_X - 4, screen.getGuiTop() + TAB_Y, TAB_SIZE + 4, TAB_STEP + TAB_SIZE));
+		consumer.accept(new Box(screen.getGuiLeft() + TAB_X, screen.getGuiTop() + TAB_Y, TAB_SIZE, TAB_STEP + TAB_SIZE));
 	}
 
-	/** Items/Fluids side tab on the panel's right edge; the selected one is wider and joins the panel. */
+	/** Items/Fluids side tab on the panel's right edge; the selected one is drawn lighter; both sit fully outside the panel. */
 	private class Tab extends AbstractWidget {
 		private final boolean fluids;
 		private final ItemStack icon;
@@ -167,12 +183,8 @@ public class TerminalFluidView {
 		@Override
 		protected void renderWidget(GuiGraphics st, int mouseX, int mouseY, float pt) {
 			boolean sel = fluidsShown == fluids;
-			int x = sel ? getX() - 4 : getX(), y = getY(), w = sel ? TAB_SIZE + 4 : TAB_SIZE, h = TAB_SIZE;
-			st.fill(x, y, x + w, y + h, 0xFF000000);
-			st.fill(x, y + 1, x + w - 1, y + h - 1, 0xFFFFFFFF);
-			st.fill(x + 1, y + 2, x + w - 1, y + h - 1, 0xFF555555);
-			st.fill(x + 1, y + 2, x + w - 2, y + h - 2, sel ? 0xFFC6C6C6 : 0xFF9C9C9C);
-			st.renderItem(icon, getX() + 4, y + 5);
+			st.blitSprite(sel ? TAB_SELECTED : isHoveredOrFocused() ? TAB_HOVERED : TAB, getX(), getY(), TAB_SIZE, TAB_SIZE);
+			st.renderItem(icon, getX() + 4, getY() + 5);
 		}
 
 		@Override

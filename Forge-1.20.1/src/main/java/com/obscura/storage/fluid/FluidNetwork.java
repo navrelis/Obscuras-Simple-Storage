@@ -86,6 +86,10 @@ public class FluidNetwork {
 			this.side = side;
 		}
 
+		public BlockPos pos() {
+			return pos;
+		}
+
 		@Override
 		public IFluidHandler get() {
 			// Never loads a chunk; one that is only kept in memory is not saved, fluid moved there could be lost
@@ -115,6 +119,15 @@ public class FluidNetwork {
 
 	public int tankCount() {
 		return tanks.size();
+	}
+
+	/** Positions of the tanks that are blocks (the highlight shows them). */
+	public List<BlockPos> tankPositions() {
+		List<BlockPos> l = new ArrayList<>(tanks.size());
+		for (var t : tanks) {
+			if (t instanceof Tank k)l.add(k.pos());
+		}
+		return l;
 	}
 
 	/** All loaded tanks as one handler; what the Fluid Connector exposes on its sides. */

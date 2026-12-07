@@ -25,6 +25,11 @@ public final class XpTransfer {
 		return XpMath.pointsForLevel(p.experienceLevel) + Math.round(p.experienceProgress * p.getXpNeededForNextLevel());
 	}
 
+	/** Sets the player's XP to exactly {@code total} points (level and progress). */
+	public static void setPlayerPoints(ServerPlayer p, long total) {
+		setPoints(p, total, total - playerPoints(p));
+	}
+
 	private static void setPoints(ServerPlayer p, long total, long delta) {
 		int lvl = XpMath.levelForPoints(total);
 		p.setExperienceLevels(lvl);
@@ -85,9 +90,36 @@ public final class XpTransfer {
 
 	/** Whole XP points stored in the network. */
 	public static long storedPoints(Map<FluidKey, Long> contents) {
+		return storedPoints(contents.entrySet());
+	}
+
+	public static long storedPoints(Iterable<Map.Entry<FluidKey, Long>> contents) {
 		long mb = 0;
-		for (Map.Entry<FluidKey, Long> e : contents.entrySet())if (e.getKey().isExperience())mb += e.getValue();
+		for (Map.Entry<FluidKey, Long> e : contents)if (e.getKey().isExperience())mb += e.getValue();
 		return mb / perPoint();
+	}
+
+	/** Whole XP points stored in the network. */
+	public static long storedPoints(FluidNetwork net) {
+		return storedPoints(net.contents());
+	}
+
+	/** Takes up to {@code points} points from the network's XP fluids ({@code simulate}: only counts). Returns the points taken. */
+	public static long takePoints(FluidNetwork net, long points, boolean simulate) {
+		long per = perPoint();
+		long moved = 0;
+		for (FluidKey k : stored(net, FluidKey::isExperience)) {
+			if (points - moved <= 0)break;
+			long has = net.extract(k, (points - moved) * per, true) / per;
+			if (has <= 0)continue;
+			if (!simulate) {
+				long out = net.extract(k, has * per, false);
+				if (out % per > 0)net.insert(k, out % per, false);
+				has = out / per;
+			}
+			moved += has;
+		}
+		return moved;
 	}
 
 	/** The XP fluids in the network, the most first. */

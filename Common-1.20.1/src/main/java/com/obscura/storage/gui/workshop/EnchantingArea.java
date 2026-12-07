@@ -5,8 +5,10 @@ import java.util.function.Consumer;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.EnchantmentMenu;
@@ -17,6 +19,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 
 import com.obscura.storage.Content;
+import com.obscura.storage.fluid.XpMath;
+import com.obscura.storage.fluid.XpTransfer;
 import com.obscura.storage.util.DataSlots;
 
 /**
@@ -24,6 +28,14 @@ import com.obscura.storage.util.DataSlots;
  * (each counts 1, at most 15), not the blocks around it. The shelves stay in the terminal.
  */
 public class EnchantingArea extends WorkArea {
+	/** The network's XP, in points: paid first when an offer is taken. */
+	public interface XpSource {
+		long points();
+
+		/** Takes up to {@code points} points ({@code simulate}: only counts); returns the points taken. */
+		long take(long points, boolean simulate);
+	}
+
 	public static final int MAX_SHELVES = 15;
 	private final Table menu;
 	private final Slot shelves;
@@ -49,6 +61,10 @@ public class EnchantingArea extends WorkArea {
 			}
 		};
 		slots.add(shelves);
+	}
+
+	public void setXpSource(XpSource source) {
+		menu.xp = source;
 	}
 
 	public static boolean isShelf(ItemStack stack) {
@@ -108,11 +124,40 @@ public class EnchantingArea extends WorkArea {
 		private final ContainerLevelAccess access;
 		private final Container shelfInv;
 		private final RandomSource random = RandomSource.create();
+		XpSource xp;
 
 		Table(Inventory pinv, ContainerLevelAccess access, Container shelfInv) {
 			super(0, pinv, access);
 			this.access = access;
 			this.shelfInv = shelfInv;
+		}
+
+		/**
+		 * Server: taking an offer pays with the network's XP first and the player's own for the rest, see
+		 * {@link XpMath#enchantUsable}. Vanilla does the enchanting and the lapis; the player's XP is set to what it
+		 * should be afterwards. Without network XP (or in creative) it is vanilla.
+		 */
+		@Override
+		public boolean clickMenuButton(Player player, int id) {
+			if (xp == null || id < 0 || id >= 3 || costs[id] <= 0 || player.getAbilities().instabuild || !(player instanceof ServerPlayer sp))return super.clickMenuButton(player, id);
+			int cost = costs[id];
+			long own = XpTransfer.playerPoints(sp);
+			long net = xp.points();
+			if (net <= 0)return super.clickMenuButton(player, id);
+			if (!XpMath.enchantUsable(sp.experienceLevel, own, net, cost, id))return false;
+			long pay = XpMath.enchantPoints(cost, id);
+			long fromNet = xp.take(XpMath.networkShare(pay, net), true);
+			long fromPlayer = pay - fromNet;
+			if (fromPlayer > own)return false;
+			// Vanilla needs the level; give it for the call and set the real result afterwards
+			if (sp.experienceLevel < cost)XpTransfer.setPlayerPoints(sp, Math.max(own, XpMath.pointsForLevel(cost)));
+			if (!super.clickMenuButton(player, id)) {
+				XpTransfer.setPlayerPoints(sp, own);
+				return false;
+			}
+			xp.take(fromNet, false);
+			XpTransfer.setPlayerPoints(sp, own - fromPlayer);
+			return true;
 		}
 
 		@Override

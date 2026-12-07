@@ -6,6 +6,7 @@ import java.util.List;
 import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.recipebook.GhostRecipe;
@@ -83,12 +84,14 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	private void setButtonsPos() {
 		searchField.setX(this.leftPos + 82);
 		btnClr.setX(this.leftPos + 80);
-		int space = recipeBookGui.isVisible() ? recipeBookGui.searchBox.getY() - 16 : imageHeight;
-		List<ButtonExt> buttons = Arrays.asList(buttonSortingType, buttonDirection, buttonSearchType, buttonCtrlMode, buttonGhostMode, buttonPullFromInv, buttonTallMode, buttonTidy, buttonHighlight);
+		int space = recipeBookGui.isVisible() ? recipeBookGui.searchBox.getY() - 16 : topPos + imageHeight;
+		List<AbstractWidget> buttons = new java.util.ArrayList<>(Arrays.asList(buttonSortingType, buttonDirection, buttonSearchType, buttonCtrlMode, buttonGhostMode, buttonPullFromInv, buttonTallMode, buttonTidy, buttonHighlight));
+		buttons.addAll(fluidView.xpButtons());
+		fluidView.moveTabs();
 		int y = topPos + 5;
 		int x = leftPos - 18;
 		for (int i = 0; i < buttons.size(); i++) {
-			ButtonExt b = buttons.get(i);
+			AbstractWidget b = buttons.get(i);
 			if(y + 18 > space) {
 				y = topPos + 5;
 				x -= 18;
