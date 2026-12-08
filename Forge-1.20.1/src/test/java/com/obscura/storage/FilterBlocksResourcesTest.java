@@ -125,7 +125,7 @@ public class FilterBlocksResourcesTest {
 		}
 		for (String icon : ICONS) {
 			BufferedImage img = image(ASSETS.resolve("textures/gui/sprites/icons/" + icon + ".png"));
-			assertEquals("16x16", img.getWidth() + "x" + img.getHeight(), "icons/" + icon + ".png");
+			assertEquals("32x32", img.getWidth() + "x" + img.getHeight(), "icons/" + icon + ".png");   // HD icons: 2x texels, drawn in the same 16x16 GUI box
 		}
 	}
 

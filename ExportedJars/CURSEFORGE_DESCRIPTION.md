@@ -206,9 +206,6 @@ Simple Storage Remastered is developed and maintained by **Navrelis** and licens
 
 All credit for the original concept and foundation goes to **tom5454**, the author of [Tom's Simple Storage](https://www.curseforge.com/minecraft/mc-mods/toms-storage-fabric).
 
-**Textures:** a special thank you to **[Luna](https://www.curseforge.com/members/luna)** for giving me explicit permission to use her vanilla-style textures in this fork. Please check out and support her original work: [Re-Imagine-Tom-Simple-Storage](https://www.curseforge.com/minecraft/texture-packs/re-imagine-tom-simple-storage)
-
-![Proof of permission](https://media.forgecdn.net/attachments/description/1475987/description_5a4c16ec-de88-4108-8f79-f3c38a7528e0.png)
 
 **Links**
 - Source code: [github.com/navrelis/Obscuras-Simple-Storage](https://github.com/navrelis/Obscuras-Simple-Storage)

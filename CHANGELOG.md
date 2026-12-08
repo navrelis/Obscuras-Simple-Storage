@@ -1,5 +1,18 @@
 # Simple Storage Remastered - Changelog
 
+## v6.1.0
+
+### Highlights
+* **New own art.** All textures are now drawn from scratch for this mod. Machine blocks use one colour per function family, so you can tell them apart at a glance. Items are redrawn as real tools.
+* **New cable look.** The Inventory Cable is an oak rail with iron straps; the framed cable texture is fixed.
+* **Oak GUI.** Terminals and other screens use a new oak-style GUI, and the GUI icons are now HD (2x) with even edges on buttons, side tabs and icons.
+* **Cable connector fix.** The Inventory Connector plate no longer flickers (z-fighting) on the cable frame.
+* **New jar names.** Jars are now named `simple_storage_remastered-<loader>-<minecraft version>-<mod version>.jar`, without `mc` and `v`.
+
+### Notes
+* Only art, GUI and the connector fix change; no gameplay, recipes, saves or configs.
+* Supported: Fabric 1.21.1, NeoForge 1.21.1, Fabric 1.20.1, Forge 1.20.1. More Minecraft versions follow in later updates.
+
 ## v6.0.1
 
 ### Fixes

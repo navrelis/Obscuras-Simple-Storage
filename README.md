@@ -6,10 +6,10 @@ Developed and maintained by **Navrelis**. Mod id: `simple_storage_remastered` (w
 ### Supported versions
 | Minecraft | Loader | Jar |
 | --- | --- | --- |
-| 1.21.1 | Fabric | `simple_storage_remastered-fabric-mc1.21.1-v6.0.0.jar` |
-| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-mc1.21.1-v6.0.0.jar` |
-| 1.20.1 | Fabric | `simple_storage_remastered-fabric-mc1.20.1-v6.0.0.jar` |
-| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-mc1.20.1-v6.0.0.jar` |
+| 1.21.1 | Fabric | `simple_storage_remastered-fabric-1.21.1-6.1.0.jar` |
+| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-1.21.1-6.1.0.jar` |
+| 1.20.1 | Fabric | `simple_storage_remastered-fabric-1.20.1-6.1.0.jar` |
+| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-1.20.1-6.1.0.jar` |
 
 All four builds have the same features and balance, except the Open Parties and Claims support, which is only in the two 1.21.1 builds. The server and the clients must run the same version.
 
@@ -22,7 +22,7 @@ All four builds have the same features and balance, except the Open Parties and 
 - **Exporter Keep N**: keeps the target stocked with N matching items.
 - **Machines are never storage**: furnaces, smokers, blast furnaces, brewing stands and hoppers are no longer part of the network (block tag `simple_storage_remastered:not_storage`, config `notStorageBlocks`). This fixes coal flickering between furnaces fed by Exporters.
 - **Open Parties and Claims** (1.21.1 only): Inventory Link channels can be Private, Party or Public, and claims are checked when you bind a Wireless Terminal.
-- **The Basic Inventory Hopper can no longer be crafted.** Placed ones keep working. This is why the version is 6.0.0.
+- **The Basic Inventory Hopper can no longer be crafted.** Placed ones keep working.
 
 ### New in v5.1.0
 - **Ejector**: takes matching items out of the storage and drops them in front of it, like a dropper. Needs redstone, with a Continuous and a Pulse mode.
@@ -101,7 +101,7 @@ Each loader is its own Gradle project; the loader-agnostic code lives in `Common
 | `Fabric-1.20.1` | `gradlew.bat build` | `gradlew.bat runGametest` |
 | `Forge-1.20.1` | `gradlew.bat build` | `gradlew.bat runGameTestServer`, and `gradlew.bat -PneoForge runGameTestServer` for NeoForge 1.20.1 |
 
-The jars are written to each project's `build/libs/` (for example `simple_storage_remastered-fabric-mc1.21.1-v6.0.0.jar`; ignore the `-sources` jar). GameTests are not part of the release jars. `gradlew.bat runClient` starts a dev client.
+The jars are written to each project's `build/libs/` (for example `simple_storage_remastered-fabric-1.21.1-6.1.0.jar`; ignore the `-sources` jar). GameTests are not part of the release jars. `gradlew.bat runClient` starts a dev client.
 
 To build, test and collect all four release jars in one go, run the release script with PowerShell 7:
 
@@ -117,4 +117,3 @@ MIT, see [LICENSE](LICENSE).
 
 ### Credits
 - **Navrelis**: development, performance work, new features, bug fixes
-- **[Luna](https://www.curseforge.com/members/luna)**: vanilla-style textures, used with her explicit permission

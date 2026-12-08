@@ -11,7 +11,7 @@
     2. the project's GameTest task (Fabric: runGametest, NeoForge/Forge: runGameTestServer)
     3. Forge-1.20.1 only: the same GameTests again on NeoForge 1.20.1 (gradlew -PneoForge clean runGameTestServer)
   and stops with a clear error on the first failing step. Only when every project passed, the four release jars
-  (simple_storage_remastered-<loader>-mc<ver>-<version>.jar, never the -sources jars) are copied into ExportedJars,
+  (simple_storage_remastered-<loader>-<mc>-<version>.jar, never the -sources jars) are copied into ExportedJars,
   overwriting older jars of the same name. Jars of other versions (for example v3.0.2) are left alone.
   Every jar is checked for its loader metadata file and for leaked GameTest classes before it is copied.
   A summary table (project, JUnit tests, GameTests, jar, size) is printed at the end.

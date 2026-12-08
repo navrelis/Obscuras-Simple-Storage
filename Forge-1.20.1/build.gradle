@@ -132,7 +132,7 @@ tasks.withType(JavaCompile).configureEach {
 processResources {
     inputs.property "version", project.version.toString().replaceFirst("^v", "")
     filesMatching("META-INF/mods.toml") {
-        // Forge only accepts maven style versions (no leading "v"); the jar name keeps the v4.0.0 spelling
+        // Forge only accepts maven style versions (no leading "v")
         expand "version": project.version.toString().replaceFirst("^v", "")
     }
 }
