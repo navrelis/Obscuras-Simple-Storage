@@ -15,6 +15,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import com.obscura.storage.Content;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.menu.CraftingTerminalMenu;
 import com.obscura.storage.menu.WorkshopTerminalMenu;
@@ -31,13 +32,13 @@ import com.obscura.storage.screen.workshop.WorkshopPanel;
 
 /** The Crafting Terminal's screen with mode tabs above the panel and the upgrade column below the scroll bar. */
 public class WorkshopTerminalScreen extends CraftingTerminalScreen {
-	private static final ResourceLocation TABS = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/workshop/tabs.png");
+	private static final ResourceLocation TABS = GuiStyle.sheet("workshop/tabs");
 	private static final ResourceLocation[] GUIS = new ResourceLocation[WorkshopMode.VALUES.length];
 	private static final ResourceLocation[] GHOSTS = new ResourceLocation[WorkshopMode.VALUES.length];
 	static {
 		for (WorkshopMode m : WorkshopMode.VALUES) {
-			GUIS[m.ordinal()] = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/workshop/" + m.id() + ".png");
-			GHOSTS[m.ordinal()] = ResourceLocation.tryBuild(StorageMod.modid, "icons/upgrade_" + m.id());
+			GUIS[m.ordinal()] = GuiStyle.sheet("workshop/" + m.id());
+			GHOSTS[m.ordinal()] = GuiStyle.sprite("icons/upgrade_" + m.id());
 		}
 	}
 	private static final int TAB_W = 27;

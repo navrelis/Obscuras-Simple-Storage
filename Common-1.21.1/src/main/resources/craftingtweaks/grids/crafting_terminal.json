@@ -1,0 +1,7 @@
+{
+  "modid": "simple_storage_remastered",
+  "containerClass": "com.obscura.storage.menu.CraftingTerminalMenu",
+  "getGridStartFunctionClass": "com.obscura.storage.compat.craftingtweaks.CraftingGridStart",
+  "gridSize": 9,
+  "alignToGrid": "left"
+}

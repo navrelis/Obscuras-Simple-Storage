@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.client.ClientUtil;
 import com.obscura.storage.menu.LevelEmitterMenu;
@@ -20,7 +21,7 @@ import com.obscura.storage.network.NetworkHandler;
 import com.obscura.storage.screen.widget.ToggleButton;
 
 public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu> {
-	private static final ResourceLocation gui = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/level_emitter.png");
+	private static final ResourceLocation gui = GuiStyle.sheet("level_emitter");
 	private ToggleButton lessThanBtn;
 	private ToggleButton analogBtn;
 	private EditBox textF;
@@ -69,8 +70,8 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 		});
 		addRenderableWidget(textF);
 		lessThanBtn = ToggleButton.builder(leftPos - 18, topPos + 5).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/greater_than")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/less_than")).
+				iconOff(GuiStyle.sprite("icons/greater_than")).
+				iconOn(GuiStyle.sprite("icons/less_than")).
 				build(s -> {
 					lessThanBtn.setState(s);
 					menu.lessThan = s;
@@ -81,8 +82,8 @@ public class LevelEmitterScreen extends AbstractFilteredScreen<LevelEmitterMenu>
 		lessThanBtn.setState(menu.lessThan);
 		addRenderableWidget(lessThanBtn);
 		analogBtn = ToggleButton.builder(leftPos - 18, topPos + 23).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/emitter_digital")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/emitter_analog")).
+				iconOff(GuiStyle.sprite("icons/emitter_digital")).
+				iconOn(GuiStyle.sprite("icons/emitter_analog")).
 				build(s -> {
 					analogBtn.setState(s);
 					menu.analog = s;

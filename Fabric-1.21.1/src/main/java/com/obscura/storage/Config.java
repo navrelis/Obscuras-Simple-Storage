@@ -24,6 +24,9 @@ public class Config implements ConfigData {
 	 */
 	@Excluded
 	public int configVersion = 0;
+	/** Client option: the classic grey GUI art instead of the own oak art (read once on first use, restart to apply). */
+	@Tooltip
+	public boolean classicGui = false;
 	public boolean onlyTrims = false, runMultithreaded = true;
 	public int invConnectorScanRange = 16;
 	public int wirelessRange = 32;
@@ -132,6 +135,11 @@ public class Config implements ConfigData {
 		tidyMovesPerTick = Mth.clamp(tidyMovesPerTick, 1, 64);
 		tidyMaxSeconds = Mth.clamp(tidyMaxSeconds, 5, 600);
 		tidyCooldownSeconds = Mth.clamp(tidyCooldownSeconds, 0, 3600);
+	}
+
+	/** The local classicGui option: {@link #get()} is the server's copy once a world is joined. */
+	public static boolean classicGui() {
+		return StorageMod.LOADED_CONFIG.classicGui;
 	}
 
 	public static Config get() {

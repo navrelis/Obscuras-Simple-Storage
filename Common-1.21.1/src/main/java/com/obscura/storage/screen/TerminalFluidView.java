@@ -21,6 +21,7 @@ import net.minecraft.world.item.Items;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.obscura.storage.Content;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.fluid.FluidKey;
 import com.obscura.storage.fluid.FluidNetwork;
@@ -36,11 +37,11 @@ import com.obscura.storage.screen.widget.IconButton;
  * XP buttons in the left button column. The screen calls in from a few places; all state is here.
  */
 public class TerminalFluidView {
-	private static final ResourceLocation XP_DEPOSIT = ResourceLocation.tryBuild(StorageMod.modid, "icons/xp_deposit");
-	private static final ResourceLocation XP_WITHDRAW = ResourceLocation.tryBuild(StorageMod.modid, "icons/xp_withdraw");
-	private static final ResourceLocation TAB = ResourceLocation.tryBuild(StorageMod.modid, "widget/side_tab");
-	private static final ResourceLocation TAB_SELECTED = ResourceLocation.tryBuild(StorageMod.modid, "widget/side_tab_selected");
-	private static final ResourceLocation TAB_HOVERED = ResourceLocation.tryBuild(StorageMod.modid, "widget/side_tab_hovered");
+	private static final ResourceLocation XP_DEPOSIT = GuiStyle.sprite("icons/xp_deposit");
+	private static final ResourceLocation XP_WITHDRAW = GuiStyle.sprite("icons/xp_withdraw");
+	private static final ResourceLocation TAB = GuiStyle.sprite("widget/side_tab");
+	private static final ResourceLocation TAB_SELECTED = GuiStyle.sprite("widget/side_tab_selected");
+	private static final ResourceLocation TAB_HOVERED = GuiStyle.sprite("widget/side_tab_hovered");
 	private static final int TAB_X = 194, TAB_Y = 18, TAB_STEP = 28, TAB_SIZE = 26;
 
 	private final AbstractStorageTerminalScreen<?> screen;

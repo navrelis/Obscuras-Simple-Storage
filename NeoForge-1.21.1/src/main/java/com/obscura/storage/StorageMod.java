@@ -44,6 +44,7 @@ public class StorageMod {
 		LegacyConfigFiles.migrateAtStartup();
 		mc.registerConfig(ModConfig.Type.COMMON, Config.commonSpec);
 		mc.registerConfig(ModConfig.Type.SERVER, Config.serverSpec);
+		mc.registerConfig(ModConfig.Type.CLIENT, Config.clientSpec);
 		bus.register(Config.get());
 		bus.register(NetworkHandler.class);
 

@@ -1,0 +1,28 @@
+package com.obscura.storage.client;
+
+import net.minecraft.resources.ResourceLocation;
+
+import com.obscura.storage.Config;
+import com.obscura.storage.StorageMod;
+
+/**
+ * Picks between the own (oak) GUI art and the classic grey one (the art of v6.0.1 and earlier, in the
+ * Tom's Simple Storage look). The classic art sits next to the own art under a {@code classic/} folder,
+ * same file names and layout, so only the texture paths change. The option is read once, on first use,
+ * so a change needs a game restart.
+ */
+public final class GuiStyle {
+	private static final boolean CLASSIC = Config.classicGui();
+
+	private GuiStyle() {}
+
+	/** A sprite of the GUI atlas, e.g. {@code icons/tidy} or {@code widget/small_button}. */
+	public static ResourceLocation sprite(String path) {
+		return ResourceLocation.tryBuild(StorageMod.modid, CLASSIC ? "classic/" + path : path);
+	}
+
+	/** A GUI sheet below {@code textures/gui}, e.g. {@code crafting_terminal} or {@code workshop/anvil}. */
+	public static ResourceLocation sheet(String name) {
+		return ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/" + (CLASSIC ? "classic/" : "") + name + ".png");
+	}
+}

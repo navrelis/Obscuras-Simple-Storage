@@ -19,25 +19,26 @@ import net.minecraft.util.Mth;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 
 public abstract class ListWidget<T> extends AbstractWidget {
 	protected static final WidgetSprites LIST_BUTTON_SPRITES = new WidgetSprites(
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_button"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_button_disabled"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_button_hovered")
+			GuiStyle.sprite("widget/small_button"),
+			GuiStyle.sprite("widget/small_button_disabled"),
+			GuiStyle.sprite("widget/small_button_hovered")
 			);
 
 	protected static final WidgetSprites LIST_BUTTON_SPRITES_S = new WidgetSprites(
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_button_selected"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_button_disabled"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_button_selected_hovered")
+			GuiStyle.sprite("widget/small_button_selected"),
+			GuiStyle.sprite("widget/small_button_disabled"),
+			GuiStyle.sprite("widget/small_button_selected_hovered")
 			);
 
 	protected static final WidgetSprites SCROLL_SPRITES = new WidgetSprites(
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_scroll"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_scroll_disabled"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/small_scroll_hovered")
+			GuiStyle.sprite("widget/small_scroll"),
+			GuiStyle.sprite("widget/small_scroll_disabled"),
+			GuiStyle.sprite("widget/small_scroll_hovered")
 			);
 
 	private final int elemH;

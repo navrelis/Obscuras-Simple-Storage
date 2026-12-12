@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.menu.ItemFilterMenu;
 import com.obscura.storage.screen.widget.ToggleButton;
@@ -27,14 +28,14 @@ public class ItemFilterScreen extends AbstractFilteredScreen<ItemFilterMenu> {
 		//this.titleX = (this.xSize - this.font.getStringPropertyWidth(this.title)) / 2;
 
 		buttonAllowList = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/deny")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/allow")).
+				iconOff(GuiStyle.sprite("icons/deny")).
+				iconOn(GuiStyle.sprite("icons/allow")).
 				build(s -> click(1, s)));
 		buttonAllowList.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.denyList")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.allowList")));
 
 		buttonMatchNBT = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/match_tag_off")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/match_tag_on")).
+				iconOff(GuiStyle.sprite("icons/match_tag_off")).
+				iconOn(GuiStyle.sprite("icons/match_tag_on")).
 				build(s -> click(0, s)));
 		buttonMatchNBT.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.matchNBT_off")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.matchNBT_on")));
 	}

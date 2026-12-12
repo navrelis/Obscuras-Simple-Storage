@@ -11,13 +11,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.menu.FilingCabinetMenu;
 
 public class FilingCabinetScreen extends PlatformContainerScreen<FilingCabinetMenu> {
 	private static final ResourceLocation CONTAINER_BACKGROUND = ResourceLocation.parse("textures/gui/container/generic_54.png");
 	private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.parse("container/creative_inventory/scroller");
-	private static final ResourceLocation SIDE_SCROLLBAR = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/side_scrollbar.png");
+	private static final ResourceLocation SIDE_SCROLLBAR = GuiStyle.sheet("side_scrollbar");
 	private final int containerRows;
 	private int lastScroll;
 	protected float currentScroll;

@@ -83,7 +83,7 @@ public class StorageMod implements ModInitializer {
 
 	public static final Gson gson = new GsonBuilder().create();
 	public static ConfigHolder<Config> configHolder = registerConfig();
-	private static Config LOADED_CONFIG = configHolder.getConfig();
+	static Config LOADED_CONFIG = configHolder.getConfig();
 	public static volatile Config CONFIG = new Config();
 	static {
 		// A config file from an older version was migrated while loading, write it back in the new format.

@@ -27,6 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.inventory.ChannelVisibility;
 import com.obscura.storage.menu.InventoryLinkMenu;
@@ -38,10 +39,10 @@ import com.obscura.storage.screen.widget.EnumCycleButton;
 import com.obscura.storage.util.IDataReceiver;
 
 public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMenu> implements IDataReceiver {
-	private static final ResourceLocation gui = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/inventory_link.png");
-	private static final ResourceLocation privateChannel = ResourceLocation.tryBuild(StorageMod.modid, "icons/lock_on");
-	private static final ResourceLocation publicChannel = ResourceLocation.tryBuild(StorageMod.modid, "icons/lock_off");
-	private static final ResourceLocation partyChannel = ResourceLocation.tryBuild(StorageMod.modid, "icons/lock_party");
+	private static final ResourceLocation gui = GuiStyle.sheet("inventory_link");
+	private static final ResourceLocation privateChannel = GuiStyle.sprite("icons/lock_on");
+	private static final ResourceLocation publicChannel = GuiStyle.sprite("icons/lock_off");
+	private static final ResourceLocation partyChannel = GuiStyle.sprite("icons/lock_party");
 	private EditBox textF;
 	private Map<UUID, LinkChannel> connections = new HashMap<>();
 	private IconButton createBtn, deleteBtn;
@@ -98,13 +99,13 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 	protected void init() {
 		clearWidgets();
 		super.init();
-		createBtn = addRenderableWidget(new IconButton(leftPos + 121, topPos + 24, Component.translatable(""), ResourceLocation.tryBuild(StorageMod.modid, "icons/add"), b -> {
+		createBtn = addRenderableWidget(new IconButton(leftPos + 121, topPos + 24, Component.translatable(""), GuiStyle.sprite("icons/add"), b -> {
 			String name = textF.getValue().trim();
 			if (!name.isEmpty()) {
 				sendEdit(null, new LinkChannel(publicBtn.getState(), name));
 			}
 		}));
-		deleteBtn = addRenderableWidget(new IconButton(leftPos + 138, topPos + 24, Component.translatable(""), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
+		deleteBtn = addRenderableWidget(new IconButton(leftPos + 138, topPos + 24, Component.translatable(""), GuiStyle.sprite("icons/deny"), b -> {
 			sendEdit(channelsList.getSelected(), null);
 		}));
 		publicBtn = addRenderableWidget(new EnumCycleButton<>(leftPos + 155, topPos + 24, Component.translatable("narrator.simple_storage_remastered.inv_link_visibility"), "", ChannelVisibility.VALUES, s -> {

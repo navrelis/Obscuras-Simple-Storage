@@ -8,16 +8,17 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.util.IAutoFillTerminal;
 import com.obscura.storage.util.PopupMenuManager;
 import com.obscura.storage.util.PopupMenuManager.ButtonElement;
 
 public class TerminalSearchModeButton extends IconButton {
-	private static final ResourceLocation ICON = ResourceLocation.tryBuild(StorageMod.modid, "icons/search_mode");
-	private static final ResourceLocation AUTO = ResourceLocation.tryBuild(StorageMod.modid, "icons/search_mode_auto");
-	private static final ResourceLocation KEEP = ResourceLocation.tryBuild(StorageMod.modid, "icons/search_mode_keep");
-	private static final ResourceLocation SYNC = ResourceLocation.tryBuild(StorageMod.modid, "icons/search_mode_sync");
+	private static final ResourceLocation ICON = GuiStyle.sprite("icons/search_mode");
+	private static final ResourceLocation AUTO = GuiStyle.sprite("icons/search_mode_auto");
+	private static final ResourceLocation KEEP = GuiStyle.sprite("icons/search_mode_keep");
+	private static final ResourceLocation SYNC = GuiStyle.sprite("icons/search_mode_sync");
 	private int searchType = -1;
 
 	public TerminalSearchModeButton(int x, int y, PopupMenuManager menu, boolean canSync, Runnable sendUpdate) {

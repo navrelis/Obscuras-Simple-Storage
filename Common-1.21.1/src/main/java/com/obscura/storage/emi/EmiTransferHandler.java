@@ -13,11 +13,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.menu.CraftingTerminalMenu;
-import com.obscura.storage.screen.AbstractStorageTerminalScreen;
 import com.obscura.storage.util.IAutoFillTerminal;
 
 import dev.emi.emi.api.recipe.EmiPlayerInventory;
@@ -25,10 +22,7 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.recipe.handler.EmiCraftContext;
 import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
-import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.widget.Bounds;
-import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.Widget;
 
 public class EmiTransferHandler implements StandardRecipeHandler<CraftingTerminalMenu> {
@@ -47,8 +41,7 @@ public class EmiTransferHandler implements StandardRecipeHandler<CraftingTermina
 	public EmiPlayerInventory getInventory(AbstractContainerScreen<CraftingTerminalMenu> screen) {
 		List<EmiStack> stacks = new ArrayList<>();
 		screen.getMenu().slots.subList(1, screen.getMenu().slots.size()).stream().map(Slot::getItem).map(EmiStack::of).forEach(stacks::add);
-		if (screen instanceof AbstractStorageTerminalScreen scr && scr.isSmartItemSearchOn())
-			screen.getMenu().getStoredItems().forEach(s -> stacks.add(EmiStack.of(s.getStack(), s.getQuantity())));
+		screen.getMenu().getStoredItems().forEach(s -> stacks.add(EmiStack.of(s.getStack(), s.getQuantity())));
 		return new EmiPlayerInventory(stacks);
 	}
 
@@ -73,23 +66,7 @@ public class EmiTransferHandler implements StandardRecipeHandler<CraftingTermina
 	@Override
 	public void render(EmiRecipe recipe, EmiCraftContext<CraftingTerminalMenu> context, List<Widget> widgets,
 			GuiGraphics matrices) {
-		if (context.getScreen() instanceof AbstractStorageTerminalScreen scr && scr.isSmartItemSearchOn()) {
-			RenderSystem.enableDepthTest();
-			List<Integer> missing = handleRecipe(recipe, context.getScreen(), true);
-			int i = 0;
-			for (Widget w : widgets) {
-				if (w instanceof SlotWidget sw) {
-					int j = i++;
-					EmiIngredient stack = sw.getStack();
-					Bounds bounds = sw.getBounds();
-					if (sw.getRecipe() == null && !stack.isEmpty()) {
-						if (missing.contains(j)) {
-							matrices.fill(bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(), 0x44FF0000);
-						}
-					}
-				}
-			}
-		}
+		StandardRecipeHandler.renderMissing(recipe, context.getInventory(), widgets, matrices);
 	}
 
 	private static List<Integer> handleRecipe(EmiRecipe recipe, AbstractContainerScreen<CraftingTerminalMenu> screen, boolean simulate) {

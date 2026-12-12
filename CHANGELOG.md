@@ -1,5 +1,17 @@
 # Simple Storage Remastered - Changelog
 
+## v6.2.0
+
+### Highlights
+* **Classic GUI option.** A new client option, "Classic GUI style" (`classicGui`), brings back the grey GUI art instead of the oak one. It applies after a game restart.
+* **Clearer clear-grid button.** The X button of the crafting terminal has a light face, a dark frame and a red X in the oak style.
+* **EMI shows what is missing.** In EMI's recipe view for the Crafting Terminal, the slots of items you do not have are marked; items stored in the network count.
+* **Crafting Tweaks support.** With Crafting Tweaks installed, the Crafting Terminal grid gets the rotate, balance and clear buttons. Crafting Tweaks is optional.
+
+### Notes
+* For Fabric 1.21.1 and NeoForge 1.21.1. The 1.20.1 builds have no changes and stay at 6.1.0.
+* No changes to gameplay, recipes or saves; one new client option.
+
 ## v6.1.0
 
 ### Highlights

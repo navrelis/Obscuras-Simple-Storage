@@ -9,13 +9,14 @@ import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 
 public class IconButton extends Button {
 	protected static final WidgetSprites SPRITES = new WidgetSprites(
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/slot_button"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/slot_button_disabled"),
-			ResourceLocation.tryBuild(StorageMod.modid, "widget/slot_button_hovered")
+			GuiStyle.sprite("widget/slot_button"),
+			GuiStyle.sprite("widget/slot_button_disabled"),
+			GuiStyle.sprite("widget/slot_button_hovered")
 			);
 
 	protected Component name;

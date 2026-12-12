@@ -25,13 +25,14 @@ import net.minecraft.world.item.ItemStack;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.menu.CraftingTerminalMenu;
 import com.obscura.storage.screen.widget.ToggleButton;
 import com.obscura.storage.util.IAutoFillTerminal;
 
 public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<CraftingTerminalMenu> implements RecipeUpdateListener {
-	private static final ResourceLocation gui = ResourceLocation.tryBuild("simple_storage_remastered", "textures/gui/crafting_terminal.png");
+	private static final ResourceLocation gui = GuiStyle.sheet("crafting_terminal");
 	private final RecipeBookComponent recipeBookGui;
 	private boolean widthTooNarrow;
 	private ToggleButton buttonPullFromInv;
@@ -71,8 +72,8 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 		btnClr = new ButtonClear(leftPos + 80, topPos + 20 + rowCount * 18, b -> clearGrid());
 		addRenderableWidget(btnClr);
 		buttonPullFromInv = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18*6).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/refill_off")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/refill_on")).
+				iconOff(GuiStyle.sprite("icons/refill_off")).
+				iconOn(GuiStyle.sprite("icons/refill_on")).
 				build(s -> {
 					buttonPullFromInv.setState(s);
 					sendUpdate();
@@ -241,9 +242,9 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 
 	public static class ButtonClear extends Button {
 		private static final WidgetSprites SPRITES = new WidgetSprites(
-				ResourceLocation.tryBuild(StorageMod.modid, "widget/clear_button"),
-				ResourceLocation.tryBuild(StorageMod.modid, "widget/clear_button_disabled"),
-				ResourceLocation.tryBuild(StorageMod.modid, "widget/clear_button_hovered")
+				GuiStyle.sprite("widget/clear_button"),
+				GuiStyle.sprite("widget/clear_button_disabled"),
+				GuiStyle.sprite("widget/clear_button_hovered")
 				);
 
 		public ButtonClear(int x, int y, OnPress pressable) {

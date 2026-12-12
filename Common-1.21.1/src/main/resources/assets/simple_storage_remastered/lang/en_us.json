@@ -580,6 +580,8 @@
 	"text.autoconfig.simple_storage_remastered.option.tidyCooldownSeconds.@Tooltip": "Seconds after a run before the same network can be tidied again",
 	"text.autoconfig.simple_storage_remastered.option.tidyOpsOnly": "Tidy: operators only",
 	"text.autoconfig.simple_storage_remastered.option.tidyOpsOnly.@Tooltip": "Only operators (permission level 2) may use the Tidy button",
+	"text.autoconfig.simple_storage_remastered.option.classicGui": "Classic GUI style",
+	"text.autoconfig.simple_storage_remastered.option.classicGui.@Tooltip": "Use the classic grey GUI art of earlier versions instead of the oak one\nChanges apply after a game restart",
 	"text.autoconfig.simple_storage_remastered.option.tidyIncludeDocks": "Tidy: include Shulker Docks",
 	"text.autoconfig.simple_storage_remastered.option.tidyIncludeDocks.@Tooltip": "Also rearrange the contents of shulker boxes in Shulker Docks\nOff: docked boxes are never touched by Tidy",
 	"block.simple_storage_remastered.fluid_connector": "Fluid Connector",

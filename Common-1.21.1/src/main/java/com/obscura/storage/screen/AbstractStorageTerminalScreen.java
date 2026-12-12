@@ -50,6 +50,7 @@ import com.google.common.cache.LoadingCache;
 import com.google.gson.JsonElement;
 
 import com.obscura.storage.Config;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.StorageModClient;
 import com.obscura.storage.client.ClientUtil;
@@ -78,7 +79,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMenu> extends PlatformContainerScreen<T> {
 	private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.parse("container/creative_inventory/scroller");
 	private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.parse("container/creative_inventory/scroller_disabled");
-	private static final ResourceLocation FLOATING_SLOT = ResourceLocation.tryBuild(StorageMod.modid, "widget/floating_slot");
+	private static final ResourceLocation FLOATING_SLOT = GuiStyle.sprite("widget/floating_slot");
 
 	private static final LoadingCache<StoredItemStack, List<String>> tooltipCache =
 			CacheBuilder.newBuilder().expireAfterAccess(60, TimeUnit.SECONDS).maximumSize(10000).build(CacheLoader.from(key -> {
@@ -231,7 +232,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			sendUpdate();
 			refreshItemList = true;
 		}));
-		buttonSortingType.icon = s -> ResourceLocation.tryBuild(StorageMod.modid, switch (s) {
+		buttonSortingType.icon = s -> GuiStyle.sprite(switch (s) {
 			case AMOUNT -> "icons/sort_amount";
 			case NAME -> "icons/sort_name";
 			case BY_MOD -> "icons/sort_by_mod";
@@ -242,8 +243,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		});
 		buttonDirection = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18).
 				name(Component.translatable("narrator.simple_storage_remastered.terminal_sort_rev")).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/sort_desc")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/sort_asc")).
+				iconOff(GuiStyle.sprite("icons/sort_desc")).
+				iconOn(GuiStyle.sprite("icons/sort_asc")).
 				build(n -> {
 					comparator.setReversed(n);
 					buttonDirection.setState(n);
@@ -258,8 +259,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		}));
 		buttonGhostMode = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18*4).
 				name(Component.translatable("narrator.simple_storage_remastered.terminal_ghost_items")).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_off")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_0")).
+				iconOff(GuiStyle.sprite("icons/keep_last_off")).
+				iconOn(GuiStyle.sprite("icons/keep_last_0")).
 				build(n -> {
 					ghostItems = n;
 					buttonGhostMode.setState(n);
@@ -268,8 +269,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		buttonGhostMode.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.ghostMode_off")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.ghostMode_on")));
 		buttonTallMode = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18*5).
 				name(Component.translatable("narrator.simple_storage_remastered.terminal_tall_mode")).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/tall_terminal_off")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/tall_terminal_on")).
+				iconOff(GuiStyle.sprite("icons/tall_terminal_off")).
+				iconOn(GuiStyle.sprite("icons/tall_terminal_on")).
 				build(n -> {
 					tallMode = n;
 					buttonTallMode.setState(n);

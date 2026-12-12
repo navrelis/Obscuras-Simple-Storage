@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.item.IItemFilter;
 import com.obscura.storage.menu.InventoryConfiguratorMenu;
@@ -20,7 +21,7 @@ import com.obscura.storage.screen.widget.ToggleButton;
 import com.obscura.storage.util.Priority;
 
 public class InventoryConfiguratorScreen extends PlatformContainerScreen<InventoryConfiguratorMenu> {
-	private static final ResourceLocation GUI_TEXTURES = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/inventory_configurator.png");
+	private static final ResourceLocation GUI_TEXTURES = GuiStyle.sheet("inventory_configurator");
 	protected EnumCycleButton<Priority> buttonPriority;
 	protected EnumCycleButton<Direction> buttonSide;
 	protected IconButton buttonAddConnected, buttonRemoveAll, buttonRemoveFilter;
@@ -39,12 +40,12 @@ public class InventoryConfiguratorScreen extends PlatformContainerScreen<Invento
 			click(n.ordinal() << 3);
 		}));
 
-		buttonAddConnected = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18, Component.translatable("narrator.simple_storage_remastered.add"), ResourceLocation.tryBuild(StorageMod.modid, "icons/add"), b -> {
+		buttonAddConnected = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18, Component.translatable("narrator.simple_storage_remastered.add"), GuiStyle.sprite("icons/add"), b -> {
 			click(1);
 		}));
 		buttonAddConnected.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.add_connected")));
 
-		buttonRemoveAll = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18 * 2, Component.translatable("narrator.simple_storage_remastered.removeAll"), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
+		buttonRemoveAll = addRenderableWidget(new IconButton(leftPos - 18, topPos + 5 + 18 * 2, Component.translatable("narrator.simple_storage_remastered.removeAll"), GuiStyle.sprite("icons/deny"), b -> {
 			click(2);
 		}));
 		buttonRemoveAll.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.remove_all_connected")));
@@ -56,8 +57,8 @@ public class InventoryConfiguratorScreen extends PlatformContainerScreen<Invento
 
 		buttonSkip = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18 * 4).
 				name(Component.translatable("narrator.simple_storage_remastered.skip")).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/include_inv")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/skip_inv")).
+				iconOff(GuiStyle.sprite("icons/include_inv")).
+				iconOn(GuiStyle.sprite("icons/skip_inv")).
 				build(s -> {
 					click(((s ? 1 : 0) << 3) | 4);
 				}));
@@ -67,8 +68,8 @@ public class InventoryConfiguratorScreen extends PlatformContainerScreen<Invento
 
 		buttonKeepLast = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5 + 18 * 5).
 				name(Component.translatable("narrator.simple_storage_remastered.skip")).
-				iconOff(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_off")).
-				iconOn(ResourceLocation.tryBuild(StorageMod.modid, "icons/keep_last_1")).
+				iconOff(GuiStyle.sprite("icons/keep_last_off")).
+				iconOn(GuiStyle.sprite("icons/keep_last_1")).
 				build(s -> {
 					click(((s ? 1 : 0) << 3) | 5);
 				}));
@@ -79,7 +80,7 @@ public class InventoryConfiguratorScreen extends PlatformContainerScreen<Invento
 		buttonPriority.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.priority_" + s.name().toLowerCase(Locale.ROOT)));
 		buttonSide.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.side_" + s.name().toLowerCase(Locale.ROOT)));
 
-		buttonRemoveFilter = addRenderableWidget(new IconButton(leftPos + imageWidth - 22, topPos - 22, Component.translatable("narrator.simple_storage_remastered.removeFilter"), ResourceLocation.tryBuild(StorageMod.modid, "icons/deny"), b -> {
+		buttonRemoveFilter = addRenderableWidget(new IconButton(leftPos + imageWidth - 22, topPos - 22, Component.translatable("narrator.simple_storage_remastered.removeFilter"), GuiStyle.sprite("icons/deny"), b -> {
 			click(7);
 		}));
 		buttonRemoveFilter.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.inv_config.remove_filter")));

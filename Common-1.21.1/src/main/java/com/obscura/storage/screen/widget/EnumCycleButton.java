@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 
 public class EnumCycleButton<T extends Enum<T>> extends IconButton {
@@ -19,7 +20,7 @@ public class EnumCycleButton<T extends Enum<T>> extends IconButton {
 
 	public EnumCycleButton(int x, int y, Component name, String prefix, T[] el, Consumer<T> stateUpdate) {
 		super(x, y, name, null, onPress(el, stateUpdate));
-		this.icon = e -> ResourceLocation.tryBuild(StorageMod.modid, "icons/" + prefix + "_" + e.name().toLowerCase(Locale.ROOT));
+		this.icon = e -> GuiStyle.sprite("icons/" + prefix + "_" + e.name().toLowerCase(Locale.ROOT));
 	}
 
 	@Override

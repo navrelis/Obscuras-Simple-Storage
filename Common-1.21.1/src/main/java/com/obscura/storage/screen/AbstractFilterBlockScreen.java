@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.client.ClientUtil;
 import com.obscura.storage.menu.AbstractFilterBlockMenu;
@@ -28,7 +29,7 @@ public abstract class AbstractFilterBlockScreen<T extends AbstractFilterBlockMen
 	/** @param texture file name of the sheet in textures/gui, without the extension */
 	protected AbstractFilterBlockScreen(T screenContainer, Inventory inv, Component titleIn, String texture) {
 		super(screenContainer, inv, titleIn);
-		this.gui = ResourceLocation.tryBuild(StorageMod.modid, "textures/gui/" + texture + ".png");
+		this.gui = GuiStyle.sheet(texture);
 	}
 
 	@Override
@@ -59,7 +60,7 @@ public abstract class AbstractFilterBlockScreen<T extends AbstractFilterBlockMen
 	}
 
 	protected static ResourceLocation icon(String name) {
-		return ResourceLocation.tryBuild(StorageMod.modid, "icons/" + name);
+		return GuiStyle.sprite("icons/" + name);
 	}
 
 	/** A button tooltip, lines separated by a backslash in the language file. */

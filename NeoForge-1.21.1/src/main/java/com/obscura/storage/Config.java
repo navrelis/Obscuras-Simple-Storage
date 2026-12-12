@@ -51,6 +51,8 @@ public class Config {
 	public int wirelessTermBeaconLvl = 1, wirelessTermBeaconLvlCrossDim = 3;
 	public int invLinkBeaconLvl = 0, invLinkBeaconRange = 4096, invLinkBeaconLvlSameDim = 1, invLinkBeaconLvlCrossDim = 3;
 	/** Pick-block (middle click) pulls a block missing from the inventory out of storage through a carried wireless terminal. */
+	/** Client option: the classic grey GUI art instead of the own oak art (read once on first use, restart to apply). */
+	public boolean classicGui = false;
 	public boolean buildersReachEnabled = true;
 	/** The Advanced Wireless Terminal's Restock toggle keeps the held block stack topped up from storage. */
 	public boolean restockEnabled = true;
@@ -268,6 +270,24 @@ public class Config {
 		}
 	}
 
+	public static class Client {
+		public final BooleanValue classicGui;
+
+		public Client(ModConfigSpec.Builder builder) {
+			classicGui = builder.comment("Use the classic grey GUI art instead of the oak one. Needs a game restart.").
+					translation("text.autoconfig.simple_storage_remastered.option.classicGui").
+					define("classicGui", false);
+		}
+	}
+
+	static final ModConfigSpec clientSpec;
+	public static final Client CLIENT;
+	static {
+		final Pair<Client, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(Client::new);
+		clientSpec = specPair.getRight();
+		CLIENT = specPair.getLeft();
+	}
+
 	static final ModConfigSpec commonSpec;
 	public static final Common COMMON;
 	static {
@@ -343,6 +363,8 @@ public class Config {
 			tidyCooldownSeconds = SERVER.tidyCooldownSeconds.get();
 			tidyOpsOnly = SERVER.tidyOpsOnly.getAsBoolean();
 			tidyIncludeDocks = SERVER.tidyIncludeDocks.getAsBoolean();
+		} else if(modConfig.getType() == Type.CLIENT) {
+			classicGui = CLIENT.classicGui.getAsBoolean();
 		} else if(modConfig.getType() == Type.COMMON) {
 			blockedMods = List.copyOf(COMMON.blockedMods.get());
 			blockedBlockIds = List.copyOf(COMMON.blockedBlocks.get());
@@ -370,6 +392,10 @@ public class Config {
 	public void invalidateBlockedBlocks() {
 		blockedBlocks = null;
 		notStorageBlocks = null;
+	}
+
+	public static boolean classicGui() {
+		return INSTANCE.classicGui;
 	}
 
 	public Set<Block> getBlockedBlocks() {

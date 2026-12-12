@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.menu.StorageTerminalMenu;
@@ -23,7 +24,7 @@ import com.obscura.storage.tidy.TidyStatus;
  * slots, which the server fills (see {@code TidyManager#fillStatus}).
  */
 public class TidyButton extends IconButton {
-	private static final ResourceLocation ICON = ResourceLocation.tryBuild(StorageMod.modid, "icons/tidy");
+	private static final ResourceLocation ICON = GuiStyle.sprite("icons/tidy");
 	private static final String T = "tooltip.simple_storage_remastered.tidy.";
 	private final StorageTerminalMenu menu;
 	private int shownStatus = Integer.MIN_VALUE, shownDone = -1, shownPlanned = -1, shownSync = -1;
