@@ -1,0 +1,40 @@
+{
+  "configVersion": 2,
+  "classicGui": true,
+  "onlyTrims": true,
+  "runMultithreaded": false,
+  "invConnectorScanRange": 24,
+  "wirelessRange": 48,
+  "invConnectorMaxCables": 4096,
+  "advWirelessRange": 300,
+  "basicHopperCooldown": 12,
+  "filterBlockCooldown": 14,
+  "wirelessTermBeaconLvl": 2,
+  "wirelessTermBeaconLvlCrossDim": 4,
+  "invLinkBeaconLvl": -1,
+  "invLinkBeaconRange": 512,
+  "invLinkBeaconLvlSameDim": 2,
+  "invLinkBeaconLvlCrossDim": 4,
+  "blockedBlocks": [
+    "minecraft:barrel"
+  ],
+  "blockedMods": [
+    "create"
+  ],
+  "notStorageBlocks": [
+    "minecraft:dropper"
+  ],
+  "buildersReachEnabled": false,
+  "restockEnabled": false,
+  "itemLocatorEnabled": false,
+  "frameLabelsEnabled": false,
+  "doctorMaxInventories": 77,
+  "doctorWarnMs": 2.5,
+  "doctorWarnInventories": 88,
+  "tidyEnabled": false,
+  "tidyMovesPerTick": 3,
+  "tidyMaxSeconds": 45,
+  "tidyCooldownSeconds": 9,
+  "tidyOpsOnly": true,
+  "tidyIncludeDocks": true
+}

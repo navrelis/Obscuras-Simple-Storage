@@ -1,0 +1,30 @@
+package com.obscura.storage.gametest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
+
+import net.minecraftforge.gametest.GameTestHolder;
+
+import com.obscura.storage.StorageMod;
+import com.obscura.storage.inventory.PlatformInventoryAccess.BlockInventoryAccess;
+import com.obscura.storage.platform.services.IStorageHelper;
+
+/** Which things on a position are an inventory. */
+@GameTestHolder(namespace = StorageMod.modid)
+public class ContainerLookupGameTests {
+
+	@GameTest(template = GameTestUtil.EMPTY_STRUCTURE, timeoutTicks = 40)
+	public void chestMinecartIsNoInventory(GameTestHelper h) {
+		BlockPos pos = new BlockPos(3, 2, 3);
+		h.setBlock(pos.below(), Blocks.STONE);
+		h.spawn(EntityType.CHEST_MINECART, pos).setNoGravity(true);
+		BlockInventoryAccess a = IStorageHelper.INSTANCE.blockAccess();
+		a.onLoad(h.getLevel(), h.absolutePos(pos), Direction.UP, () -> true);
+		h.assertTrue(!a.exists(), "a chest minecart was found as the inventory of its position");
+		h.succeed();
+	}
+}

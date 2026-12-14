@@ -1,0 +1,56 @@
+package com.obscura.storage.util;
+
+import com.obscura.storage.components.StackData;
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import com.obscura.storage.components.TagFilterComponent;
+
+public class AbstractTagFilter {
+	protected ItemStack stack;
+	protected boolean allowList;
+	protected List<TagKey<Item>> tags;
+
+	public AbstractTagFilter(ItemStack stack) {
+		this.stack = stack;
+		TagFilterComponent f = StackData.get(stack, StackData.TAG_FILTER);
+		if (f != null) {
+			tags = new ArrayList<>(f.tags());
+			allowList = f.allowList();
+		} else
+			tags = new ArrayList<>();
+	}
+
+	public boolean isAllowList() {
+		return allowList;
+	}
+
+	public void setAllowList(boolean allowList) {
+		this.allowList = allowList;
+		onConfigChanged();
+	}
+
+	/** Called after a setting that changes how the filter matches was changed. */
+	protected void onConfigChanged() {
+	}
+
+	public void flush() {
+		TagFilterComponent c = new TagFilterComponent(new ArrayList<>(tags), allowList);
+		StackData.apply(stack, StackData.TAG_FILTER, c);
+	}
+
+	public List<TagKey<Item>> getTags() {
+		return tags;
+	}
+
+	public void setTags(List<ResourceLocation> tags) {
+		this.tags = tags.stream().map(t -> TagKey.create(Registries.ITEM, t)).toList();
+		onConfigChanged();
+	}
+}

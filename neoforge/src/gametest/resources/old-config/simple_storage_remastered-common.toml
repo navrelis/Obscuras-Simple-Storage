@@ -1,0 +1,12 @@
+#IMPORTANT NOTICE:
+#THIS IS ONLY THE COMMON CONFIG. It does not contain all the values adjustable for Simple Storage Remastered
+#The other settings are in simple_storage_remastered-server.toml
+#A copy of that file in 'saves/<world name>/serverconfig' overrides it for that world only.
+#The server configuration is synced to clients when playing multiplayer.
+importantInfo = true
+#List of mod ids whose blocks is ignored by the inventory connector
+blockedMods = ["create"]
+#List of block ids ignored by the inventory connector
+blockedBlocks = ["minecraft:barrel"]
+#List of machine block ids the inventory connector never treats as storage (added to the block tag #simple_storage_remastered:not_storage)
+notStorageBlocks = ["minecraft:dropper"]
