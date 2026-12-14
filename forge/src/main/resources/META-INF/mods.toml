@@ -1,0 +1,29 @@
+# Simple Storage Remastered for Forge 1.19.2.
+modLoader="javafml"
+loaderVersion="[43,)"
+license="MIT"
+
+[[mods]]
+modId="simple_storage_remastered"
+version="${version}"
+displayName="Simple Storage Remastered"
+logoFile="icon.png"
+credits="Navrelis"
+authors="Navrelis"
+description='''
+A heavily optimized storage mod for Minecraft, made and maintained by Navrelis.
+'''
+
+[[dependencies.simple_storage_remastered]]
+    modId="forge"
+    mandatory=true
+    versionRange="[43.5,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.simple_storage_remastered]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.19.2,1.19.3)"
+    ordering="NONE"
+    side="BOTH"

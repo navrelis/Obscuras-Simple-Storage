@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "simple_storage_remastered",
+  "provides": ["obscuras_storage"],
+  "version": "${version}",
+
+  "name": "Simple Storage Remastered",
+  "description": "A heavily optimized storage mod for Minecraft, made and maintained by Navrelis.",
+  "authors": [
+    "Navrelis"
+  ],
+  "contact": {
+  },
+
+  "license": "MIT",
+  "icon": "icon.png",
+
+  "environment": "*",
+  "entrypoints": {
+  	"client": [
+      "com.obscura.storage.fabric.client.FabricModClient"
+    ],
+    "main": [
+      "com.obscura.storage.fabric.FabricMod"
+    ],
+    "modmenu": [
+      "com.obscura.storage.fabric.ModMenu"
+    ],
+	"jade": [
+		"com.obscura.storage.jade.JadePlugin"
+	],
+	"rei_client": [
+    	"com.obscura.storage.rei.REIPlugin"
+    ],
+    "emi": [
+    	"com.obscura.storage.emi.EMIPlugin"
+    ],
+    "jei_mod_plugin": [
+		"com.obscura.storage.jei.JEIHandler"
+	]
+  },
+  "mixins": [
+    "simple_storage_remastered.mixins.json"
+  ],
+	"accessWidener" : "simple_storage_remastered.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.7.4",
+    "fabric": "*",
+    "minecraft": "1.19.2"
+  }
+}

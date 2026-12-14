@@ -1,0 +1,329 @@
+plugins {
+	id 'fabric-loom' version '1.17.21'
+	id 'maven-publish'
+}
+
+repositories {
+	maven { url = 'https://jitpack.io' }
+	maven { url = "https://maven.shedaniel.me/" }
+	maven { url = "https://maven.terraformersmc.com/releases/"}
+	maven { url = "https://maven.architectury.dev/" }
+	maven {
+		name = "Ladysnake Libs"
+		url = 'https://maven.ladysnake.org/releases'
+	}
+	maven {
+	    // location of the maven that hosts JEI files since January 2023
+	    name = "Jared's maven"
+	    url = "https://maven.blamejared.com/"
+	}
+	maven {
+        url = 'https://www.cursemaven.com'
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+    maven {
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
+    maven {
+    	// location of a maven mirror for JEI files, as a fallback
+    	name = "ModMaven"
+    	url = "https://modmaven.dev"
+	}
+}
+
+java {
+	sourceCompatibility = JavaVersion.toVersion(java_version)
+	targetCompatibility = JavaVersion.toVersion(java_version)
+}
+
+base {
+	archivesName = project.archives_base_name
+}
+version = project.mod_version
+group = project.mod_group
+
+// Loom needs Java 21 to run Gradle; the game and the tests run on the Java of this Minecraft version
+def gameJava = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(java_version as int) }
+tasks.withType(JavaExec).configureEach { javaLauncher = gameJava }
+tasks.withType(Test).configureEach { javaLauncher = gameJava }
+
+def useLib = System.getProperty("useLib")
+def paintProofName = project.findProperty('proofName') ?: 'proof'
+
+// Optional integrations (integrations= in gradle.properties): per name the sources in ../common/src/compat/<name>
+// and the compile dependency on that mod
+def integrations = project.property("integrations").toString().split(",").collect { it.trim() }.findAll { it }
+
+dependencies {
+	//to change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	
+	modApi("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
+        exclude(group: "net.fabricmc.fabric-api")
+        // it asks for an old loader, which would be a second one on the dev runtime classpath
+        exclude(group: "net.fabricmc", module: "fabric-loader")
+    }
+    include "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+	
+	modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") {
+        exclude(group: "net.fabricmc.fabric-api")
+    }
+    
+	modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-base:${project.cardinal_components_version}")
+	modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-block:${project.cardinal_components_version}")
+	modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${project.cardinal_components_version}")
+	implementation 'com.google.code.findbugs:jsr305:3.0.2'
+	
+	if ('jei' in integrations) {
+		// compile against the JEI API but do not include it at runtime
+		modCompileOnlyApi("mezz.jei:jei-1.19.2-common-api:${project.jei_version}")
+		modCompileOnlyApi("mezz.jei:jei-1.19.2-fabric-api:${project.jei_version}")
+		// keep JEI integration compile-only in 1.19.2 dev runtime to avoid loader/API version conflicts
+		modCompileOnly("mezz.jei:jei-1.19.2-fabric:${project.jei_version}")
+	}
+	
+	if ('polymorph' in integrations) {
+		modCompileOnly "maven.modrinth:polymorph:ZSB0zgwN"
+	}
+	if ('jade' in integrations) {
+		modCompileOnly "maven.modrinth:jade:ZASePpsm"
+	}
+	
+	// Sodium 0.4.x has no Fabric Rendering API; SodiumBlockRendererMixin hooks its block mesher.
+	modCompileOnly "maven.modrinth:sodium:mc1.19.2-0.4.4"
+	// Dev runtime only, for the paint proof (gradlew runPaintProof -PwithSodium [-PwithIndium]); never set for a release build.
+	if(project.hasProperty('withSodium')) modLocalRuntime "maven.modrinth:sodium:mc1.19.2-0.4.4"
+	if(project.hasProperty('withIndium')) modLocalRuntime "maven.modrinth:indium:1.0.9+mc1.19.2"
+
+	modCompileOnly "maven.modrinth:trinkets:${project.trinkets_version}"
+	
+	if ('rei' in integrations) {
+		modCompileOnly("me.shedaniel:RoughlyEnoughItems-api:${project.rei_version}"){
+			exclude(group: "net.fabricmc.fabric-api")
+		    exclude(group: "me.shedaniel.cloth")
+		    exclude(group: "dev.architectury")
+		}
+		modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin:${project.rei_version}") {
+		   exclude(group: "net.fabricmc.fabric-api")
+		   exclude(group: "me.shedaniel.cloth")
+		   exclude(group: "dev.architectury")
+		}
+		modCompileOnly("me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"){
+		    exclude(group: "net.fabricmc.fabric-api")
+		    exclude(group: "me.shedaniel.cloth")
+		    exclude(group: "dev.architectury")
+		}
+		modCompileOnly("dev.architectury:architectury-fabric:${project.architectury_version}")
+	}
+	
+	if ('opac' in integrations) {
+		// Open Parties and Claims (optional): compile-only, the calls are in compat/opac/OpacClaims
+		modCompileOnly "maven.modrinth:open-parties-and-claims:fabric-1.19.2-0.34.1"
+	}
+
+	if ('emi' in integrations) {
+		modCompileOnly  "dev.emi:emi-fabric:${project.emi_version}:api"
+		modCompileOnly "dev.emi:emi-fabric:${project.emi_version}"
+	}
+	
+	// Vivecraft: API stub, or the real mod with -DuseLib
+	if ('vivecraft' in integrations) {
+		if(useLib) {
+			modCompileOnly "maven.modrinth:vivecraft:kkjFjYSf"
+		} else {
+			compileOnly files("libs/vc_dummy.jar")
+		}
+	}
+
+	// Unit test wiring (test-only)
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	testImplementation "org.mockito:mockito-core:5.14.2"
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events "passed", "failed", "skipped"
+		showStandardStreams = true
+		exceptionFormat = "full"
+	}
+}
+
+// Pin fabric-api submodules to the versions bundled with fabric_version above.
+// Without this, other dependencies on the compile classpath (that don't exclude
+// net.fabricmc.fabric-api) can pull newer fabric-api submodules meant for a
+// different Minecraft/Java version, which fail to compile against JDK 17.
+configurations.configureEach {
+	resolutionStrategy {
+		force "net.fabricmc.fabric-api:fabric-api-base:0.4.15+8f4e8eb390"
+		force "net.fabricmc.fabric-api:fabric-lifecycle-events-v1:2.2.4+1b46dc7890"
+		force "net.fabricmc.fabric-api:fabric-api-lookup-api-v1:1.6.14+93d8cb8290"
+	}
+}
+
+// Loader-agnostic code and assets live in ../common (shared with the Forge build). This
+// project's own src/main only holds the Fabric platform classes (same class names as their Forge
+// twins), fabric.mod.json, the access widener, the mixins and Fabric-only data (c: tag
+// recipes/advancements, Trinkets slots, the painted-variant blocks).
+def commonDir = file("../common/src/main")
+
+sourceSets {
+	main {
+		java {
+			srcDir new File(commonDir, "java")
+		}
+		resources {
+			srcDir new File(commonDir, "resources")
+		}
+		integrations.each {
+			java.srcDir "../common/src/compat/${it}/java"
+			resources.srcDir "../common/src/compat/${it}/resources"
+		}
+	}
+}
+
+// In-world GameTests (Fabric GameTest API, part of the bundled Fabric API). A separate source set
+// with its own fabric.mod.json (entrypoint "fabric-gametest"), so none of it ends up in the release
+// jar, which is built from the main source set only. Run: gradlew runGametest
+sourceSets {
+	gametest {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+
+loom {
+	accessWidenerPath = file("src/main/resources/simple_storage_remastered.accesswidener")
+
+	mods {
+		simple_storage_remastered {
+			sourceSet sourceSets.main
+		}
+		simple_storage_remastered_gametest {
+			sourceSet sourceSets.gametest
+		}
+	}
+
+	runs {
+		// Loom 1.9 has no fabricApi.configureTests, so the headless test server is a plain server run:
+		// -Dfabric-api.gametest makes Fabric API start the vanilla GameTestServer, which runs every
+		// registered test and exits with the number of failed required tests, so a failing test fails
+		// the runGametest task.
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			vmArg "-Dfabric-api.gametest"
+			vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+			runDir "build/gametest"
+			ideConfigGenerated false
+		}
+		// In-game visual proof of the painted block rendering (PaintProofClient in the gametest source
+		// set): a client that builds a test scene in a fresh world, takes screenshots and exits.
+		// gradlew runPaintProof [-PwithSodium [-PwithIndium]] [-PproofName=B_fix] [-PproofDir=<folder>]
+		paintProof {
+			client()
+			name "Paint Proof"
+			source sourceSets.gametest
+			vmArg "-Dobscuras.paintProof=${paintProofName}"
+			// Loom runs the dev client on LWJGL 3.3.2 under Java 19+; Sodium 0.5 refuses anything but 3.3.1 unless told otherwise.
+			vmArg "-Dsodium.checks.issue2561=false"
+			programArgs "--width", "1280", "--height", "720"
+			runDir "build/paintproof"
+			ideConfigGenerated false
+		}
+	}
+}
+
+// Every proof run starts from a fresh world; screenshots, the result file and the log are copied to proofDir.
+tasks.matching { it.name == 'runPaintProof' }.configureEach {
+	group = 'verification'
+	description = 'Runs the painted block rendering proof in a dev client (add -PwithSodium / -PwithIndium).'
+	def runDir = file("build/paintproof")
+	def proofDir = file(project.findProperty('proofDir') ?: "build/paintproof-results")
+	doFirst {
+		delete new File(runDir, "saves/paintproof"), new File(runDir, "proof-out")
+	}
+	doLast {
+		copy {
+			from new File(runDir, "proof-out")
+			into proofDir
+		}
+		copy {
+			from new File(runDir, "logs/latest.log")
+			into proofDir
+			rename { "${paintProofName}_latest.log" }
+		}
+	}
+}
+
+// Every run starts from a fresh test world
+tasks.matching { it.name == 'runGametest' }.configureEach {
+	group = 'verification'
+	description = 'Runs the in-world GameTests on a headless server, fails when a test fails.'
+	doFirst {
+		delete file("build/gametest/world")
+	}
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = java_version as int
+	it.options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+}
+
+// The MIT license text (with its copyright notices) ships at the root of the jar.
+jar {
+	from("../LICENSE")
+}
+
+// configure the maven publication
+publishing {
+	publications {
+		mavenJava(MavenPublication) {
+			// add all the jars that should be included when publishing to maven
+			artifact(remapJar) {
+				builtBy remapJar
+			}
+			artifact(sourcesJar) {
+				builtBy remapSourcesJar
+			}
+		}
+	}
+
+	// select the repositories you want to publish to
+	repositories {
+		// uncomment to publish to the local maven
+		// mavenLocal()
+		def mavenURL = System.getProperty("mavenDir")
+		if ("${mavenURL}" != "null") {
+			maven {
+				url = file(mavenURL)
+			}
+		}
+	}
+}

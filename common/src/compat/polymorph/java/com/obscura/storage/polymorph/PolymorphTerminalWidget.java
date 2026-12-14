@@ -1,0 +1,53 @@
+package com.obscura.storage.polymorph;
+
+import com.illusivesoulworks.polymorph.api.PolymorphApi;
+import com.illusivesoulworks.polymorph.client.recipe.widget.PlayerRecipesWidget;
+import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.resources.ResourceLocation;
+
+
+import com.obscura.storage.menu.CraftingTerminalMenu;
+import com.obscura.storage.screen.CraftingTerminalScreen;
+
+public class PolymorphTerminalWidget extends PlayerRecipesWidget {
+	protected final CraftingTerminalMenu menu;
+
+	public PolymorphTerminalWidget(CraftingTerminalScreen containerScreen) {
+		super(containerScreen, containerScreen.getMenu().getCraftingResultSlot());
+		menu = containerScreen.getMenu();
+	}
+
+	@Override
+	public void selectRecipe(ResourceLocation resourceLocation) {
+		super.selectRecipe(resourceLocation);
+		var mc = Minecraft.getInstance();
+		mc.level.getRecipeManager().byKey(resourceLocation).ifPresent(recipe -> {
+			mc.gameMode.handleInventoryButtonClick((this.menu).containerId, 1);
+		});
+	}
+
+	@Override
+	public void initChildWidgets() {
+		var mc = Minecraft.getInstance();
+		mc.gameMode.handleInventoryButtonClick((this.menu).containerId, 1);
+		super.initChildWidgets();
+	}
+
+	@Override
+	public void render(PoseStack poseStack, int mouseX, int mouseY, float renderPartialTicks) {
+		resetWidgetOffsets();
+
+		super.render(poseStack, mouseX, mouseY, renderPartialTicks);
+	}
+
+	public static void register() {
+		PolymorphApi.client().registerWidget(screen -> {
+			if (screen instanceof CraftingTerminalScreen s) {
+				return new PolymorphTerminalWidget(s);
+			}
+
+			return null;
+		});
+	}
+}

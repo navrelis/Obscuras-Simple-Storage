@@ -1,0 +1,66 @@
+package com.obscura.storage.platform;
+
+import java.util.Arrays;
+import java.util.function.Supplier;
+
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import com.obscura.storage.StorageMod;
+import com.obscura.storage.platform.services.IRegistryHelper;
+import com.obscura.storage.platform.services.IRegistryHelper.BlockEntityFactory;
+
+/** A registry entry of this mod; the value exists once the loader registered it. */
+public class GameObject<T> {
+	private final ResourceLocation id;
+	private final Supplier<T> value;
+
+	protected GameObject(String name, Supplier<T> value) {
+		this.id = StorageMod.id(name);
+		this.value = value;
+	}
+
+	public T get() {
+		return value.get();
+	}
+
+	public ResourceLocation getId() {
+		return id;
+	}
+
+	public static class GameRegistry<T> {
+		private final ResourceKey<? extends Registry<T>> key;
+
+		public GameRegistry(ResourceKey<? extends Registry<T>> key) {
+			this.key = key;
+		}
+
+		public <I extends T> GameObject<I> register(final String name, final Supplier<? extends I> sup) {
+			return new GameObject<>(name, IRegistryHelper.INSTANCE.<T, I>register(key, name, sup));
+		}
+	}
+
+	public static class GameRegistryBE extends GameRegistry<BlockEntityType<?>> {
+
+		public GameRegistryBE() {
+			super(Registry.BLOCK_ENTITY_TYPE_REGISTRY);
+		}
+
+		@SuppressWarnings("unchecked")
+		public <BE extends BlockEntity, I extends BlockEntityType<BE>> GameObjectBlockEntity<BE> registerBE(String name, BlockEntityFactory<BE> factory, GameObject<? extends Block>... blocks) {
+			return new GameObjectBlockEntity<>(name, IRegistryHelper.INSTANCE.registerBlockEntity(name, factory,
+					() -> Arrays.stream(blocks).map(GameObject::get).toArray(Block[]::new)));
+		}
+	}
+
+	public static class GameObjectBlockEntity<T extends BlockEntity> extends GameObject<BlockEntityType<T>> {
+
+		protected GameObjectBlockEntity(String name, Supplier<BlockEntityType<T>> value) {
+			super(name, value);
+		}
+	}
+}
