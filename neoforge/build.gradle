@@ -1,0 +1,239 @@
+plugins {
+	id 'java-library'
+	id 'maven-publish'
+	id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = project.mod_version
+group = project.mod_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+
+repositories {
+	maven {
+		// Curios
+		url = "https://maven.theillusivec4.top/"
+		content { includeGroup "top.theillusivec4.curios" }
+	}
+	maven {
+		// JEI
+		name = "Jared's maven"
+		url = "https://maven.blamejared.com/"
+		content { includeGroup "mezz.jei" }
+	}
+	maven {
+		url = "https://www.cursemaven.com"
+		content { includeGroup "curse.maven" }
+	}
+	maven { url = "https://maven.shedaniel.me/" }
+	maven { url = "https://maven.architectury.dev/" }
+	maven { url = "https://maven.terraformersmc.com/releases/" }
+	maven {
+		url = "https://api.modrinth.com/maven"
+		content { includeGroup "maven.modrinth" }
+	}
+}
+
+// Optional integrations (integrations= in gradle.properties): per name the sources in ../common/src/compat/<name>
+// and the compile dependency on that mod
+def integrations = project.property("integrations").toString().split(",").collect { it.trim() }.findAll { it }
+
+// Loader-agnostic code and assets live in ../common (shared with the Fabric build). This
+// project's own src/main only holds the NeoForge platform classes (same class names as their Fabric
+// twins), neoforge.mods.toml, the access transformer and NeoForge-only data.
+def commonDir = file("../common/src/main")
+
+sourceSets {
+	main {
+		java {
+			srcDir new File(commonDir, "java")
+		}
+		resources {
+			srcDir new File(commonDir, "resources")
+		}
+		integrations.each {
+			java.srcDir "../common/src/compat/${it}/java"
+			resources.srcDir "../common/src/compat/${it}/resources"
+		}
+	}
+	// In-world GameTests (registered by GameTestRegistration). Own source set so none of it ends up in the
+	// release jar, which is built from the main source set only. Run: gradlew runGameTestServer
+	test {
+		java.srcDir "../common/src/test/java"
+	}
+	gametest {
+		java.srcDir "../common/src/gametest/java"
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+
+neoForge {
+	version = project.neo_version
+
+	// src/main/resources/META-INF/accesstransformer.cfg is picked up by default
+	validateAccessTransformers = true
+
+	runs {
+		configureEach {
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+			logLevel = org.slf4j.event.Level.INFO
+		}
+		client {
+			client()
+			gameDirectory = project.file('run/client')
+		}
+		server {
+			server()
+			programArgument '--nogui'
+			gameDirectory = project.file('run/server')
+		}
+		// Headless GameTest server: runs every registered test and exits, non-zero when a required test fails.
+		gameTestServer {
+			type = "gameTestServer"
+			gameDirectory = project.file('build/gametest')
+			sourceSet = sourceSets.gametest
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet(sourceSets.main)
+			sourceSet(sourceSets.gametest)
+		}
+	}
+
+	// JUnit on the common test sources, with Minecraft and the mod loaded
+	unitTest {
+		enable()
+		testedMod = mods."${mod_id}"
+	}
+}
+
+// Every GameTest run starts from a fresh world
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+	group = 'verification'
+	description = 'Runs the in-world GameTests on a headless server, fails when a test fails.'
+	doFirst {
+		delete file("build/gametest/world")
+	}
+}
+
+dependencies {
+	// Optional integrations: compile against their APIs only, never bundled or required.
+	if ('jei' in integrations) {
+		compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+		compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+	}
+
+	if ('rei' in integrations) {
+		compileOnly("me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}") { transitive = false }
+		compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}") { transitive = false }
+		compileOnly("dev.architectury:architectury-neoforge:${architectury_version}") { transitive = false }
+		compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
+	}
+
+	if ('emi' in integrations) {
+		compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+	}
+
+	compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+
+	if ('jade' in integrations) {
+		compileOnly "maven.modrinth:jade:${jade_file}"
+	}
+	if ('polymorph' in integrations) {
+		compileOnly "curse.maven:polymorph-388800:${polymorph_file}"
+	}
+
+	if ('opac' in integrations) {
+		// Open Parties and Claims (optional): the calls are in compat/opac/OpacClaims
+		compileOnly "maven.modrinth:open-parties-and-claims:neoforge-26.3-0.34.1"
+	}
+
+	if ('vivecraft' in integrations) {
+		// Vivecraft: API stub (same as the Fabric build)
+		compileOnly files("libs/vc_dummy.jar")
+	}
+
+	compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// NeoForge's REI plugin finder needs REI's annotation
+if (!('rei' in integrations)) {
+	sourceSets.main.java.exclude 'com/obscura/storage/neoforge/REIPluginLoader.java'
+}
+
+var replaceProperties = [
+		minecraft_version      : minecraft_version,
+		minecraft_version_range: minecraft_version_range,
+		neo_version            : neo_version,
+		neo_version_range      : neo_version_range,
+		loader_version_range   : loader_version_range,
+		mod_id                 : mod_id,
+		mod_name               : mod_name,
+		mod_license            : project.ext.license,
+		// FML needs a Maven version (starting with a digit); the jar name keeps the v prefix
+		mod_version            : mod_version.replaceFirst(/^v/, ""),
+		mod_authors            : project.ext.authors,
+		mod_credits            : mod_credits,
+		mod_description        : project.ext.description
+]
+
+processResources {
+	inputs.properties replaceProperties
+	filesMatching(['META-INF/neoforge.mods.toml']) {
+		expand replaceProperties
+	}
+}
+
+test {
+	useJUnitPlatform()
+	// the common tests read files relative to the loader folder, like on Fabric
+	doFirst {
+		workingDir = projectDir
+	}
+	testLogging {
+		events "passed", "failed", "skipped"
+		exceptionFormat = "full"
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = java_version as int
+	options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
+
+java {
+	withSourcesJar()
+}
+
+jar {
+	from "../LICENSE"
+}
+
+publishing {
+	publications {
+		register('mavenJava', MavenPublication) {
+			from components.java
+		}
+	}
+	repositories {
+		def mavenURL = System.getProperty("mavenDir")
+		if ("${mavenURL}" != "null") {
+			maven {
+				url = file(mavenURL)
+			}
+		}
+	}
+}
+
+apply from: '../gradle/common-checks.gradle'

@@ -1,0 +1,166 @@
+package com.obscura.storage.screen;
+
+import com.obscura.storage.client.Draw;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+import com.obscura.storage.client.GuiStyle;
+import com.obscura.storage.StorageMod;
+import com.obscura.storage.menu.TagItemFilterMenu;
+import com.obscura.storage.network.NetworkHandler;
+import com.obscura.storage.screen.widget.IconButton;
+import com.obscura.storage.screen.widget.ListWidget;
+import com.obscura.storage.screen.widget.ToggleButton;
+import com.obscura.storage.util.IDataReceiver;
+
+public class TagItemFilterScreen extends AbstractFilteredScreen<TagItemFilterMenu> implements IDataReceiver {
+	private static final Identifier GUI_TEXTURES = GuiStyle.sheet("tag_filter");
+	private ToggleButton buttonAllowList;
+	private IconButton buttonAdd, buttonRemove;
+	private List<String> itemTags = new ArrayList<>();
+	private List<String> filterTags = new ArrayList<>();
+	private ListHandler itemTagList, filterList;
+
+	public TagItemFilterScreen(TagItemFilterMenu container, Inventory playerInventory, Component textComponent) {
+		super(container, playerInventory, textComponent);
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		//this.titleX = (this.xSize - this.font.getStringPropertyWidth(this.title)) / 2;
+
+		buttonAllowList = addRenderableWidget(ToggleButton.builder(leftPos - 18, topPos + 5).
+				iconOff(GuiStyle.sprite("icons/deny")).
+				iconOn(GuiStyle.sprite("icons/allow")).
+				build(s -> click(0, s)));
+		buttonAllowList.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.denyList")), Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.allowList")));
+
+		itemTagList = addRenderableWidget(new ListHandler(leftPos + 28, topPos + 15));
+		itemTagList.setList(() -> itemTags);
+		filterList = addRenderableWidget(new ListHandler(leftPos + 109, topPos + 15));
+		filterList.setList(() -> filterTags);
+
+		buttonAdd = addRenderableWidget(new IconButton(leftPos + 90, topPos + 14, Component.translatable(""), GuiStyle.sprite("icons/add"), b -> {
+			String sel = itemTagList.getSelected();
+			if(sel != null) {
+				if(!filterTags.contains(sel))
+					filterTags.add(sel);
+				itemTagList.setSelected(null);
+				sync();
+			}
+		}));
+
+		buttonRemove = addRenderableWidget(new IconButton(leftPos + 90, topPos + 32, Component.translatable(""), GuiStyle.sprite("icons/deny"), b -> {
+			String sel = filterList.getSelected();
+			if(sel != null) {
+				filterTags.remove(sel);
+				filterList.setSelected(null);
+				sync();
+			}
+		}));
+	}
+
+	private void sync() {
+		ListTag list = new ListTag();
+		filterTags.forEach(t -> list.add(StringTag.valueOf(t)));
+		CompoundTag tag = new CompoundTag();
+		tag.put("l", list);
+		NetworkHandler.sendDataToServer(tag);
+	}
+
+	@Override
+	protected void containerTick() {
+		ItemStack s = menu.slots.get(0).getItem();
+		List<String> tags = s.typeHolder().tags().map(t -> t.location().toString()).toList();
+		if(!itemTags.equals(tags)) {
+			itemTags.clear();
+			itemTags.addAll(tags);
+			itemTagList.setSelected(null);
+			itemTagList.setCurrentScroll(0f);
+		}
+	}
+
+	private void click(int id, boolean val) {
+		this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, (id << 1) | (val ? 1 : 0));
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor matrixStack, int mouseX, int mouseY, float partialTicks) {
+		buttonAllowList.setState(menu.allowList);
+		itemTagList.preRender(mouseX, mouseY);
+		filterList.preRender(mouseX, mouseY);
+		buttonAdd.active = itemTagList.getSelected() != null;
+		buttonRemove.active = filterList.getSelected() != null;
+		super.extractRenderState(matrixStack, mouseX, mouseY, partialTicks);
+		this.extractTooltip(matrixStack, mouseX, mouseY);
+
+		itemTagList.tooltip(matrixStack, mouseX, mouseY);
+		filterList.tooltip(matrixStack, mouseX, mouseY);
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor matrixStack, int x, int y, float partialTicks) {
+		super.extractBackground(matrixStack, x, y, partialTicks);
+		int i = (this.width - this.imageWidth) / 2;
+		int j = (this.height - this.imageHeight) / 2;
+		Draw.blit(matrixStack, GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight);
+	}
+
+	@Override
+	public void receive(CompoundTag tag) {
+		ListTag list = tag.getListOrEmpty("l");
+		filterTags.clear();
+		for (int i = 0; i < list.size(); i++) {
+			filterTags.add(list.getStringOr(i, ""));
+		}
+		filterList.setSelected(null);
+		filterList.setCurrentScroll(0f);
+	}
+
+	public class ListHandler extends ListWidget<String> {
+
+		public ListHandler(int x, int y) {
+			super(x, y, 61, 58, 14, Component.empty());
+		}
+
+		@Override
+		protected Font getFont() {
+			return font;
+		}
+
+		@Override
+		protected void addButton(AbstractWidget btn) {
+			addRenderableWidget(btn);
+		}
+
+		@Override
+		protected Component toComponent(String data) {
+			return Component.literal(data);
+		}
+
+		@Override
+		protected void extractTooltip(GuiGraphicsExtractor graphics, String data, int mouseX, int mouseY) {
+			graphics.setTooltipForNextFrame(font, Component.literal(data), mouseX, mouseY);
+		}
+	}
+
+	@Override
+	public void getExclusionAreas(Consumer<Box> consumer) {
+		consumer.accept(new Box(leftPos - 20, topPos, 25, 25));
+	}
+}

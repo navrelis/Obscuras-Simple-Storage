@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+  	"simple_storage_remastered:item_filter",
+  	"minecraft:comparator",
+  	"minecraft:lapis_lazuli"
+  ],
+  "result": {
+    "id": "simple_storage_remastered:condition_filter"
+  }
+}

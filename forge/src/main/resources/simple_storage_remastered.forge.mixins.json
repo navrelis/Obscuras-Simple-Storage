@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.obscura.storage.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockEntityMixin",
+    "ItemStackMixin",
+    "ItemEntityMixin",
+    "TagValueOutputAccessor",
+    "NamespacedWrapperMixin",
+    "SerializableChunkDataMixin"
+  ],
+  "client": [
+    "LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

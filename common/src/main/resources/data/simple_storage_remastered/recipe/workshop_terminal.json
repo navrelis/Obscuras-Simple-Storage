@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " d ",
+    "ici"
+  ],
+  "key": {
+    "d": "minecraft:diamond",
+    "i": "minecraft:iron_ingot",
+    "c": "simple_storage_remastered:crafting_terminal"
+  },
+  "result": {
+    "id": "simple_storage_remastered:workshop_terminal"
+  }
+}

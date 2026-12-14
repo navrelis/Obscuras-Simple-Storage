@@ -1,5 +1,23 @@
 # Simple Storage Remastered - Changelog
 
+## v7.0.0
+
+### Fixes
+* **Recipe book button and Crafting Tweaks.** With Crafting Tweaks installed, the recipe book button of the Crafting Terminal no longer covers the balance button; it sits under the arrow.
+* **JEI in the Workshop Terminal.** JEI's show-recipes area no longer sits over the controls of the other Workshop Terminal modes.
+* **Painted blocks on NeoForge.** A block painted with grass breaks into particles of the right colour.
+* **Trinkets slot on Fabric 26.3.** With Trinkets Updated installed, a wireless terminal in the belt slot is found again, as on 1.21.1.
+* **Blocks missing from a cable network.** A block that the network first met on a side it does not connect on, for example a cable connector facing an Interface or the Connector, was left out even when a cable reached it from another side. It now joins, and the Network Doctor counts it.
+* A cable connector pointing at the Interface of its own network no longer keeps broken chests in the network or, with a filter on it, rebuilds the network four times a second.
+* **Inventory Interface showing only one inventory.** On a cable network with an Inventory Connector and a cable connector, the Interface could offer just the inventory at the cable connector. It now offers the whole network.
+* **Missing half of some double chests.** With chests from other mods that only give the slots of one half, a connector or trim next to the double chest used just that half: the slot count was half of the real one, and items in the other half were missing from the terminal. Both halves now count.
+* **Double chests of other mods are recognised.** Chests that use the game's double chest properties on a block class of their own (for example Sophisticated Storage) are now treated as one double chest: "Highlight Connected Inventories" outlines both halves, and a glow frame label on either half applies to the whole chest.
+
+### Notes
+* For Minecraft 26.3: Fabric, NeoForge and Forge.
+* Vanilla double chests were already counted and highlighted correctly and do not change.
+* No changes to recipes or saves.
+
 ## v6.2.0
 
 ### Highlights

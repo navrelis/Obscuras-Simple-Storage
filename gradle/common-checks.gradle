@@ -1,0 +1,50 @@
+// Applied by every loader build. checkCommonIsLoaderNeutral (part of check) keeps ../common free of loader code
+// and the loader's own classes inside com.obscura.storage.<loader>. The loader is the name of the project folder.
+
+tasks.register('checkCommonIsLoaderNeutral') {
+	group = 'verification'
+	description = 'Fails when common/ names loader code or a loader class sits outside its own package.'
+
+	def loader = projectDir.name
+	def repo = file('..').toPath()
+	def javaTree = { String dir -> fileTree(dir) { include '**/*.java' } }
+	def main = javaTree('../common/src/main/java')
+	def gametest = javaTree('../common/src/gametest/java')
+	def own = javaTree('src/main/java')
+	inputs.files(main, gametest, own)
+	inputs.property('loader', loader)
+
+	doLast {
+		def rules = [
+			[rule: 'rule 1 (loader API)', pattern: ~/\b(net\.fabricmc|net\.neoforged|net\.minecraftforge|org\.ladysnake|dev\.emi\.trinkets|eu\.pb4\.trinkets|top\.theillusivec4)\./, files: main + gametest],
+			[rule: 'rule 2 (loader package)', pattern: ~/\bcom\.obscura\.storage\.(fabric|neoforge|forge)\b/, files: main + gametest],
+			[rule: 'rule 3 (optional mod)', pattern: ~/\b(mezz\.jei|dev\.emi|me\.shedaniel|snownee\.jade|xaero\.pac|com\.illusivesoulworks|org\.vivecraft)\b/, files: main]
+		]
+		def hits = []
+		def hit = { File file, int line, String rule, String text ->
+			hits << "${repo.relativize(file.toPath()).toString().replace('\\', '/')}:${line}: ${rule}: ${text.trim()}"
+		}
+		rules.each { r ->
+			r.files.each { file ->
+				file.readLines('UTF-8').eachWithIndex { text, i ->
+					if (r.pattern.matcher(text).find()) hit(file, i + 1, r.rule, text)
+				}
+			}
+		}
+		def ownPackage = ~/^\s*package\s+com\.obscura\.storage\.${loader}[.;\s]/
+		own.each { file ->
+			def lines = file.readLines('UTF-8')
+			int i = lines.findIndexOf { it ==~ /^\s*package\s.*/ }
+			if (i < 0 || !ownPackage.matcher(lines[i]).find()) {
+				hit(file, Math.max(i, 0) + 1, "rule 4 (class outside com.obscura.storage.${loader})", i < 0 ? 'no package' : lines[i])
+			}
+		}
+		if (hits) {
+			throw new GradleException("checkCommonIsLoaderNeutral: ${hits.size()} hit(s)\n" + hits.join('\n'))
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'checkCommonIsLoaderNeutral'
+}

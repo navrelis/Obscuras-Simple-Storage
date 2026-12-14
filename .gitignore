@@ -19,6 +19,7 @@ out/
 # Runtime
 run/
 logs/
+.fabric/
 
 # OS
 .DS_Store
@@ -31,6 +32,3 @@ codes/
 
 # Resource pack subfolder
 Re-Simple-Storage/
-
-# Release jars
-ExportedJars/*.jar

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "simple_storage_remastered:wireless_terminal",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "simple_storage_remastered:adv_wireless_terminal"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}
