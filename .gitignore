@@ -33,4 +33,7 @@ codes/
 Re-Simple-Storage/
 
 # Release jars
-ExportedJars/*.jar
+release/*.jar
+
+# Version branch worktrees (scripts/setup-worktrees.ps1)
+versions/

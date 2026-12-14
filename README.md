@@ -6,12 +6,32 @@ Developed and maintained by **Navrelis**. Mod id: `simple_storage_remastered` (w
 ### Supported versions
 | Minecraft | Loader | Jar |
 | --- | --- | --- |
-| 1.21.1 | Fabric | `simple_storage_remastered-fabric-1.21.1-6.1.0.jar` |
-| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-1.21.1-6.1.0.jar` |
-| 1.20.1 | Fabric | `simple_storage_remastered-fabric-1.20.1-6.1.0.jar` |
-| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-1.20.1-6.1.0.jar` |
+| 1.19.2 | Fabric | `simple_storage_remastered-fabric-1.19.2-7.0.0.jar` |
+| 1.19.2 | Forge | `simple_storage_remastered-forge-1.19.2-7.0.0.jar` |
+| 1.20.1 | Fabric | `simple_storage_remastered-fabric-1.20.1-7.0.0.jar` |
+| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-1.20.1-7.0.0.jar` |
+| 1.21.1 | Fabric | `simple_storage_remastered-fabric-1.21.1-7.0.0.jar` |
+| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-1.21.1-7.0.0.jar` |
+| 1.21.1 | Forge | `simple_storage_remastered-forge-1.21.1-7.0.0.jar` |
+| 1.21.11 | Fabric | `simple_storage_remastered-fabric-1.21.11-7.0.0.jar` |
+| 1.21.11 | NeoForge | `simple_storage_remastered-neoforge-1.21.11-7.0.0.jar` |
+| 1.21.11 | Forge | `simple_storage_remastered-forge-1.21.11-7.0.0.jar` |
+| 26.3 | Fabric | `simple_storage_remastered-fabric-26.3-7.0.0.jar` |
+| 26.3 | NeoForge | `simple_storage_remastered-neoforge-26.3-7.0.0.jar` |
+| 26.3 | Forge | `simple_storage_remastered-forge-26.3-7.0.0.jar` |
+| 26.4 | Fabric | `simple_storage_remastered-fabric-26.4-7.0.0.jar` |
+| 26.4 | NeoForge | `simple_storage_remastered-neoforge-26.4-7.0.0.jar` |
+| 26.4 | Forge | `simple_storage_remastered-forge-26.4-7.0.0.jar` |
 
-All four builds have the same features and balance, except the Open Parties and Claims support, which is only in the two 1.21.1 builds. The server and the clients must run the same version.
+All builds have the same blocks, items and recipes. The differences are in the optional integrations, and Forge has no in-game config screen. The server and the clients must run the same version.
+
+### New in v7.0.0
+- **More Minecraft versions**: 1.19.2, 1.21.11, 26.3 and 26.4 are supported, next to 1.21.1 and 1.20.1.
+- **Forge for 1.21.1**, next to Fabric and NeoForge.
+- **1.20.1 has caught up** with 1.21.1.
+- **Fixes** for double chests of other mods and, on 1.21.1 and newer, for cable networks and the Inventory Interface.
+
+See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ### New in v6.0.0
 - **New mod id** `simple_storage_remastered`. Worlds, configs, Inventory Link channels, Inventory Configurator filters and key bindings from `obscuras_storage` and `toms_storage` are converted automatically (old files kept as `.migrated`). Not converted: datapacks, KubeJS scripts and resource packs using an old namespace, recipe-book and advancement progress, Jade toggles, a `blockedMods` entry `obscuras_storage`, and blocks from Tom's Simple Storage 1.20.1 (`ts.*` ids). Don't install the old and the new jar together. See [CHANGELOG.md](CHANGELOG.md).
@@ -21,7 +41,7 @@ All four builds have the same features and balance, except the Open Parties and 
 - **Extractor**: pulls matching items from the inventory or machine in front into the storage, like a hopper (under a furnace it takes only the output).
 - **Exporter Keep N**: keeps the target stocked with N matching items.
 - **Machines are never storage**: furnaces, smokers, blast furnaces, brewing stands and hoppers are no longer part of the network (block tag `simple_storage_remastered:not_storage`, config `notStorageBlocks`). This fixes coal flickering between furnaces fed by Exporters.
-- **Open Parties and Claims** (1.21.1 only): Inventory Link channels can be Private, Party or Public, and claims are checked when you bind a Wireless Terminal.
+- **Open Parties and Claims**: Inventory Link channels can be Private, Party or Public, and claims are checked when you bind a Wireless Terminal.
 - **The Basic Inventory Hopper can no longer be crafted.** Placed ones keep working.
 
 ### New in v5.1.0
@@ -66,51 +86,73 @@ The mod is built to stay cheap on multiplayer servers, in singleplayer worlds an
 - Network Doctor for server admins and modpack developers
 
 ### Requirements
-| | Fabric 1.21.1 | NeoForge 1.21.1 | Fabric 1.20.1 | Forge 1.20.1 |
+| Minecraft | Java | Fabric | NeoForge | Forge |
 | --- | --- | --- | --- | --- |
-| Minecraft | 1.21.1 | 1.21.1 | 1.20.1 | 1.20.1 |
-| Loader | [Fabric Loader](https://fabricmc.net/use) | [NeoForge](https://neoforged.net) 21.1.x | [Fabric Loader](https://fabricmc.net/use) | [Forge](https://files.minecraftforge.net) 47.1+, or NeoForge 1.20.1 (47.1.x) |
-| Other | [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) | - | [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) | - |
+| 1.19.2 | 17 | Loader 0.7.4+ | - | 43.5+ |
+| 1.20.1 | 17 | Loader 0.7.4+ | - | 47.1+, or NeoForge 1.20.1 (47.1.x) |
+| 1.21.1 | 21 | Loader 0.7.4+ | 21.1.x | 52.1.2+ |
+| 1.21.11 | 21 | Loader 0.16.9+ | 21.11.x | 61.2.1+ |
+| 26.3 | 25 | Loader 0.20.1+ | for 26.3 | 66.1.11+ |
+| 26.4 | 25 | Loader 0.20.1+ | for 26.4 (beta) | 67.0.4+ |
+
+Loaders: [Fabric](https://fabricmc.net/use), [NeoForge](https://neoforged.net), [Forge](https://files.minecraftforge.net). Fabric also needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
 ### Optional integrations
 None of these is required or bundled.
 
-| | Fabric 1.21.1 | NeoForge 1.21.1 | Fabric 1.20.1 | Forge 1.20.1 |
-| --- | --- | --- | --- | --- |
-| JEI | yes | yes | yes | yes |
-| REI | yes | yes | yes | yes |
-| EMI | yes | yes | yes | yes |
-| Jade | yes | yes | - | - |
-| Polymorph | yes | yes | - | - |
-| Trinkets | yes | - | yes | - |
-| Curios | - | yes | - | yes |
-| Mod Menu | yes | - | yes | - |
-| Open Parties and Claims | yes | yes | - | - |
+F = Fabric, N = NeoForge, Fo = Forge, – = not supported.
 
-Trinkets (Fabric) and Curios (NeoForge, Forge) let you carry a Wireless Terminal in an accessory slot. Open Parties and Claims adds Party channels to the Inventory Link and claim checks for Wireless Terminals.
+| Mod | 1.19.2 | 1.20.1 | 1.21.1 | 1.21.11 | 26.3 | 26.4 | What it adds |
+|---|---|---|---|---|---|---|---|
+| JEI | F, Fo | F, Fo | F, N, Fo | F, N | F, N | F, N | Recipe transfer, search sync |
+| REI | F, Fo | F, Fo | F, N | F, N | F, N | – | Recipe transfer, search sync |
+| EMI | F, Fo | F, Fo | F, N | – | – | – | Recipe transfer, search sync |
+| Jade | F, Fo | F, Fo | F, N | F, N | F, N | F, N | Info on connectors, configurators, hoppers and filter blocks |
+| Polymorph | F, Fo | F, Fo | F, N, Fo | – | – | – | Recipe choice in the Crafting Terminal |
+| Trinkets | F | F | F | F (Trinkets Updated) | F (Trinkets Updated) | F (Trinkets Updated) | Wireless Terminal in an accessory slot |
+| Curios | Fo | Fo | N | N | N | N | Wireless Terminal in an accessory slot |
+| Mod Menu | F | F | F | F | F | F | Config screen in the mod list |
+| Open Parties and Claims | F, Fo | F, Fo | F, N, Fo | F, N, Fo | F, N, Fo | – | Party channels, claim checks |
+| Crafting Tweaks | F, Fo | F, Fo | F, N, Fo | F, N, Fo | F, N | F, N | Rotate, balance and clear in the crafting grid |
+| Vivecraft | F, Fo | F, Fo | F, N, Fo | F, N, Fo | F, N, Fo | – | Terminal outline follows the controller |
+
+Polymorph on Fabric 1.20.1: use a current Fabric Loader (tested with 0.20.1). With Loader 0.16.14 and older, Polymorph itself crashes at start, also without this mod.
+
+Forge 1.21.11 and 26.3: Open Parties and Claims 0.34.1 itself crashes at the first world start (it cannot write its own `openpartiesandclaims-server.toml`). Seen on Windows with Forge Config API Port. On 1.21.11 it worked with its config file put in `defaultconfigs` beforehand; this was not tried on 26.3.
+
+NeoForge 26.4: Jade 26.4.1 itself crashes (`NoClassDefFoundError: BossEventProgress`).
+
+Trinkets (Fabric) and Curios (NeoForge, Forge) let you carry a Wireless Terminal in an accessory slot, where those mods are supported. Open Parties and Claims adds Party channels to the Inventory Link and claim checks for Wireless Terminals.
+
+### Repository layout
+`main` holds this README, [CHANGELOG.md](CHANGELOG.md), the license, the banner and `.gitignore`, no code. The code lives in one branch per Minecraft version:
+
+- [`mc/1.19.2`](https://github.com/navrelis/Obscuras-Simple-Storage/tree/mc/1.19.2)
+- [`mc/1.20.1`](https://github.com/navrelis/Obscuras-Simple-Storage/tree/mc/1.20.1)
+- [`mc/1.21.1`](https://github.com/navrelis/Obscuras-Simple-Storage/tree/mc/1.21.1)
+- [`mc/1.21.11`](https://github.com/navrelis/Obscuras-Simple-Storage/tree/mc/1.21.11)
+- [`mc/26.3`](https://github.com/navrelis/Obscuras-Simple-Storage/tree/mc/26.3)
+- [`mc/26.4`](https://github.com/navrelis/Obscuras-Simple-Storage/tree/mc/26.4)
+
+A version branch holds `common/` (mod logic and assets shared by the loaders) and one complete Gradle project per loader (`fabric/`, `neoforge/` or `forge/`), which compiles `common/` in.
 
 ### Building
-You need **JDK 21** for the Gradle wrapper (set `JAVA_HOME` or put it on `PATH`). Forge 1.20.1 compiles with Java 17, which Gradle downloads by itself through a toolchain, so no separate JDK 17 is needed. The first build needs network access to fetch dependencies.
-
-Each loader is its own Gradle project; the loader-agnostic code lives in `Common-1.21.1` and `Common-1.20.1`, which the loader projects compile in (they are not built on their own). Run these from the project folder (`gradlew.bat` on Windows, `./gradlew` elsewhere):
-
-| Project | Build (with JUnit tests) | GameTests |
-| --- | --- | --- |
-| `Fabric-1.21.1` | `gradlew.bat build` | `gradlew.bat runGametest` |
-| `NeoForge-1.21.1` | `gradlew.bat build` | `gradlew.bat runGameTestServer` |
-| `Fabric-1.20.1` | `gradlew.bat build` | `gradlew.bat runGametest` |
-| `Forge-1.20.1` | `gradlew.bat build` | `gradlew.bat runGameTestServer`, and `gradlew.bat -PneoForge runGameTestServer` for NeoForge 1.20.1 |
-
-The jars are written to each project's `build/libs/` (for example `simple_storage_remastered-fabric-1.21.1-6.1.0.jar`; ignore the `-sources` jar). GameTests are not part of the release jars. `gradlew.bat runClient` starts a dev client.
-
-To build, test and collect all four release jars in one go, run the release script with PowerShell 7:
+Clone the branch of the Minecraft version you want:
 
 ```
-pwsh ExportedJars\rebuild_all_and_export_jar.ps1
-pwsh ExportedJars\rebuild_all_and_export_jar.ps1 -SkipTests   # quick packaging, no tests
+git clone -b mc/<version> https://github.com/navrelis/Obscuras-Simple-Storage.git
 ```
 
-It runs a clean build, the JUnit tests and the GameTests of every project, stops at the first failure, and copies the four jars into `ExportedJars` only when everything passed. It ends with a summary table of tests, GameTests, jar names and sizes.
+The JDK for the Gradle wrapper depends on the branch:
+
+| Branch | JDK |
+| --- | --- |
+| `mc/1.19.2` | 21 (the mod targets Java 17) |
+| `mc/1.20.1` | 17 or newer |
+| `mc/1.21.1`, `mc/1.21.11` | 21 |
+| `mc/26.3`, `mc/26.4` | 25 |
+
+The README of the branch explains how to build, test and run it.
 
 ### License
 MIT, see [LICENSE](LICENSE).

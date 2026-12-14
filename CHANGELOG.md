@@ -1,5 +1,31 @@
 # Simple Storage Remastered - Changelog
 
+## v7.0.0
+
+### Highlights
+* **More Minecraft versions.** 1.19.2, 1.21.11, 26.3 and 26.4 are supported, next to 1.21.1 and 1.20.1.
+* **Forge for 1.21.1**, next to Fabric and NeoForge.
+* **The v6.2.0 features are now on 1.20.1.** Fabric 1.20.1 and Forge 1.20.1 now have the classic GUI option, the clearer clear-grid button, the EMI missing items marks and the Crafting Tweaks support.
+* **Open Parties and Claims, Jade, Polymorph and Vivecraft support on 1.19.2 and 1.20.1.** Link channels can be shared with your party and wireless terminals respect claims; Jade shows the Configurator, connector, hopper and filter block lines; Polymorph lets you choose between conflicting recipes; with Vivecraft the terminal outline follows the controller.
+* On 1.19.2 and 1.20.1, cables now plug into terminals, a filter block placed against a terminal turns its back to it, and the narrator names the buttons of the mod's screens and reads their current setting.
+
+### Fixes
+* **Recipe book button and Crafting Tweaks.** With Crafting Tweaks installed, the recipe book button of the Crafting Terminal no longer covers the balance button; it sits under the arrow. *(all versions)*
+* **JEI in the Workshop Terminal.** JEI's show-recipes area no longer sits over the controls of the other Workshop Terminal modes. *(all versions)*
+* EMI no longer covers the Items and Fluids tabs of the terminals, and the Filing Cabinet scroll bar can be dragged again. *(1.19.2, 1.20.1)*
+* **Blocks missing from a cable network.** A block that the network first met on a side it does not connect on, for example a cable connector facing an Interface or the Connector, was left out even when a cable reached it from another side. It now joins, and the Network Doctor counts it. *(1.21.1 and newer)*
+* A cable connector pointing at the Interface of its own network no longer keeps broken chests in the network or, with a filter on it, rebuilds the network four times a second. *(1.21.1 and newer)*
+* **Inventory Interface showing only one inventory.** On a cable network with an Inventory Connector and a cable connector, the Interface could offer just the inventory at the cable connector. It now offers the whole network. *(1.21.1 and newer)*
+* **Missing half of some double chests.** With chests from other mods that only give the slots of one half, a connector or trim next to the double chest used just that half: the slot count was half of the real one, and items in the other half were missing from the terminal. Both halves now count. *(all versions)*
+* **Double chests of other mods are recognised.** Chests that use the game's double chest properties on a block class of their own (for example Sophisticated Storage) are now treated as one double chest: "Highlight Connected Inventories" outlines both halves, and a glow frame label on either half applies to the whole chest. On 1.21.1 this also goes for a Configurator filter. *(all versions)*
+* **Painted blocks on NeoForge.** A block painted with grass breaks into particles of the right colour. *(26.3, 26.4)*
+* **Trinkets slot on Fabric.** With Trinkets Updated installed, a wireless terminal in the belt slot is found again, as on 1.21.1. *(1.21.11, 26.3, 26.4)*
+
+### Notes
+* 16 builds: Fabric and Forge for 1.19.2 and 1.20.1; Fabric, NeoForge and Forge for 1.21.1, 1.21.11, 26.3 and 26.4.
+* Vanilla double chests were already counted and highlighted correctly and do not change.
+* No changes to recipes or saves. On 1.20.1 there is one new client option.
+
 ## v6.2.0
 
 ### Highlights
