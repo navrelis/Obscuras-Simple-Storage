@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.obscura.storage.fabric.mixin",
+  "plugin": "com.obscura.storage.fabric.mixin.ObscuraMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BlockEntityMixin",
+    "ItemEntityMixin",
+    "ItemStackMixin",
+    "MappedRegistryMixin",
+    "SerializableChunkDataMixin",
+    "TagValueInputAccessor",
+    "TagValueOutputAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	" qP",
+    "CcE",
+    " DP"
+  ],
+  "key": {
+  	"P": "#minecraft:planks",
+    "c": "#c:chests",
+    "D": "#c:gems/diamond",
+    "C": "simple_storage_remastered:inventory_cable",
+    "E": "#c:ender_pearls",
+    "q": "#c:gems/quartz"
+  },
+  "result": {
+    "id": "simple_storage_remastered:inventory_cable_connector"
+  }
+}

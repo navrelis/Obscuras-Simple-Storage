@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	" T",
+    "S "
+  ],
+  "key": {
+  	"S": "#c:rods/wooden",
+    "T": "#simple_storage_remastered:trims"
+  },
+  "result": {
+    "id": "simple_storage_remastered:inventory_configurator"
+  }
+}

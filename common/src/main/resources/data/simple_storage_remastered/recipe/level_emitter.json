@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+	" t ",
+    "PcP",
+    " H "
+  ],
+  "key": {
+  	"P": "#minecraft:planks",
+    "c": "simple_storage_remastered:inventory_cable",
+    "H": "minecraft:comparator",
+	"t": "minecraft:redstone_torch"
+  },
+  "result": {
+    "id": "simple_storage_remastered:level_emitter"
+  }
+}

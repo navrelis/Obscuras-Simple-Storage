@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	"S S",
+    " C ",
+    "S S"
+  ],
+  "key": {
+    "C": "simple_storage_remastered:inventory_cable_connector",
+    "S": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "simple_storage_remastered:inventory_cable_connector_framed",
+    "count": 1
+  }
+}

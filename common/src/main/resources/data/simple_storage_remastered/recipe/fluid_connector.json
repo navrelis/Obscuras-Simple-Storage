@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+  	"PCP",
+    "BDB",
+    "PEP"
+  ],
+  "key": {
+  	"P": "#minecraft:planks",
+    "B": "minecraft:bucket",
+    "D": "#c:gems/diamond",
+    "C": "minecraft:comparator",
+    "E": "#c:ender_pearls"
+  },
+  "result": {
+    "id": "simple_storage_remastered:fluid_connector"
+  }
+}
