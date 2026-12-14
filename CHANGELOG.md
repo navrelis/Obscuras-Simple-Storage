@@ -1,5 +1,26 @@
 # Simple Storage Remastered - Changelog
 
+## v7.0.0
+
+### Highlights
+* **The v6.2.0 features are now on 1.20.1.** Fabric 1.20.1 and Forge 1.20.1 now have the classic GUI option, the clearer clear-grid button, the EMI missing items marks and the Crafting Tweaks support.
+* **Open Parties and Claims support.** With that mod, link channels can be shared with your party, and wireless terminals respect claims.
+* **Jade, Polymorph and Vivecraft support.** Jade shows the Configurator, connector, hopper and filter block lines, Polymorph lets you choose between conflicting recipes in the Crafting Terminal, and with Vivecraft the terminal outline follows the controller.
+* Cables now plug into terminals, and a filter block placed against a terminal turns its back to it.
+* The narrator now names the buttons of the mod's screens and reads their current setting.
+
+### Fixes
+* **Recipe book button and Crafting Tweaks.** With Crafting Tweaks installed, the recipe book button of the Crafting Terminal no longer covers the balance button; it sits under the arrow.
+* With JEI, the "show recipes" click area over the crafting arrow is no longer active in the other Workshop Terminal modes.
+* EMI no longer covers the Items and Fluids tabs of the terminals, and the Filing Cabinet scroll bar can be dragged again.
+* **Missing half of some double chests.** With chests from other mods that only give the slots of one half, a connector or trim next to the double chest used just that half: the slot count was half of the real one, and items in the other half were missing from the terminal. Both halves now count.
+* **Double chests of other mods are recognised.** Chests that use the game's double chest properties on a block class of their own (for example Sophisticated Storage) are now treated as one double chest: "Highlight Connected Inventories" outlines both halves, and a glow frame label on either half applies to the whole chest.
+
+### Notes
+* For Minecraft 1.20.1: Fabric and Forge.
+* Vanilla double chests were already counted and highlighted correctly and do not change.
+* No changes to recipes or saves. On 1.20.1 there is one new client option.
+
 ## v6.2.0
 
 ### Highlights

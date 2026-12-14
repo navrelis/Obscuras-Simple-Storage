@@ -1,0 +1,226 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    // ModDevGradle legacy (Forge 1.20.1): official mappings in dev, reobfuscates the jar to SRG.
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+version = project.mod_version
+group = project.mod_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+java {
+    // Minecraft 1.20.1 targets Java 17; the toolchain is provisioned by foojay (settings.gradle).
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+    withSourcesJar()
+}
+
+repositories {
+    maven { url = "https://maven.blamejared.com/" }            // JEI
+    maven { url = "https://maven.terraformersmc.com/releases/" } // EMI
+    maven { url = "https://maven.shedaniel.me/" }                // REI
+    maven { url = "https://maven.architectury.dev/" }            // Architectury (REI)
+    maven { url = "https://maven.theillusivec4.top/" }           // Curios
+    maven { url = "https://api.modrinth.com/maven"; content { includeGroup "maven.modrinth" } }  // Jade, Polymorph, Open Parties and Claims
+}
+
+// Loader-agnostic code and assets live in ../common (shared with the Fabric build). This
+// project's own src/main only holds the Forge platform classes (same class names as their Fabric
+// twins), mods.toml, the access transformer and Forge-only data (forge: tag recipes/advancements,
+// Curios slots, the painted-variant blocks).
+// Optional integrations (integrations= in gradle.properties): per name the sources in ../common/src/compat/<name>
+// and the compile dependency on that mod
+def integrations = project.property("integrations").toString().split(",").collect { it.trim() }.findAll { it }
+def commonDir = file("../common/src/main")
+
+sourceSets {
+    main {
+        java {
+            srcDir new File(commonDir, "java")
+        }
+        resources {
+            srcDir new File(commonDir, "resources")
+        }
+        integrations.each {
+            java.srcDir "../common/src/compat/${it}/java"
+            resources.srcDir "../common/src/compat/${it}/resources"
+        }
+    }
+    // Unit tests of loader-neutral logic (plain JUnit, no running game)
+    test {
+        compileClasspath += main.compileClasspath
+        runtimeClasspath += main.runtimeClasspath
+    }
+    // In-world GameTests (Forge GameTest framework). Separate source set, never part of the release jar.
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+// -PneoForge builds and runs against NeoForge 1.20.1 (a Forge 47.1 compatible loader) instead, in build-neo/, to check
+// that the mod also works there (compile, runServer, runGameTestServer). Releases are built without it.
+def useNeoForge = project.hasProperty('neoForge')
+if (useNeoForge) {
+    layout.buildDirectory = file('build-neo')
+}
+
+legacyForge {
+    if (useNeoForge) {
+        enable {
+            neoForgeVersion = "${project.minecraft_version}-${project.neoforge_version}"
+        }
+    } else {
+        version = "${project.minecraft_version}-${project.forge_version}"
+    }
+    validateAccessTransformers = true
+    accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    mods {
+        simple_storage_remastered {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+        // Starts the GameTest server, runs every registered test of the simple_storage_remastered namespace and exits
+        // with the number of failed required tests (so a failing test fails the task). Run: gradlew runGameTestServer
+        gameTestServer {
+            type = "gameTestServer"
+            gameDirectory = layout.buildDirectory.dir('gametest').get().asFile
+            systemProperty 'forge.enableGameTest', 'true'
+            systemProperty 'forge.enabledGameTestNamespaces', 'simple_storage_remastered'
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+}
+
+// The GameTest classes are only on the classpath of the gametest run, see gametest source set above
+sourceSets.main.runtimeClasspath += sourceSets.gametest.output
+
+dependencies {
+    // JEI, EMI, REI (+ Architectury) and Curios: compile against their APIs, never bundled or required.
+    if ('jei' in integrations) {
+        modCompileOnly "mezz.jei:jei-1.20.1-common-api:${project.jei_version}"
+        modCompileOnly "mezz.jei:jei-1.20.1-forge-api:${project.jei_version}"
+    }
+    if ('emi' in integrations) {
+        modCompileOnly "dev.emi:emi-forge:${project.emi_version}:api"
+    }
+    if ('opac' in integrations) {
+        // Open Parties and Claims (optional): compile-only, the calls are in compat/opac/OpacClaims
+        modCompileOnly("maven.modrinth:open-parties-and-claims:forge-1.20.1-0.34.1") { transitive = false }
+    }
+    if ('rei' in integrations) {
+        modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-forge:${project.rei_version}") { transitive = false }
+        modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-forge:${project.rei_version}") { transitive = false }
+        compileOnly "me.shedaniel.cloth:basic-math:0.6.1"
+        modCompileOnly("dev.architectury:architectury-forge:${project.architectury_version}") { transitive = false }
+    }
+    modCompileOnly "top.theillusivec4.curios:curios-forge:${project.curios_version}:api"
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    if ('jade' in integrations) {
+        modCompileOnly "maven.modrinth:jade:xJQHCmWJ"
+    }
+    if ('polymorph' in integrations) {
+        modCompileOnly "maven.modrinth:polymorph:5lNATnbO"
+    }
+    if ('vivecraft' in integrations) {
+        modCompileOnly "maven.modrinth:vivecraft:tyVZ1g20"
+    }
+
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version as int
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
+
+// Forge's REI plugin finder needs REI's annotation
+if (!('rei' in integrations)) {
+	sourceSets.main.java.exclude 'com/obscura/storage/forge/REIPluginForge.java'
+}
+
+processResources {
+    inputs.property "version", project.version.toString().replaceFirst("^v", "")
+    filesMatching("META-INF/mods.toml") {
+        // Forge only accepts maven style versions (no leading "v")
+        expand "version": project.version.toString().replaceFirst("^v", "")
+    }
+}
+
+jar {
+    // The MIT license text (with its copyright notices) ships at the root of the jar.
+    from("../LICENSE")
+    manifest {
+        attributes([
+            "Specification-Title"     : "simple_storage_remastered",
+            "Specification-Vendor"    : "Navrelis",
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : "Simple Storage Remastered",
+            "Implementation-Version"  : project.version,
+            "Implementation-Vendor"   : "Navrelis",
+        ])
+    }
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "failed", "skipped"
+        exceptionFormat = "full"
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        def mavenURL = System.getProperty("mavenDir")
+        if ("${mavenURL}" != "null") {
+            maven { url = file(mavenURL) }
+        }
+    }
+}
+
+// Every GameTest run starts from a fresh world; the empty test area template is read from gameteststructures/
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    group = 'verification'
+    description = 'Runs the in-world GameTests on a headless server, fails when a test fails.'
+    doFirst {
+        delete layout.buildDirectory.dir('gametest/world')
+        // A flat world like the Fabric GameTest server: the server reads server.properties, and a normal world
+        // has water (lakes, aquifers) that can flow into a cleared test area and wash away its blocks
+        def props = layout.buildDirectory.file('gametest/server.properties').get().asFile
+        props.parentFile.mkdirs()
+        def lines = props.exists() ? props.readLines().findAll { !it.startsWith('level-type=') } : []
+        props.text = (lines + 'level-type=minecraft\\:flat').join('\n') + '\n'
+        copy {
+            from "src/gametest/structures"
+            into layout.buildDirectory.dir('gametest/gameteststructures')
+        }
+    }
+}
