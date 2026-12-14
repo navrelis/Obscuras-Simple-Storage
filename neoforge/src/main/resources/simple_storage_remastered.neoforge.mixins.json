@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.obscura.storage.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ItemStackMixin",
+    "SerializableChunkDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

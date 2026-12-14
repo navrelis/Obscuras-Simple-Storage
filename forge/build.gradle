@@ -1,0 +1,161 @@
+plugins {
+	id 'java-library'
+	id 'net.minecraftforge.gradle' version '7.0.40'
+}
+
+version = project.mod_version
+group = project.mod_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+	withSourcesJar()
+}
+
+// Optional integrations (integrations= in gradle.properties): per name the sources in ../common/src/compat/<name>
+// and the compile dependency on that mod
+def integrations = project.property("integrations").toString().split(",").collect { it.trim() }.findAll { it }
+
+// Loader-agnostic code and assets live in ../common. This project's own src/main only holds the Forge platform classes
+// (same class names as their NeoForge twins), mods.toml, the access transformer and Forge-only data.
+def commonDir = file("../common/src/main")
+
+sourceSets {
+	main {
+		java.srcDir new File(commonDir, "java")
+		resources.srcDir new File(commonDir, "resources")
+		integrations.each {
+			java.srcDir "../common/src/compat/${it}/java"
+			resources.srcDir "../common/src/compat/${it}/resources"
+		}
+	}
+	test {
+		java.srcDir "../common/src/test/java"
+	}
+	// In-world GameTests, never packaged. Run: gradlew runGametestGameTestServer
+	gametest {
+		java.srcDir "../common/src/gametest/java"
+		compileClasspath += main.output
+		runtimeClasspath += main.output
+	}
+}
+
+minecraft {
+	// Official Mojang names; Forge runs on them, so the jar is not reobfuscated.
+	mappings channel: 'official', version: minecraft_version
+	// Relative to a source set's resources: ForgeGradle takes the last source set's, `true` would look in gametest
+	accessTransformer = '../../main/resources/META-INF/accesstransformer.cfg'
+
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			// No 'forge.enabledGameTestNamespaces': Forge filters test names (class.method) by it, not templates
+			args '--mixin.config', "${mod_id}.forge.mixins.json"
+		}
+		register('client')
+		register('server') {
+			args '--nogui'
+		}
+		register('gameTestServer') {
+			args '--nogui'
+			with(sourceSets.gametest) {
+				workingDir = layout.projectDirectory.dir('build/gametest')
+			}
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+	maven {
+		url = "https://api.modrinth.com/maven"
+		content { includeGroup "maven.modrinth" }
+	}
+}
+
+configurations {
+	gametestImplementation.extendsFrom implementation
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+
+	// Optional integrations: compile against their APIs only, never bundled or required.
+	if ('opac' in integrations) {
+		// Open Parties and Claims (optional): the calls are in compat/opac/OpacClaims
+		compileOnly "maven.modrinth:open-parties-and-claims:forge-1.21.11-0.34.1"
+	}
+	if ('vivecraft' in integrations) {
+		// Vivecraft: API stub (same as the Fabric build)
+		compileOnly files("libs/vc_dummy.jar")
+	}
+
+	compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+	var replaceProperties = [
+			minecraft_version_range: minecraft_version_range,
+			forge_version_range    : forge_version_range,
+			loader_version_range   : loader_version_range,
+			mod_id                 : mod_id,
+			mod_name               : mod_name,
+			mod_license            : project.ext.license,
+			// FML needs a Maven version (starting with a digit); the jar name keeps the v prefix
+			mod_version            : mod_version.replaceFirst(/^v/, ""),
+			mod_authors            : project.ext.authors,
+			mod_credits            : mod_credits,
+			mod_description        : project.ext.description
+	]
+	inputs.properties replaceProperties
+	expand replaceProperties
+	from 'src/main/templates'
+	into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+// merge-source-sets puts the classes and the resources of a source set into one directory: processResources must not
+// delete the compiled classes, so it is not tracked and runs after the compile task of its source set.
+sourceSets.configureEach { sourceSet ->
+	tasks.named(sourceSet.processResourcesTaskName) {
+		doNotTrackState('Shares its output directory with the compile task (merge-source-sets)')
+		mustRunAfter tasks.named(sourceSet.compileJavaTaskName)
+	}
+}
+
+test {
+	useJUnitPlatform()
+	// ForgeTestEnvironment
+	systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+	// the common tests read files relative to the loader folder, like on Fabric
+	doFirst {
+		workingDir = projectDir
+	}
+	testLogging {
+		events "passed", "failed", "skipped"
+		exceptionFormat = "full"
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = java_version as int
+	options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked']
+}
+
+jar {
+	from "../LICENSE"
+	manifest { attributes('MixinConfigs': "${mod_id}.forge.mixins.json") }
+}
+
+apply from: '../gradle/common-checks.gradle'
+

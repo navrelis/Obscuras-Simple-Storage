@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[0,)"
+license="MIT"
+
+[[mods]]
+modId="simple_storage_remastered_gametest"
+version="1"
+displayName="Simple Storage Remastered GameTests"

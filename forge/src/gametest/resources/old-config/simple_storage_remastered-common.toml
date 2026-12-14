@@ -1,0 +1,11 @@
+#List of multiblock inventory blocks
+#The other settings of Simple Storage Remastered are in simple_storage_remastered-server.toml, a file PER WORLD
+#('saves/<world name>/serverconfig'). Put a copy into the 'defaultconfigs' folder to use it for new worlds.
+multiblockInv = ["minecraft:chest"]
+#List of mod ids whose blocks are ignored by the inventory connector
+blockedMods = ["create"]
+#List of block ids ignored by the inventory connector
+blockedBlocks = ["minecraft:barrel"]
+#List of machine block ids the inventory connector never treats as storage (added to the block tag #simple_storage_remastered:not_storage)
+notStorageBlocks = ["minecraft:dropper"]
+

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PcP",
+    "RHR"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "c": "simple_storage_remastered:inventory_cable",
+    "R": "minecraft:redstone",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "simple_storage_remastered:exporter"
+  }
+}
