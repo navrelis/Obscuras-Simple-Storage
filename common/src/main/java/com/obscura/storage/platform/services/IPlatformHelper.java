@@ -29,6 +29,12 @@ public interface IPlatformHelper {
 
 	boolean isModLoaded(String modId);
 
+	/** Whether an accessory mod with a screen is installed: the terminal then shows a button for it. */
+	boolean hasAccessoryScreen();
+
+	/** Client: opens the screen of the accessory mod. */
+	void openAccessories(Player player);
+
 	CompoundTag getSyncTag(ItemStack stack);
 
 	boolean hasItemInventory(Level level, BlockPos pos, BlockState state, @Nullable Direction side);

@@ -54,6 +54,9 @@ public class FabricConfig implements ConfigData {
 	/** Frame Labels: a glow item frame holding an item on a network inventory makes the network insert only that item there, and fill it first. */
 	@Tooltip
 	public boolean frameLabelsEnabled = true;
+	/** The terminals show four armor slots and an accessory button in a column left of the buttons. */
+	@Tooltip
+	public boolean armorSlotsEnabled = true;
 	/** Network Doctor: at most this many inventories per network, the rest is skipped ("over cap"). 0 = no cap. */
 	@Tooltip
 	public int doctorMaxInventories = 0;

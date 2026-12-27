@@ -48,8 +48,8 @@ public class WorkshopTerminalMenu extends CraftingTerminalMenu {
 	public static final int MODE_BUTTON = 100;
 	/** Where hidden slots go. */
 	private static final int HIDDEN = -10000;
-	/** The first slot after the Crafting Terminal's (result, grid, player inventory, offhand). */
-	public static final int UPGRADE_START = 47;
+	/** The first slot after the Crafting Terminal's (result, grid, player inventory, offhand, armor). */
+	public static final int UPGRADE_START = 51;
 
 	/** Button ids: this plus the vanilla menu's id is a button of the open work area. */
 	public static final int AREA_BUTTON = 1000;

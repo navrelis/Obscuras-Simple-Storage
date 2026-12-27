@@ -12,17 +12,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.obscura.storage.Content;
 import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.fluid.FluidKey;
 import com.obscura.storage.fluid.FluidNetwork;
@@ -31,24 +26,22 @@ import com.obscura.storage.fluid.XpMath;
 import com.obscura.storage.fluid.XpTransfer;
 
 /**
- * v6.0 FLUID: the terminal's Items/Fluids tabs, the fluid grid in place of the item grid, bucket clicks and the
+ * v6.0 FLUID: the fluids as cells after the items in the terminal grid, the "fluids only" toggle, bucket clicks and the
  * XP buttons in the left button column. The screen calls in from a few places; all state is here.
  */
 public class TerminalFluidView {
 	private static final ResourceLocation XP_DEPOSIT = GuiStyle.sprite("icons/xp_deposit");
 	private static final ResourceLocation XP_WITHDRAW = GuiStyle.sprite("icons/xp_withdraw");
-	private static final ResourceLocation TAB = GuiStyle.sheet("side_tab");
-	private static final ResourceLocation TAB_SELECTED = GuiStyle.sheet("side_tab_selected");
-	private static final ResourceLocation TAB_HOVERED = GuiStyle.sheet("side_tab_hovered");
-	private static final int TAB_X = 194, TAB_Y = 18, TAB_STEP = 28, TAB_SIZE = 26;
+	private static final ResourceLocation FLUIDS_ONLY_OFF = GuiStyle.sprite("icons/fluids_only_off");
+	private static final ResourceLocation FLUIDS_ONLY_ON = GuiStyle.sprite("icons/fluids_only_on");
 
 	private final AbstractStorageTerminalScreen<?> screen;
 	private final StorageTerminalMenu menu;
-	private boolean fluidsShown;
+	private boolean fluidsOnly;
 	private List<Map.Entry<FluidKey, Long>> shown = List.of();
 	private int hovered = -1;
 	private XpButton deposit, withdraw;
-	private Tab itemsTab, fluidsTab;
+	private GuiButton fluidsOnlyButton;
 	private Object tooltipFor;
 
 	public TerminalFluidView(AbstractStorageTerminalScreen<?> screen, StorageTerminalMenu menu) {
@@ -56,34 +49,32 @@ public class TerminalFluidView {
 		this.menu = menu;
 	}
 
-	public boolean isActive() {
-		return fluidsShown;
-	}
-
-	/** Adds the tabs and the XP buttons; the XP buttons go below the 8 buttons of the left column. */
+	/** Adds the "fluids only" toggle and the XP buttons; they go below the 8 buttons of the left column. */
 	public void init(Consumer<AbstractWidget> add) {
 		int x = screen.getGuiLeft(), y = screen.getGuiTop();
-		add.accept(itemsTab = new Tab(x + TAB_X, y + TAB_Y, false, new ItemStack(Content.terminal.get())));
-		add.accept(fluidsTab = new Tab(x + TAB_X, y + TAB_Y + TAB_STEP, true, new ItemStack(Items.WATER_BUCKET)));
-		add.accept(deposit = new XpButton(x - 18, y + 5 + 18 * 8, true));
-		add.accept(withdraw = new XpButton(x - 18, y + 5 + 18 * 9, false));
+		fluidsOnlyButton = new GuiButton(x - 18, y + 5 + 18 * 8, 0, b -> {
+			fluidsOnly = !fluidsOnly;
+			fluidsOnlyButton.setState(fluidsOnly ? 1 : 0);
+			screen.currentScroll = 0;
+			update();
+		});
+		fluidsOnlyButton.iconFactory = s -> s == 1 ? FLUIDS_ONLY_ON : FLUIDS_ONLY_OFF;
+		fluidsOnlyButton.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.fluidsOnly_" + (s == 1 ? "on" : "off")));
+		fluidsOnlyButton.narrate("terminal_fluids_only");
+		fluidsOnlyButton.setState(fluidsOnly ? 1 : 0);
+		add.accept(fluidsOnlyButton);
+		add.accept(deposit = new XpButton(x - 18, y + 5 + 18 * 9, true));
+		add.accept(withdraw = new XpButton(x - 18, y + 5 + 18 * 10, false));
 		tooltipFor = null;
 	}
 
-	/** The XP buttons, for screens that lay out the left button column themselves. */
-	public List<AbstractWidget> xpButtons() {
-		return List.of(deposit, withdraw);
-	}
-
-	/** Puts the tabs on the panel's right edge again after the screen changed its leftPos (recipe book). */
-	public void moveTabs() {
-		int x = screen.getGuiLeft() + TAB_X, y = screen.getGuiTop() + TAB_Y;
-		itemsTab.setPosition(x, y);
-		fluidsTab.setPosition(x, y + TAB_STEP);
+	/** The extra buttons, for screens that lay out the left button column themselves. */
+	public List<AbstractWidget> columnButtons() {
+		return List.of(fluidsOnlyButton, deposit, withdraw);
 	}
 
 	private void updateButtons() {
-		deposit.visible = withdraw.visible = fluidsShown && menu.fluidNetworkClient;
+		deposit.visible = withdraw.visible = fluidsOnly && menu.fluidNetworkClient;
 		if (tooltipFor == menu.fluidsClient)return;
 		tooltipFor = menu.fluidsClient;
 		Map<FluidKey, Long> m = new java.util.HashMap<>();
@@ -94,34 +85,52 @@ public class TerminalFluidView {
 		withdraw.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.xp_withdraw").append("\n").append(stored)));
 	}
 
-	/** Draws the fluid grid (in the screen's label pass, relative to the panel). */
-	public void drawSlots(GuiGraphics st, int mouseX, int mouseY) {
+	/** Every frame before the grid is used: the fluids matching the search become the cells after the items. */
+	public void update() {
 		String search = screen.searchField.getValue().toLowerCase(Locale.ROOT);
 		List<Map.Entry<FluidKey, Long>> l = new ArrayList<>();
 		for (Map.Entry<FluidKey, Long> e : menu.fluidsClient) {
 			if (search.isEmpty() || FluidNetwork.name(e.getKey()).getString().toLowerCase(Locale.ROOT).contains(search))l.add(e);
 		}
 		shown = l;
+		if (menu.fluidCells != l.size() || menu.itemsHidden != fluidsOnly) {
+			menu.fluidCells = l.size();
+			menu.itemsHidden = fluidsOnly;
+			menu.scrollTo(screen.currentScroll);
+		}
+	}
+
+	/** Whether the item slots are hidden and the grid shows fluids only. */
+	public boolean isFluidsOnly() {
+		return fluidsOnly;
+	}
+
+	/** Draws the fluid cells (in the screen's label pass, relative to the panel); item cells are drawn by the screen. */
+	public void drawSlots(GuiGraphics st, int mouseX, int mouseY) {
 		int rows = screen.rowCount;
-		int first = Math.max(0, (int) Math.ceil(l.size() / 9.0) - rows);
-		first = Math.round(first * screen.currentScroll) * 9;
+		int items = fluidsOnly ? 0 : menu.itemListClientSorted.size();
 		hovered = -1;
 		Font font = screen.getFont();
 		for (int i = 0; i < rows * 9; i++) {
 			int x = screen.slotStartX + (i % 9) * 18, y = screen.slotStartY + (i / 9) * 18;
-			int idx = first + i;
-			if (idx < l.size()) {
-				FluidKey k = l.get(idx).getKey();
+			int idx = TerminalGrid.fluidIndex(menu.firstRow * 9 + i, items, shown.size());
+			if (idx >= 0) {
+				FluidKey k = shown.get(idx).getKey();
 				TextureAtlasSprite sprite = FluidRender.sprite(k);
 				int c = FluidRender.color(k);
 				if (sprite != null)st.blit(x, y, 0, 16, 16, sprite, (c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, 1f);
-				drawAmount(st, font, XpMath.formatMb(l.get(idx).getValue() / FluidNetwork.MB), x, y);
+				drawAmount(st, font, XpMath.formatMb(shown.get(idx).getValue() / FluidNetwork.MB), x, y);
 			}
 			if (mouseX >= screen.getGuiLeft() + x - 1 && mouseY >= screen.getGuiTop() + y - 1 && mouseX < screen.getGuiLeft() + x + 17 && mouseY < screen.getGuiTop() + y + 17) {
-				AbstractStorageTerminalScreen.renderSlotHighlight(st, x, y, 0);
-				if (idx < l.size())hovered = idx;
+				if (fluidsOnly)AbstractStorageTerminalScreen.renderSlotHighlight(st, x, y, 0);
+				if (idx >= 0)hovered = idx;
 			}
 		}
+	}
+
+	/** Whether the mouse was over a fluid cell as of the last draw. */
+	public boolean isOverFluid() {
+		return hovered >= 0;
 	}
 
 	private static void drawAmount(GuiGraphics st, Font fr, String s, int x, int y) {
@@ -138,7 +147,6 @@ public class TerminalFluidView {
 	/** After the screen rendered: the XP buttons follow the view and the stored XP, the fluid tooltip. */
 	public void renderOverlay(GuiGraphics st, int mouseX, int mouseY) {
 		updateButtons();
-		if (!fluidsShown)return;
 		if (hovered < 0 || hovered >= shown.size() || !menu.getCarried().isEmpty())return;
 		Map.Entry<FluidKey, Long> e = shown.get(hovered);
 		long mb = e.getValue() / FluidNetwork.MB;
@@ -153,49 +161,18 @@ public class TerminalFluidView {
 		st.renderComponentTooltip(screen.getFont(), t, mouseX, mouseY);
 	}
 
-	/** A click in the fluid grid: a container on the cursor fills from the clicked fluid or empties into the network. */
+	/**
+	 * A click in the grid. Fluids only: a container on the cursor fills from the clicked fluid or empties into the network.
+	 * Mixed: the same on a fluid cell (the server empties a full container), any other cell is left to the item grid.
+	 */
 	public boolean mouseClicked(double mouseX, double mouseY) {
 		double x = mouseX - screen.getGuiLeft() - screen.slotStartX, y = mouseY - screen.getGuiTop() - screen.slotStartY;
 		if (x < 0 || y < 0 || x >= 9 * 18 || y >= screen.rowCount * 18)return false;
+		if (!fluidsOnly && hovered < 0)return false;
 		if (menu.getCarried().isEmpty())return true;
 		if (hovered >= 0 && hovered < shown.size())menu.fillCursor(shown.get(hovered).getKey());
 		else menu.emptyCursor();
 		return true;
-	}
-
-	/** The tabs, for JEI, REI and EMI to keep their item lists off. */
-	public void getExclusionAreas(Consumer<Rect2i> consumer) {
-		consumer.accept(new Rect2i(screen.getGuiLeft() + TAB_X, screen.getGuiTop() + TAB_Y, TAB_SIZE, TAB_STEP + TAB_SIZE));
-	}
-
-	/** Items/Fluids side tab on the panel's right edge; the selected one is drawn lighter; both sit fully outside the panel. */
-	private class Tab extends AbstractWidget {
-		private final boolean fluids;
-		private final ItemStack icon;
-
-		Tab(int x, int y, boolean fluids, ItemStack icon) {
-			super(x, y, TAB_SIZE, TAB_SIZE, Component.translatable("tooltip.simple_storage_remastered.terminal_tab." + (fluids ? "fluids" : "items")));
-			this.fluids = fluids;
-			this.icon = icon;
-			setTooltip(Tooltip.create(getMessage()));
-		}
-
-		@Override
-		protected void renderWidget(GuiGraphics st, int mouseX, int mouseY, float pt) {
-			boolean sel = fluidsShown == fluids;
-			st.blit(sel ? TAB_SELECTED : isHoveredOrFocused() ? TAB_HOVERED : TAB, getX(), getY(), 0, 0, TAB_SIZE, TAB_SIZE, TAB_SIZE, TAB_SIZE);
-			st.renderItem(icon, getX() + 4, getY() + 5);
-		}
-
-		@Override
-		public void onClick(double mouseX, double mouseY) {
-			fluidsShown = fluids;
-		}
-
-		@Override
-		protected void updateWidgetNarration(NarrationElementOutput out) {
-			defaultButtonNarrationText(out);
-		}
 	}
 
 	/** Deposit or withdraw XP: click 1 level, right-click 10, Shift-click all. */
