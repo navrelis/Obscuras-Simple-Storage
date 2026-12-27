@@ -62,7 +62,7 @@ public class ForgeConfig extends Config {
 		public final ConfigValue<Integer> filterBlockCooldown;
 		public final ConfigValue<Integer> wirelessTermBeaconLvl, wirelessTermBeaconLvlCrossDim;
 		public final ConfigValue<Integer> invLinkBeaconLvl, invLinkBeaconRange, invLinkBeaconLvlSameDim, invLinkBeaconLvlCrossDim;
-		public final BooleanValue buildersReachEnabled, restockEnabled, itemLocatorEnabled, frameLabelsEnabled;
+		public final BooleanValue buildersReachEnabled, restockEnabled, itemLocatorEnabled, frameLabelsEnabled, armorSlotsEnabled;
 		public final ConfigValue<Integer> doctorMaxInventories, doctorWarnInventories;
 		public final DoubleValue doctorWarnMs;
 		public final BooleanValue tidyEnabled, tidyOpsOnly, tidyIncludeDocks;
@@ -130,6 +130,10 @@ public class ForgeConfig extends Config {
 
 			frameLabelsEnabled = builder.comment("Frame Labels: a glow item frame holding an item on a network inventory makes the network insert only that item there, and fill it first").
 					define("frameLabelsEnabled", true);
+
+			armorSlotsEnabled = builder.comment("Armor slots: the terminals show four armor slots and an accessory button in a column left of the buttons").
+					translation("text.autoconfig.simple_storage_remastered.option.armorSlotsEnabled").
+					define("armorSlotsEnabled", true);
 
 			doctorMaxInventories = ranged(builder, "doctorMaxInventories", 0, 0, 1000000, "Network Doctor: at most this many inventories per storage network, the rest is skipped (listed as \"over cap\" by /simple_storage_remastered doctor at)",
 					"Value of 0 means no cap");
@@ -268,6 +272,7 @@ public class ForgeConfig extends Config {
 		t.restockEnabled = SERVER.restockEnabled.get();
 		t.itemLocatorEnabled = SERVER.itemLocatorEnabled.get();
 		t.frameLabelsEnabled = SERVER.frameLabelsEnabled.get();
+		t.armorSlotsEnabled = SERVER.armorSlotsEnabled.get();
 		t.doctorMaxInventories = SERVER.doctorMaxInventories.get();
 		t.doctorWarnMs = SERVER.doctorWarnMs.get();
 		t.doctorWarnInventories = SERVER.doctorWarnInventories.get();

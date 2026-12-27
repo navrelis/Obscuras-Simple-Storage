@@ -56,6 +56,8 @@ restockEnabled = false
 itemLocatorEnabled = false
 #Frame Labels: a glow item frame holding an item on a network inventory makes the network insert only that item there, and fill it first
 frameLabelsEnabled = false
+#Armor slots: the terminals show four armor slots and an accessory button in a column left of the buttons
+armorSlotsEnabled = false
 #Network Doctor: at most this many inventories per storage network, the rest is skipped (listed as "over cap" by /simple_storage_remastered doctor at)
 #Value of 0 means no cap
 #Range: 0 ~ 1000000 (a value out of range is reset to the default, 0)

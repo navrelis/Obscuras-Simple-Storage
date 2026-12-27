@@ -20,6 +20,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.crafting.Recipe;
 
 import com.mojang.datafixers.util.Pair;
@@ -70,6 +72,12 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 	public boolean countOnlyUpdate;
 	/** The player's offhand, shown next to the terminal like in 1.21.1. Null on menus that have no player slots. */
 	public Slot offhand;
+	/** Head to feet. They stay where they are when the panel grows. */
+	public final List<Slot> armorSlots = new ArrayList<>();
+	/** Whether the armor slots are in use. The server decides: it sends its value, the slots always exist on both sides. */
+	public boolean armorOn = com.obscura.storage.Config.get().armorSlotsEnabled;
+	/** Position of the armor column, left of the button column. */
+	public static final int ARMOR_X = -44, ARMOR_Y = 8;
 	/** Main inventory (27) plus hotbar (9), added by {@link #addPlayerSlots} right before the offhand slot. */
 	private static final int PLAYER_INV_SLOTS = 36;
 
@@ -92,6 +100,7 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 		addDataSlot(DataSlots.create(v -> beaconLvl = v, () -> te != null ? te.getBeaconLevel() : -1));
 		addDataSlot(DataSlots.create(v -> slotCount = v, () -> te != null ? te.getSlotCount() : 0));
 		addDataSlot(DataSlots.create(v -> freeCount = v, () -> te != null ? te.getFreeCount() : 0));
+		addDataSlot(DataSlots.create(v -> armorOn = v != 0, () -> armorOn ? 1 : 0));
 		// Tidy button: state, moves done and planned, moves per tick. Filled once per tick on the
 		// server (broadcastChanges); a data slot is only sent when its value changes. Each is a full int
 		// (two 16 bit data slots): vanilla sends a data slot as a short.
@@ -140,6 +149,49 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 				return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
 			}
 		});
+
+		EquipmentSlot[] order = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		ResourceLocation[] icons = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
+		for (int i = 0;i < 4;i++) {
+			EquipmentSlot es = order[i];
+			ResourceLocation icon = icons[i];
+			Slot s = addSlot(new Slot(playerInventory, 39 - i, ARMOR_X, ARMOR_Y + i * 18) {
+
+				@Override
+				public void set(ItemStack stack) {
+					playerInventory.player.onEquipItem(es, getItem(), stack);
+					super.set(stack);
+				}
+
+				@Override
+				public boolean isActive() {
+					return armorOn;
+				}
+
+				@Override
+				public int getMaxStackSize() {
+					return 1;
+				}
+
+				@Override
+				public boolean mayPlace(ItemStack stack) {
+					return armorOn && es == Mob.getEquipmentSlotForItem(stack);
+				}
+
+				@Override
+				public boolean mayPickup(Player player) {
+					ItemStack st = getItem();
+					return armorOn && (st.isEmpty() || player.isCreative() || !EnchantmentHelper.hasBindingCurse(st)) && super.mayPickup(player);
+				}
+
+				@Override
+				public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+					return Pair.of(InventoryMenu.BLOCK_ATLAS, icon);
+				}
+
+			});
+			armorSlots.add(s);
+		}
 	}
 
 	/**
@@ -157,7 +209,7 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 	}
 
 	public void setOffset(int x, int y) {
-		slotData.forEach(d -> d.setOffset(x, y));
+		slotData.stream().filter(d -> !armorSlots.contains(d.slot())).forEach(d -> d.setOffset(x, y));
 	}
 
 	public final void addStorageSlots(int lines, int x, int y) {
@@ -222,19 +274,20 @@ public class StorageTerminalMenu extends PlatformRecipeMenu implements IDataRece
 		return te == null || te.canInteractWith(playerIn, true);
 	}
 
-	public final void scrollTo(float p_148329_1_) {
-		int i = (this.itemListClientSorted.size() + 9 - 1) / 9 - lines;
-		int j = (int) (p_148329_1_ * i + 0.5D);
+	/** Client: fluid cells after the item cells, items hidden in "fluids only", and the first visible row (set by scrollTo). */
+	public int fluidCells, firstRow;
+	public boolean itemsHidden;
 
-		if (j < 0) {
-			j = 0;
-		}
+	public final void scrollTo(float p_148329_1_) {
+		int shownItems = itemsHidden ? 0 : itemListClientSorted.size();
+		int j = com.obscura.storage.screen.TerminalGrid.firstRow(shownItems + fluidCells, lines, p_148329_1_);
+		firstRow = j;
 
 		for (int k = 0;k < lines;++k) {
 			for (int l = 0;l < 9;++l) {
 				int i1 = l + (k + j) * 9;
 
-				if (i1 >= 0 && i1 < this.itemListClientSorted.size()) {
+				if (i1 >= 0 && i1 < shownItems) {
 					setSlotContents(l + k * 9, this.itemListClientSorted.get(i1));
 				} else {
 					setSlotContents(l + k * 9, null);

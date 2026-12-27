@@ -101,15 +101,14 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 		btnClr.setX(this.leftPos + 80);
 		int space = recipeBookGui.isVisible() ? recipeBookGui.searchBox.y - 16 : topPos + imageHeight;
 		List<AbstractWidget> buttons = new java.util.ArrayList<>(Arrays.asList(buttonSortingType, buttonDirection, buttonSearchType, buttonCtrlMode, buttonGhostMode, buttonPullFromInv, buttonTallMode, buttonTidy, buttonHighlight));
-		buttons.addAll(fluidView.xpButtons());
-		fluidView.moveTabs();
+		buttons.addAll(fluidView.columnButtons());
 		int y = topPos + 5;
 		int x = leftPos - 18;
 		for (int i = 0; i < buttons.size(); i++) {
 			AbstractWidget b = buttons.get(i);
 			if(y + 18 > space) {
 				y = topPos + 5;
-				x -= 18;
+				x -= x == leftPos - 18 && menu.armorOn ? 52 : 18;
 			}
 			b.x = x;
 			b.y = y;

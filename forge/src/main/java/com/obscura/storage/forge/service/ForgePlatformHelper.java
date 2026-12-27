@@ -39,6 +39,14 @@ public class ForgePlatformHelper implements IPlatformHelper {
 	private final boolean curios = ModList.get().isLoaded("curios");
 
 	@Override
+	public boolean hasAccessoryScreen() {
+		return false;
+	}
+
+	@Override
+	public void openAccessories(Player player) {}
+
+	@Override
 	public boolean isModLoaded(String modId) {
 		return ModList.get() != null && ModList.get().isLoaded(modId);
 	}

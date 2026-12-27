@@ -28,11 +28,22 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import dev.emi.trinkets.api.TrinketsApi;
 
+import com.obscura.storage.client.AccessoryScreens;
 import com.obscura.storage.platform.services.IPlatformHelper;
 
 /** Fabric side of {@code platform/Platform}. */
 public class FabricPlatformHelper implements IPlatformHelper {
 	private final boolean trinkets = FabricLoader.getInstance().isModLoaded("trinkets");
+
+	@Override
+	public boolean hasAccessoryScreen() {
+		return trinkets;
+	}
+
+	@Override
+	public void openAccessories(Player player) {
+		AccessoryScreens.openInventory(player);
+	}
 
 	@Override
 	public boolean isModLoaded(String modId) {

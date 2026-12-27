@@ -37,6 +37,12 @@ public interface IPlatformHelper {
 
 	InteractionResult checkUse(Level worldIn, BlockHitResult lookingAt, Player playerIn, InteractionHand handIn);
 
+	/** Whether an accessory mod with slots in the inventory screen is installed: the terminal then shows a button for it. */
+	boolean hasAccessoryScreen();
+
+	/** Client: opens the inventory screen of the accessory mod. */
+	void openAccessories(Player player);
+
 	<T> T checkExtraSlots(Player player, Predicate<ItemStack> is, T def, Function<ItemStack, T> map);
 
 	CompoundTag readNbtTag(FriendlyByteBuf buf);

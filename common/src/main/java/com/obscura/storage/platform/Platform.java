@@ -70,6 +70,14 @@ public class Platform {
 		return IPlatformHelper.INSTANCE.checkUse(worldIn, lookingAt, playerIn, handIn);
 	}
 
+	public static boolean hasAccessoryScreen() {
+		return IPlatformHelper.INSTANCE.hasAccessoryScreen();
+	}
+
+	public static void openAccessories(Player player) {
+		IPlatformHelper.INSTANCE.openAccessories(player);
+	}
+
 	public static <T> T checkExtraSlots(Player player, Predicate<ItemStack> is, T def, Function<ItemStack, T> map) {
 		return IPlatformHelper.INSTANCE.checkExtraSlots(player, is, def, map);
 	}
