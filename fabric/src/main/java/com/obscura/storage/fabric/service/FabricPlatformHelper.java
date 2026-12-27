@@ -24,11 +24,24 @@ import net.minecraft.world.phys.HitResult;
 import dev.emi.trinkets.api.TrinketsApi;
 import io.netty.buffer.ByteBuf;
 
+import com.obscura.storage.client.AccessoryScreens;
 import com.obscura.storage.platform.services.IPlatformHelper;
 
 public class FabricPlatformHelper implements IPlatformHelper {
 	// Trinkets Updated, the successor of Trinkets on this version, keeps its mod id and API
 	private static boolean trinkets = FabricLoader.getInstance().isModLoaded("trinkets");
+	private static boolean accessories = FabricLoader.getInstance().isModLoaded("accessories");
+
+	@Override
+	public boolean hasAccessoryScreen() {
+		return accessories || trinkets;
+	}
+
+	@Override
+	public void openAccessories(Player player) {
+		if (accessories)AccessoryScreens.openAccessories();
+		else AccessoryScreens.openInventory(player);
+	}
 
 	@Override
 	public boolean isModLoaded(String modId) {

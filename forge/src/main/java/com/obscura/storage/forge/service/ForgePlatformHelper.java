@@ -34,6 +34,14 @@ import com.obscura.storage.platform.services.IPlatformHelper;
 public class ForgePlatformHelper implements IPlatformHelper {
 
 	@Override
+	public boolean hasAccessoryScreen() {
+		return false;
+	}
+
+	@Override
+	public void openAccessories(Player player) {}
+
+	@Override
 	public boolean isModLoaded(String modId) {
 		return ModList.get().isLoaded(modId);
 	}

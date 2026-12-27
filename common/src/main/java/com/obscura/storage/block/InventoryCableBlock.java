@@ -56,7 +56,7 @@ public class InventoryCableBlock extends PipeBlock implements SimpleWaterloggedB
 	public static final MapCodec<InventoryCableBlock> CODEC = ChestBlock.simpleCodec(properties -> new InventoryCableBlock());
 
 	public InventoryCableBlock() {
-		super(0.1875f, RegistryIds.block().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(2));
+		super(6.0f, RegistryIds.block().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(2));
 		registerDefaultState(defaultBlockState()
 				.setValue(DOWN, false)
 				.setValue(UP, false)
@@ -191,6 +191,6 @@ public class InventoryCableBlock extends PipeBlock implements SimpleWaterloggedB
 	}
 
 	public VoxelShape getCableShape(BlockState p_55170_, BlockGetter p_55171_, BlockPos p_55172_) {
-		return super.getShape(p_55170_, p_55171_, p_55172_, CollisionContext.empty());
+		return super.getShape(withPropertiesOf(p_55170_), p_55171_, p_55172_, CollisionContext.empty());
 	}
 }

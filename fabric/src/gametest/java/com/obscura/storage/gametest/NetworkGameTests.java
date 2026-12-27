@@ -17,6 +17,11 @@ public class NetworkGameTests {
 		NetworkChecks.terminalPullPushConservesItems(h);
 	}
 
+	@GameTest(maxTicks = 100)
+	public void cableShapeIsCoreAndArms(GameTestHelper h) {
+		NetworkChecks.cableShapeIsCoreAndArms(h);
+	}
+
 	@GameTest(maxTicks = 400)
 	public void cableNetworkBreakAndRestore(GameTestHelper h) {
 		NetworkChecks.cableNetworkBreakAndRestore(h);
