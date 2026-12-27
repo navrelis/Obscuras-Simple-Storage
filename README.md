@@ -6,24 +6,30 @@ Developed and maintained by **Navrelis**. Mod id: `simple_storage_remastered` (w
 ### Supported versions
 | Minecraft | Loader | Jar |
 | --- | --- | --- |
-| 1.19.2 | Fabric | `simple_storage_remastered-fabric-1.19.2-7.0.0.jar` |
-| 1.19.2 | Forge | `simple_storage_remastered-forge-1.19.2-7.0.0.jar` |
-| 1.20.1 | Fabric | `simple_storage_remastered-fabric-1.20.1-7.0.0.jar` |
-| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-1.20.1-7.0.0.jar` |
-| 1.21.1 | Fabric | `simple_storage_remastered-fabric-1.21.1-7.0.0.jar` |
-| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-1.21.1-7.0.0.jar` |
-| 1.21.1 | Forge | `simple_storage_remastered-forge-1.21.1-7.0.0.jar` |
-| 1.21.11 | Fabric | `simple_storage_remastered-fabric-1.21.11-7.0.0.jar` |
-| 1.21.11 | NeoForge | `simple_storage_remastered-neoforge-1.21.11-7.0.0.jar` |
-| 1.21.11 | Forge | `simple_storage_remastered-forge-1.21.11-7.0.0.jar` |
-| 26.3 | Fabric | `simple_storage_remastered-fabric-26.3-7.0.0.jar` |
-| 26.3 | NeoForge | `simple_storage_remastered-neoforge-26.3-7.0.0.jar` |
-| 26.3 | Forge | `simple_storage_remastered-forge-26.3-7.0.0.jar` |
-| 26.4 | Fabric | `simple_storage_remastered-fabric-26.4-7.0.0.jar` |
-| 26.4 | NeoForge | `simple_storage_remastered-neoforge-26.4-7.0.0.jar` |
-| 26.4 | Forge | `simple_storage_remastered-forge-26.4-7.0.0.jar` |
+| 1.19.2 | Fabric | `simple_storage_remastered-fabric-1.19.2-7.1.2.jar` |
+| 1.19.2 | Forge | `simple_storage_remastered-forge-1.19.2-7.1.2.jar` |
+| 1.20.1 | Fabric | `simple_storage_remastered-fabric-1.20.1-7.1.2.jar` |
+| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-1.20.1-7.1.2.jar` |
+| 1.21.1 | Fabric | `simple_storage_remastered-fabric-1.21.1-7.1.2.jar` |
+| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-1.21.1-7.1.2.jar` |
+| 1.21.1 | Forge | `simple_storage_remastered-forge-1.21.1-7.1.2.jar` |
+| 1.21.11 | Fabric | `simple_storage_remastered-fabric-1.21.11-7.1.2.jar` |
+| 1.21.11 | NeoForge | `simple_storage_remastered-neoforge-1.21.11-7.1.2.jar` |
+| 1.21.11 | Forge | `simple_storage_remastered-forge-1.21.11-7.1.2.jar` |
+| 26.3 | Fabric | `simple_storage_remastered-fabric-26.3-7.1.2.jar` |
+| 26.3 | NeoForge | `simple_storage_remastered-neoforge-26.3-7.1.2.jar` |
+| 26.3 | Forge | `simple_storage_remastered-forge-26.3-7.1.2.jar` |
+| 26.4 | Fabric | `simple_storage_remastered-fabric-26.4-7.1.2.jar` |
+| 26.4 | NeoForge | `simple_storage_remastered-neoforge-26.4-7.1.2.jar` |
+| 26.4 | Forge | `simple_storage_remastered-forge-26.4-7.1.2.jar` |
 
 All builds have the same blocks, items and recipes. The differences are in the optional integrations, and Forge has no in-game config screen. The server and the clients must run the same version.
+
+### New in v7.1
+- **Fluids in the terminal grid**, next to the items, with a Fluids only button.
+- **Pin items** to the top of the grid.
+- **Armor slots** in the terminals, and an accessory button with Accessories or Trinkets.
+- **v7.1.2** fixes the Inventory Cable on 1.21.11, 26.3 and 26.4. On 1.19.2, 1.20.1 and 1.21.1 it has no changes.
 
 ### New in v7.0.0
 - **More Minecraft versions**: 1.19.2, 1.21.11, 26.3 and 26.4 are supported, next to 1.21.1 and 1.20.1.
@@ -73,7 +79,7 @@ The mod is built to stay cheap on multiplayer servers, in singleplayer worlds an
 - Inventory Configurator with Item, Tag, Polymorphic and Condition Filters
 - Inventory Hopper with Pulse and Keep Stock modes (the Basic Inventory Hopper is no longer craftable)
 - Ejector, Disposal, Exporter (with Keep N) and Extractor (filter blocks)
-- Fluid Connector, Fluids tab and liquid XP
+- Fluid Connector, fluids in the terminal grid and liquid XP
 - Filing Cabinet
 - Shulker Dock
 - Frame Labels (glow item frames as chest labels)
