@@ -23,6 +23,11 @@ public class NetworkGameTests {
 		NetworkChecks.terminalPullPushConservesItems(h);
 	}
 
+	@GameTest(structure = EMPTY_STRUCTURE, maxTicks = 100)
+	public void cableShapeIsCoreAndArms(GameTestHelper h) {
+		NetworkChecks.cableShapeIsCoreAndArms(h);
+	}
+
 	@GameTest(structure = EMPTY_STRUCTURE, maxTicks = 400)
 	public void cableNetworkBreakAndRestore(GameTestHelper h) {
 		NetworkChecks.cableNetworkBreakAndRestore(h);

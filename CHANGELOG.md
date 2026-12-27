@@ -1,5 +1,24 @@
 # Simple Storage Remastered - Changelog
 
+## v7.1.2
+
+### Fixes
+* **Inventory Cable can be targeted and broken again.** A placed cable had almost no hitbox.
+* **Configurator next to a framed cable.** It no longer crashes the game.
+
+## v7.1.1
+
+### Changed
+* New accessory button icon in the terminals' armor column.
+
+## v7.1.0
+
+### New
+* **Fluids in the terminal grid.** Fluids now show as cells in the item grid, after the items, instead of on a separate tab. The new **Fluids only** button switches the grid to just the fluids.
+* **Pin items.** Middle click an item in the terminal grid to pin its type to the top of the grid; middle click it again to unpin. In control mode RS the middle button already pulls one item, so there it is Ctrl + middle click.
+* **Armor slots.** The terminals show your four armor slots in a column left of the buttons, so you can change armor without leaving the terminal. The server can turn this off with `armorSlotsEnabled` in the config (default on).
+* **Accessory button.** With Accessories installed (Fabric and NeoForge), a button next to the other buttons opens the Accessories screen; on Fabric with only Trinkets it closes the terminal and opens your inventory, where the Trinkets slots are. Forge has no accessory button; Curios is not supported.
+
 ## v7.0.0
 
 ### Fixes

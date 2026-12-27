@@ -25,10 +25,23 @@ import net.minecraft.world.phys.HitResult;
 import eu.pb4.trinkets.api.TrinketsApi;
 import io.netty.buffer.ByteBuf;
 
+import com.obscura.storage.client.AccessoryScreens;
 import com.obscura.storage.platform.services.IPlatformHelper;
 
 public class FabricPlatformHelper implements IPlatformHelper {
 	private static boolean trinkets = FabricLoader.getInstance().isModLoaded("trinkets_updated");
+	private static boolean accessories = FabricLoader.getInstance().isModLoaded("accessories");
+
+	@Override
+	public boolean hasAccessoryScreen() {
+		return accessories || trinkets;
+	}
+
+	@Override
+	public void openAccessories(Player player) {
+		if (accessories)AccessoryScreens.openAccessories();
+		else AccessoryScreens.openInventory(player);
+	}
 
 	@Override
 	public boolean isModLoaded(String modId) {

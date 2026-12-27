@@ -17,8 +17,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import com.obscura.storage.Content;
+import com.obscura.storage.block.FramedInventoryCableBlock;
+import com.obscura.storage.block.InventoryCableBlock;
 import com.obscura.storage.block.InventoryCableConnectorBlock;
 import com.obscura.storage.block.entity.ExporterBlockEntity;
 import com.obscura.storage.block.entity.IInventoryConnector;
@@ -135,6 +140,29 @@ public final class NetworkChecks {
 		h.setBlock(C_CABLE_CONNECTOR, Content.invCableConnector.get().defaultBlockState().setValue(InventoryCableConnectorBlock.FACING, Direction.EAST));
 		for (int x = 2; x <= 4; x++)place(h, new BlockPos(x, 2, 3), Content.invCable.get());
 		refreshShape(h, C_CABLE_CONNECTOR);
+	}
+
+	public static void cableShapeIsCoreAndArms(GameTestHelper h) {
+		BlockPos pos = h.absolutePos(CONNECTOR);
+		AABB core = new AABB(5 / 16d, 5 / 16d, 5 / 16d, 11 / 16d, 11 / 16d, 11 / 16d);
+		AABB full = new AABB(0, 0, 0, 1, 1, 1);
+		for (boolean water : new boolean[] {false, true}) {
+			for (boolean arms : new boolean[] {false, true}) {
+				BlockState cable = Content.invCable.get().defaultBlockState().setValue(InventoryCableBlock.WATERLOGGED, water);
+				BlockState framed = Content.invCableFramed.get().defaultBlockState().setValue(FramedInventoryCableBlock.WATERLOGGED, water);
+				for (Direction d : Direction.values()) {
+					cable = cable.setValue(InventoryCableBlock.DIR_TO_PROPERTY[d.ordinal()], arms);
+					framed = framed.setValue(InventoryCableBlock.DIR_TO_PROPERTY[d.ordinal()], arms);
+				}
+				assertShape(h, cable.getShape(h.getLevel(), pos), arms ? full : core, "cable " + cable);
+				assertShape(h, Content.invCableFramed.get().getHighlightShape(framed, h.getLevel(), pos), arms ? full : core, "highlight " + framed);
+			}
+		}
+		h.succeed();
+	}
+
+	private static void assertShape(GameTestHelper h, VoxelShape shape, AABB bounds, String what) {
+		assertTrue(h, shape != null && shape.bounds().equals(bounds), what + ": " + (shape == null ? null : shape.bounds()));
 	}
 
 	public static void cableNetworkBreakAndRestore(GameTestHelper h) {
