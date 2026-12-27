@@ -44,6 +44,8 @@ public class Config {
 	public boolean itemLocatorEnabled = true;
 	/** Frame Labels: a glow item frame holding an item on a network inventory makes the network insert only that item there, and fill it first. */
 	public boolean frameLabelsEnabled = true;
+	/** The terminals show four armor slots and an accessory button in a column left of the buttons. */
+	public boolean armorSlotsEnabled = true;
 	/** Network Doctor: at most this many inventories per network, the rest is skipped ("over cap"). 0 = no cap. */
 	public int doctorMaxInventories = 0;
 	/** Network Doctor: log a warning when a network averages at least this many ms per tick. 0 = off. */

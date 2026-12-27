@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.RecipeBookMenu;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 import com.google.common.collect.Lists;
 
+import com.obscura.storage.Config;
 import com.obscura.storage.Content;
 import com.obscura.storage.block.entity.StorageTerminalBlockEntity;
 import com.obscura.storage.doctor.NetworkDoctor;
@@ -32,6 +35,7 @@ import com.obscura.storage.doctor.NetworkStats;
 import com.obscura.storage.fluid.FluidKey;
 import com.obscura.storage.fluid.FluidNetwork;
 import com.obscura.storage.fluid.XpTransfer;
+import com.obscura.storage.screen.TerminalGrid;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.network.NetworkHandler;
 import com.obscura.storage.tidy.TidyManager;
@@ -73,6 +77,12 @@ public class StorageTerminalMenu extends RecipeBookMenu implements IDataReceiver
 	 */
 	public int clientListChangeCount;
 	public Slot offhand;
+	/** Head to feet. They stay where they are when the panel grows. */
+	public final List<Slot> armorSlots = new ArrayList<>();
+	/** Whether the armor slots are in use. The server decides: it sends its value, the slots always exist on both sides. */
+	public boolean armorOn = Config.get().armorSlotsEnabled;
+	/** Position of the armor column, left of the button column. */
+	public static final int ARMOR_X = -44, ARMOR_Y = 8;
 
 	public StorageTerminalMenu(int id, Inventory inv, StorageTerminalBlockEntity te) {
 		this(Content.storageTerminalMenu.get(), id, inv, te);
@@ -92,6 +102,7 @@ public class StorageTerminalMenu extends RecipeBookMenu implements IDataReceiver
 		addDataSlot(DataSlots.create(v -> beaconLvl = v, () -> te != null ? te.getBeaconLevel() : 0));
 		addDataSlot(DataSlots.create(v -> slotCount = v, () -> te != null ? te.getSlotCount() : -1));
 		addDataSlot(DataSlots.create(v -> freeCount = v, () -> te != null ? te.getFreeCount() : -1));
+		addDataSlot(DataSlots.create(v -> armorOn = v != 0, () -> armorOn ? 1 : 0));
 		// Tidy button: state, moves done and planned, moves per tick. Filled once per tick on the
 		// server (broadcastChanges); the job only moves its numbers every few ticks, and data slots are
 		// only sent when they change.
@@ -143,9 +154,52 @@ public class StorageTerminalMenu extends RecipeBookMenu implements IDataReceiver
 			}
 
 		});
+
+		EquipmentSlot[] order = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+		Identifier[] icons = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
+		for (int i = 0;i < 4;i++) {
+			EquipmentSlot es = order[i];
+			Identifier icon = icons[i];
+			Slot s = addSlot(new Slot(playerInventory, 39 - i, ARMOR_X, ARMOR_Y + i * 18, Slot.Section.EQUIPMENT) {
+
+				@Override
+				public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
+					playerInventory.player.onEquipItem(es, oldStack, newStack);
+					super.setByPlayer(newStack, oldStack);
+				}
+
+				@Override
+				public boolean isActive() {
+					return armorOn;
+				}
+
+				@Override
+				public int getMaxStackSize() {
+					return 1;
+				}
+
+				@Override
+				public boolean mayPlace(ItemStack stack) {
+					return armorOn && es == playerInventory.player.getEquipmentSlotForItem(stack);
+				}
+
+				@Override
+				public boolean mayPickup(Player player) {
+					ItemStack st = getItem();
+					return armorOn && (st.isEmpty() || player.isCreative() || !EnchantmentHelper.has(st, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) && super.mayPickup(player);
+				}
+
+				@Override
+				public Identifier getNoItemIcon() {
+					return icon;
+				}
+
+			});
+			armorSlots.add(s);
+		}
 	}
 
-	/** End (exclusive) of the slot range a shift-pull may fill: main inventory and hotbar, never the offhand. */
+	/** End (exclusive) of the slot range a shift-pull may fill: main inventory and hotbar, never the offhand or armor. */
 	protected int pullEnd() {
 		return offhand != null ? slots.indexOf(offhand) : slots.size();
 	}
@@ -157,7 +211,7 @@ public class StorageTerminalMenu extends RecipeBookMenu implements IDataReceiver
 	}
 
 	public void setOffset(int x, int y) {
-		slotData.forEach(d -> d.setOffset(x, y));
+		slotData.stream().filter(d -> !armorSlots.contains(d.slot())).forEach(d -> d.setOffset(x, y));
 	}
 
 	public final void addStorageSlots(int lines, int x, int y) {
@@ -227,19 +281,20 @@ public class StorageTerminalMenu extends RecipeBookMenu implements IDataReceiver
 		return te == null || te.canInteractWith(playerIn, true);
 	}
 
-	public final void scrollTo(float p_148329_1_) {
-		int i = (this.itemListClientSorted.size() + 9 - 1) / 9 - lines;
-		int j = (int) (p_148329_1_ * i + 0.5D);
+	/** Client: fluid cells after the item cells, items hidden in "fluids only", and the first visible row (set by scrollTo). */
+	public int fluidCells, firstRow;
+	public boolean itemsHidden;
 
-		if (j < 0) {
-			j = 0;
-		}
+	public final void scrollTo(float p_148329_1_) {
+		int shownItems = itemsHidden ? 0 : itemListClientSorted.size();
+		int j = TerminalGrid.firstRow(shownItems + fluidCells, lines, p_148329_1_);
+		firstRow = j;
 
 		for (int k = 0;k < lines;++k) {
 			for (int l = 0;l < 9;++l) {
 				int i1 = l + (k + j) * 9;
 
-				if (i1 >= 0 && i1 < this.itemListClientSorted.size()) {
+				if (i1 >= 0 && i1 < shownItems) {
 					setSlotContents(l + k * 9, this.itemListClientSorted.get(i1));
 				} else {
 					setSlotContents(l + k * 9, null);

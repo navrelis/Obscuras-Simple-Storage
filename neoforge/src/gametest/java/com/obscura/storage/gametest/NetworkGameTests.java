@@ -20,6 +20,11 @@ public class NetworkGameTests {
 		NetworkChecks.terminalPullPushConservesItems(h);
 	}
 
+	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+	public void cableShapeIsCoreAndArms(GameTestHelper h) {
+		NetworkChecks.cableShapeIsCoreAndArms(h);
+	}
+
 	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
 	public void cableNetworkBreakAndRestore(GameTestHelper h) {
 		NetworkChecks.cableNetworkBreakAndRestore(h);
