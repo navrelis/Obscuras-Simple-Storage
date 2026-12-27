@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import com.obscura.storage.client.AccessoryScreens;
 import com.obscura.storage.neoforge.FabricDataCompat;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +37,17 @@ import com.obscura.storage.platform.services.IPlatformHelper;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 	private static boolean curios = ModList.get().isLoaded("curios");
+	private static boolean accessories = ModList.get().isLoaded("accessories");
+
+	@Override
+	public boolean hasAccessoryScreen() {
+		return accessories;
+	}
+
+	@Override
+	public void openAccessories(Player player) {
+		AccessoryScreens.openAccessories();
+	}
 
 	@Override
 	public boolean isModLoaded(String modId) {

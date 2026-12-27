@@ -55,6 +55,7 @@ import com.obscura.storage.StorageMod;
 import com.obscura.storage.StorageModClient;
 import com.obscura.storage.client.ClientUtil;
 import com.obscura.storage.client.ItemLocatorClient;
+import com.obscura.storage.client.PinnedItems;
 import com.obscura.storage.inventory.StoredItemStack;
 import com.obscura.storage.inventory.StoredItemStack.ComparatorAmount;
 import com.obscura.storage.inventory.StoredItemStack.IStoredItemStackComparator;
@@ -63,6 +64,8 @@ import com.obscura.storage.menu.StorageTerminalMenu;
 import com.obscura.storage.menu.StorageTerminalMenu.SlotStorage;
 import com.obscura.storage.screen.widget.EnumCycleButton;
 import com.obscura.storage.screen.widget.HighlightNetworkButton;
+import com.obscura.storage.screen.widget.IconButton;
+import com.obscura.storage.platform.Platform;
 import com.obscura.storage.screen.widget.TerminalSearchModeButton;
 import com.obscura.storage.screen.widget.TidyButton;
 import com.obscura.storage.screen.widget.ToggleButton;
@@ -77,9 +80,11 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMenu> extends PlatformContainerScreen<T> {
+	private static final ResourceLocation PIN = GuiStyle.sprite("icons/pin");
 	private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.parse("container/creative_inventory/scroller");
 	private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.parse("container/creative_inventory/scroller_disabled");
 	private static final ResourceLocation FLOATING_SLOT = GuiStyle.sprite("widget/floating_slot");
+	private static final ResourceLocation ARMOR_PANEL = GuiStyle.sprite("widget/armor_panel");
 
 	private static final LoadingCache<StoredItemStack, List<String>> tooltipCache =
 			CacheBuilder.newBuilder().expireAfterAccess(60, TimeUnit.SECONDS).maximumSize(10000).build(CacheLoader.from(key -> {
@@ -128,10 +133,13 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	protected ToggleButton buttonDirection, buttonGhostMode, buttonTallMode;
 	protected TidyButton buttonTidy;
 	protected HighlightNetworkButton buttonHighlight;
+	protected IconButton buttonAccessories;
+	/** The armor column state the screen was laid out for: the server sends its value a moment after the menu opens. */
+	private boolean armorShown;
 	private Comparator<StoredItemStack> sortComp;
 	private Object2IntMap<StoredItemStack> ghostSortMap = new Object2IntOpenHashMap<>();
 	protected PopupMenuManager popup = new PopupMenuManager(this);
-	/** v6.0 FLUID: Items/Fluids tabs, fluid grid, XP buttons. */
+	/** v6.0 FLUID: fluid cells in the grid, fluids-only toggle, XP buttons. */
 	protected final TerminalFluidView fluidView = new TerminalFluidView(this, menu);
 
 	public AbstractStorageTerminalScreen(T screenContainer, Inventory inv, Component titleIn, int textureSlotCount, int guiHeight, int slotStartX, int slotStartY) {
@@ -281,6 +289,11 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		// Appended under Tall Mode, so no existing button moves (the Crafting Terminal re-lays them out)
 		buttonTidy = addRenderableWidget(new TidyButton(leftPos - 18, topPos + 5 + 18*6, menu));
 		buttonHighlight = addRenderableWidget(new HighlightNetworkButton(leftPos - 18, topPos + 5 + 18*7, this::highlightNetwork));
+		armorShown = menu.armorOn;
+		if (menu.armorOn && Platform.hasAccessoryScreen()) {
+			buttonAccessories = addRenderableWidget(new IconButton(leftPos + StorageTerminalMenu.ARMOR_X, topPos + StorageTerminalMenu.ARMOR_Y + 80, Component.translatable("tooltip.simple_storage_remastered.accessories"), GuiStyle.sprite("icons/accessories"), b -> Platform.openAccessories(minecraft.player)));
+			buttonAccessories.setTooltip(Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.accessories")));
+		}
 		fluidView.init(w -> addRenderableWidget(w));
 		buttonSortingType.tooltipFactory = s -> Tooltip.create(Component.translatable("tooltip.simple_storage_remastered.sorting_" + s.name().toLowerCase(Locale.ROOT)));
 		buttonCtrlMode.tooltipFactory = s -> Tooltip.create(Arrays.stream(I18n.get("tooltip.simple_storage_remastered.ctrlMode_" + s.name().toLowerCase(Locale.ROOT)).split("\\\\")).map(Component::literal).collect(ComponentJoiner.joining(Component.empty(), Component.literal("\n"))));
@@ -412,6 +425,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				// A comparator that ever violates its general contract must degrade to one unsorted
 				// frame, never wedge the screen by leaving refreshItemList/searchLast untouched.
 				Collections.sort(getMenu().itemListClientSorted, menu.noSort ? sortComp : comparator);
+				PinnedItems.pinFirst(getMenu().itemListClientSorted, s -> PinnedItems.isPinned(s.getStack().getItem()));
 			} catch (Exception e) {
 			} finally {
 				refreshItemList = false;
@@ -444,11 +458,13 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 	@Override
 	protected void containerTick() {
+		if (armorShown != menu.armorOn)init();
 		updateSearch();
 	}
 
 	@Override
 	public void render(GuiGraphics st, int mouseX, int mouseY, float partialTicks) {
+		fluidView.update();
 		boolean flag = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_RELEASE;
 		int i = this.leftPos;
 		int j = this.topPos;
@@ -536,6 +552,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 						extra.add(Component.translatable("tooltip.simple_storage_remastered.amount", slot.stack.getQuantity()));
 					}
 					if (locateHint != null)extra.add(locateHint);
+					if (PinnedItems.isPinned(slot.stack.getStack().getItem()))extra.add(Component.translatable("tooltip.simple_storage_remastered.pinned").withStyle(ChatFormatting.DARK_GRAY));
 					ClientUtil.setTooltip(extra.toArray(Component[]::new));
 					try {
 						st.renderTooltip(font, slot.stack.getQuantity() == 0 ? slot.stack.getStack() : slot.stack.getActualStack(), mouseX, mouseY);
@@ -558,11 +575,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		super.renderLabels(st, mouseX, mouseY);
 		st.drawString(font, "i", 180, 6, 4210752, false);
 		st.pose().pushPose();
-		if (fluidView.isActive()) {
-			fluidView.drawSlots(st, mouseX, mouseY);
-			slotIDUnderMouse = -1;
-		} else
-		slotIDUnderMouse = drawSlots(st, mouseX, mouseY);
+		slotIDUnderMouse = fluidView.isFluidsOnly() ? -1 : drawSlots(st, mouseX, mouseY);
+		fluidView.drawSlots(st, mouseX, mouseY);
+		if (fluidView.isOverFluid())slotIDUnderMouse = -1;
 		st.pose().popPose();
 	}
 
@@ -590,6 +605,12 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 					int x = slot.xDisplayPosition, y = slot.yDisplayPosition;
 					st.renderItemDecorations(font, stack, x, y);
 					drawStackSize(st, getFont(), slot.stack.getQuantity(), x, y);
+					if (PinnedItems.isPinned(slot.stack.getStack().getItem())) {
+						st.pose().pushPose();
+						st.pose().translate(0, 0, 450);
+						st.blitSprite(PIN, x, y, 8, 8);
+						st.pose().popPose();
+					}
 				} catch (Exception e) {
 					CrashReport report = CrashReport.forThrowable(e, "Rendering item stack in terminal");
 					report.addCategory("Item details:").
@@ -624,13 +645,18 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	protected boolean needsScrollBars() {
-		return this.getMenu().itemListClientSorted.size() > rowCount * 9;
+		return gridCells() > rowCount * 9;
+	}
+
+	/** Item cells (none in fluids only) plus fluid cells. */
+	private int gridCells() {
+		return (menu.itemsHidden ? 0 : menu.itemListClientSorted.size()) + menu.fluidCells;
 	}
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
 		if (popup.mouseClick(mouseX, mouseY, mouseButton))return true;
-		if (fluidView.isActive() && fluidView.mouseClicked(mouseX, mouseY))return true;
+		if (fluidView.mouseClicked(mouseX, mouseY))return true;
 		if (slotIDUnderMouse > -1 && mouseButton == 0 && hasAltDown() && menu.getCarried().isEmpty() && ItemLocator.isEnabled()) {
 			// Item Locator. Alt is not used by any control mode, a carried stack keeps the normal insert click.
 			StoredItemStack stack = getMenu().getSlotByID(slotIDUnderMouse).stack;
@@ -640,6 +666,15 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				} else if (ItemLocatorClient.tryStartRequest()) {
 					storageSlotClick(stack, SlotAction.LOCATE, false);
 				}
+			}
+			return true;
+		}
+		if (slotIDUnderMouse > -1 && mouseButton == 2 && menu.getCarried().isEmpty() && (hasControlDown() || ctrlm() != ControllMode.RS)) {
+			// Pin. Control mode RS already uses the middle button for pull one, so it needs Ctrl there.
+			StoredItemStack stack = getMenu().getSlotByID(slotIDUnderMouse).stack;
+			if (stack != null) {
+				PinnedItems.toggle(stack.getStack().getItem());
+				refreshItemList = true;
 			}
 			return true;
 		}
@@ -792,7 +827,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		if (!this.needsScrollBars()) {
 			return false;
 		} else {
-			int i = ((this.menu).itemListClientSorted.size() + 9 - 1) / 9 - rowCount;
+			int i = (gridCells() + 9 - 1) / 9 - rowCount;
 			this.currentScroll = (float)(this.currentScroll - p_mouseScrolled_5_ / i);
 			this.currentScroll = Mth.clamp(this.currentScroll, 0.0F, 1.0F);
 			this.menu.scrollTo(this.currentScroll);
@@ -826,6 +861,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 		Slot offh = getMenu().offhand;
 		st.blitSprite(FLOATING_SLOT, this.leftPos + offh.x - 8, this.topPos + offh.y - 8, 32, 32);
+		if (menu.armorOn)st.blitSprite(ARMOR_PANEL, this.leftPos + StorageTerminalMenu.ARMOR_X - 8, this.topPos + StorageTerminalMenu.ARMOR_Y - 8, 32, 86);
 	}
 
 	protected void onUpdateSearch(String text) {}
@@ -879,7 +915,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 	@Override
 	public void getExclusionAreas(Consumer<Box> consumer) {
-		consumer.accept(new Box(leftPos - 30, topPos, 30, imageHeight));
-		fluidView.getExclusionAreas(consumer);
+		int w = menu.armorOn ? 52 : 30;
+		consumer.accept(new Box(leftPos - w, topPos, w, imageHeight));
 	}
 }

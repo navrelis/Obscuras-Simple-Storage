@@ -45,7 +45,7 @@ public class ForgeConfig {
 		public IntValue invLinkBeaconLvl, invLinkBeaconRange, invLinkBeaconLvlSameDim, invLinkBeaconLvlCrossDim;
 		public IntValue basicHopperCooldown;
 		public IntValue filterBlockCooldown;
-		public BooleanValue buildersReachEnabled, restockEnabled, itemLocatorEnabled, frameLabelsEnabled;
+		public BooleanValue buildersReachEnabled, restockEnabled, itemLocatorEnabled, frameLabelsEnabled, armorSlotsEnabled;
 		public IntValue doctorMaxInventories, doctorWarnInventories;
 		public DoubleValue doctorWarnMs;
 		public BooleanValue tidyEnabled, tidyOpsOnly, tidyIncludeDocks;
@@ -140,6 +140,10 @@ public class ForgeConfig {
 			frameLabelsEnabled = builder.comment("Frame Labels: a glow item frame holding an item on a network inventory makes the network insert only that item there, and fill it first").
 					translation("text.autoconfig.simple_storage_remastered.option.frameLabelsEnabled").
 					define("frameLabelsEnabled", true);
+
+			armorSlotsEnabled = builder.comment("Armor slots: the terminals show four armor slots and an accessory button in a column left of the buttons").
+					translation("text.autoconfig.simple_storage_remastered.option.armorSlotsEnabled").
+					define("armorSlotsEnabled", true);
 
 			doctorMaxInventories = builder.comment("Network Doctor: at most this many inventories per storage network, the rest is skipped (listed as \"over cap\" by /simple_storage_remastered doctor at)",
 					"Value of 0 means no cap").
@@ -296,6 +300,7 @@ public class ForgeConfig {
 			t.restockEnabled = get(values, SERVER.restockEnabled);
 			t.itemLocatorEnabled = get(values, SERVER.itemLocatorEnabled);
 			t.frameLabelsEnabled = get(values, SERVER.frameLabelsEnabled);
+			t.armorSlotsEnabled = get(values, SERVER.armorSlotsEnabled);
 			t.doctorMaxInventories = get(values, SERVER.doctorMaxInventories);
 			t.doctorWarnMs = get(values, SERVER.doctorWarnMs);
 			t.doctorWarnInventories = get(values, SERVER.doctorWarnInventories);

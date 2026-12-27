@@ -28,6 +28,12 @@ public interface IPlatformHelper {
 
 	boolean isModLoaded(String modId);
 
+	/** Whether an accessory mod with a screen is installed: the terminal then shows a button for it. */
+	boolean hasAccessoryScreen();
+
+	/** Client: opens the screen of the accessory mod. */
+	void openAccessories(Player player);
+
 	/** The first matching stack in the accessory slots (Trinkets / Curios), else {@code def}. */
 	<T> T checkExtraSlots(Player player, Predicate<ItemStack> is, T def, Function<ItemStack, T> map);
 
