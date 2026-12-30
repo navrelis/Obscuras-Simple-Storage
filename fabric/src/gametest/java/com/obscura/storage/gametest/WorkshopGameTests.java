@@ -86,6 +86,16 @@ public class WorkshopGameTests {
 	}
 
 	@GameTest(maxTicks = 100)
+	public void workshopEnchantingNoLapis(GameTestHelper h) {
+		WorkshopChecks.enchantingNoLapis(h, WorkshopChecks.player(h));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void workshopEnchantingTwoPlayers(GameTestHelper h) {
+		WorkshopChecks.enchantingTwoPlayers(h, WorkshopChecks.player(h), WorkshopChecks.player(h));
+	}
+
+	@GameTest(maxTicks = 100)
 	public void workshopEnchantingNoShelves(GameTestHelper h) {
 		WorkshopChecks.enchantingNoShelves(h, WorkshopChecks.player(h));
 	}
