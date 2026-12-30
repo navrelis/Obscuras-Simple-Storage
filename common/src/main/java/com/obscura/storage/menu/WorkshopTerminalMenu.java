@@ -191,6 +191,7 @@ public class WorkshopTerminalMenu extends CraftingTerminalMenu {
 	public void broadcastChanges() {
 		// The block of the open mode was taken out (also by another player): back to crafting
 		if (te != null && !isInstalled(mode))setMode(WorkshopMode.CRAFTING);
+		if (te != null)((EnchantingArea) areas[WorkshopMode.ENCHANTING.ordinal()]).refreshShelves();
 		super.broadcastChanges();
 	}
 

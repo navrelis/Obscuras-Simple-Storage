@@ -92,6 +92,16 @@ public class WorkshopGameTests {
 	}
 
 	@GameTest(structure = EMPTY_STRUCTURE, maxTicks = 100)
+	public void workshopEnchantingNoLapis(GameTestHelper h) {
+		WorkshopChecks.enchantingNoLapis(h, WorkshopChecks.player(h));
+	}
+
+	@GameTest(structure = EMPTY_STRUCTURE, maxTicks = 100)
+	public void workshopEnchantingTwoPlayers(GameTestHelper h) {
+		WorkshopChecks.enchantingTwoPlayers(h, WorkshopChecks.player(h), WorkshopChecks.player(h));
+	}
+
+	@GameTest(structure = EMPTY_STRUCTURE, maxTicks = 100)
 	public void workshopEnchantingNoShelves(GameTestHelper h) {
 		WorkshopChecks.enchantingNoShelves(h, WorkshopChecks.player(h));
 	}
