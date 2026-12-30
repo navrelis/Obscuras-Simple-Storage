@@ -74,7 +74,7 @@ public class StonecutterPanel implements WorkshopPanel {
 	public boolean mouseClicked(int x, int y, double mouseX, double mouseY, int button) {
 		int i = recipeAt(x, y, mouseX, mouseY);
 		Minecraft mc = Minecraft.getInstance();
-		if (i >= 0 && cutter.clickMenuButton(mc.player, i)) {
+		if (i >= 0 && WorkshopTerminalMenu.fitsButton(i) && cutter.clickMenuButton(mc.player, i)) {
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
 			mc.gameMode.handleInventoryButtonClick(menu.containerId, WorkshopTerminalMenu.AREA_BUTTON + i);
 			return true;

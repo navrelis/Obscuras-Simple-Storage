@@ -34,6 +34,11 @@ public class WorkshopGameTests implements FabricGameTest {
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopStonecutterManyRecipes(GameTestHelper h) {
+		WorkshopChecks.stonecutterManyRecipes(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
 	public void workshopGrindstone(GameTestHelper h) {
 		WorkshopChecks.grindstone(h, player(h));
 	}
@@ -91,6 +96,21 @@ public class WorkshopGameTests implements FabricGameTest {
 	@GameTest(template = EMPTY_STRUCTURE)
 	public void workshopEnchantingInsufficient(GameTestHelper h) {
 		WorkshopChecks.enchantingInsufficient(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingEachOffer(GameTestHelper h) {
+		WorkshopChecks.enchantingEachOffer(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingNoLapis(GameTestHelper h) {
+		WorkshopChecks.enchantingNoLapis(h, player(h));
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void workshopEnchantingTwoPlayers(GameTestHelper h) {
+		WorkshopChecks.enchantingTwoPlayers(h, player(h), player(h));
 	}
 
 	@GameTest(template = EMPTY_STRUCTURE)
