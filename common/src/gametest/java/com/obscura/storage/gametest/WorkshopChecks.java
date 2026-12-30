@@ -386,6 +386,51 @@ public final class WorkshopChecks {
 		h.succeed();
 	}
 
+	/** Too little lapis, also while the network's XP would make up the level: nothing changes anywhere. */
+	public static void enchantingNoLapis(GameTestHelper h, ServerPlayer p) {
+		TestXp xp = new TestXp(100000);
+		WorkshopTerminalBlockEntity te = network(h);
+		WorkshopTerminalMenu m = openMode(h, p, te, WorkshopMode.ENCHANTING);
+		EnchantingArea a = enchanting(h, m, Items.BOOKSHELF, 15);
+		a.setXpSource(xp);
+		a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 2));
+		p.setExperienceLevels(5);
+		p.setExperiencePoints(0);
+		m.clickMenuButton(p, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		check(h, !a.slots.get(0).getItem().isEnchanted(), "sword enchanted");
+		check(h, xp.points == 100000, "network points changed " + xp.points);
+		check(h, p.experienceLevel == 5, "levels " + p.experienceLevel);
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 2, "lapis");
+		h.succeed();
+	}
+
+	/**
+	 * Two players at one terminal: item and lapis are each player's own, the shelves are shared. A click for a slot that is
+	 * empty on the server does nothing, and offers follow shelves the other player takes out.
+	 */
+	public static void enchantingTwoPlayers(GameTestHelper h, ServerPlayer p, ServerPlayer other) {
+		WorkshopTerminalBlockEntity te = network(h);
+		WorkshopTerminalMenu m = openMode(h, p, te, WorkshopMode.ENCHANTING);
+		WorkshopTerminalMenu m2 = openMode(h, other, te, WorkshopMode.ENCHANTING);
+		EnchantingArea a = enchanting(h, m, Items.BOOKSHELF, 15);
+		EnchantingArea a2 = (EnchantingArea) m2.getArea(WorkshopMode.ENCHANTING);
+		a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 5));
+		p.setExperienceLevels(30);
+		other.setExperienceLevels(30);
+		check(h, a2.slots.get(0).getItem().isEmpty() && a2.slots.get(1).getItem().isEmpty(), "item or lapis shared");
+		m2.clickMenuButton(other, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		check(h, other.experienceLevel == 30 && !a.slots.get(0).getItem().isEnchanted(), "click on empty slots changed something");
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 5, "the first player's lapis");
+		check(h, a.getMenu().costs[2] == 30, "offer before " + a.getMenu().costs[2]);
+		a2.getShelfSlot().remove(15);
+		m.broadcastChanges();
+		check(h, a.getMenu().costs[2] <= 8, "offer after the shelves are gone: " + a.getMenu().costs[2]);
+		m.clickMenuButton(p, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		check(h, p.experienceLevel == 27, "levels " + p.experienceLevel);
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 2, "lapis left");
+		h.succeed();
+	}
+
 	/** Enchanting without shelves: no offer above level 8, as at a bare vanilla table. More than 15 shelves don't fit. */
 	public static void enchantingNoShelves(GameTestHelper h, ServerPlayer p) {
 		WorkshopTerminalBlockEntity te = network(h);

@@ -93,6 +93,11 @@ public class EnchantingArea extends WorkArea {
 		return isShelf(st) ? Math.min(MAX_SHELVES, st.getCount()) : 0;
 	}
 
+	/** Server: the shelves are shared, another player at this terminal may have changed them. */
+	public void refreshShelves() {
+		if (shelfCount(shelves.container) != menu.counted)menu.slotsChanged(menu.getSlot(0).container);
+	}
+
 	@Override
 	public boolean returnsItems(Slot s) {
 		return s != shelves && super.returnsItems(s);
@@ -133,6 +138,8 @@ public class EnchantingArea extends WorkArea {
 		private final Container shelfInv;
 		private final RandomSource random = RandomSource.create();
 		XpSource xp;
+		/** The shelf count the offers are from. */
+		int counted;
 
 		Table(Inventory pinv, ContainerLevelAccess access, Container shelfInv) {
 			super(0, pinv, access);
@@ -171,6 +178,7 @@ public class EnchantingArea extends WorkArea {
 		@Override
 		public void slotsChanged(Container c) {
 			if (shelfInv == null || c != getSlot(0).container)return;// called by the super constructor before the fields are set
+			counted = shelfCount(shelfInv);
 			ItemStack st = c.getItem(0);
 			if (st.isEmpty() || !st.isEnchantable()) {
 				for (int i = 0; i < 3; i++) {
@@ -182,10 +190,9 @@ public class EnchantingArea extends WorkArea {
 			}
 			access.execute((level, pos) -> {
 				IdMap<Holder<Enchantment>> ids = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).asHolderIdMap();
-				int shelves = shelfCount(shelfInv);
 				random.setSeed(getEnchantmentSeed());
 				for (int j = 0; j < 3; j++) {
-					costs[j] = EnchantmentHelper.getEnchantmentCost(random, j, shelves, st);
+					costs[j] = EnchantmentHelper.getEnchantmentCost(random, j, counted, st);
 					enchantClue[j] = -1;
 					levelClue[j] = -1;
 					if (costs[j] < j + 1)costs[j] = 0;
