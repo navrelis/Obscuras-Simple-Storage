@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
+import com.obscura.storage.client.DarkMode;
 import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.menu.FilingCabinetMenu;
@@ -19,6 +20,8 @@ public class FilingCabinetScreen extends PlatformContainerScreen<FilingCabinetMe
 	private static final ResourceLocation CONTAINER_BACKGROUND = ResourceLocation.parse("textures/gui/container/generic_54.png");
 	private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.parse("container/creative_inventory/scroller");
 	private static final ResourceLocation SIDE_SCROLLBAR = GuiStyle.sheet("side_scrollbar");
+	/** Only in the dark pack, laid out like the chest sheet. */
+	private static final ResourceLocation DARK_BACKGROUND = GuiStyle.sheet("filing_cabinet");
 	private final int containerRows;
 	private int lastScroll;
 	protected float currentScroll;
@@ -67,8 +70,9 @@ public class FilingCabinetScreen extends PlatformContainerScreen<FilingCabinetMe
 	protected void renderBg(GuiGraphics st, float p_282334_, int p_282603_, int p_282158_) {
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		st.blit(CONTAINER_BACKGROUND, i, j, 0, 0, this.imageWidth, this.containerRows * 18 + 17);
-		st.blit(CONTAINER_BACKGROUND, i, j + this.containerRows * 18 + 17, 0, 126, this.imageWidth, 96);
+		ResourceLocation background = DarkMode.active() ? DARK_BACKGROUND : CONTAINER_BACKGROUND;
+		st.blit(background, i, j, 0, 0, this.imageWidth, this.containerRows * 18 + 17);
+		st.blit(background, i, j + this.containerRows * 18 + 17, 0, 126, this.imageWidth, 96);
 		st.blit(SIDE_SCROLLBAR, i + 170, j, 0, 0, 24, 115, 24, 115);
 	}
 

@@ -23,6 +23,9 @@ import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.minecraft.server.packs.PackType;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -49,6 +52,7 @@ import com.obscura.storage.Content;
 import com.obscura.storage.Config;
 import com.obscura.storage.block.entity.PaintedBlockEntity;
 import com.obscura.storage.client.ClientUtil;
+import com.obscura.storage.client.DarkMode;
 import com.obscura.storage.client.FrameLabelsClient;
 import com.obscura.storage.client.ItemLocatorClient;
 import com.obscura.storage.item.WirelessTerminal;
@@ -83,7 +87,14 @@ public class NeoForgeModClient {
 		bus.addListener(NeoForgeModClient::bakeModels);
 		bus.addListener(NeoForgeModClient::registerScreens);
 		bus.addListener(NeoForgeModClient::registerOverlays);
+		bus.addListener(NeoForgeModClient::addPacks);
 		mc.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+	}
+
+	private static void addPacks(AddPackFindersEvent e) {
+		if (e.getPackType() == PackType.CLIENT_RESOURCES) {
+			e.addRepositorySource(DarkMode.source(ModList.get().getModFileById(StorageMod.modid).getFile().findResource(DarkMode.PACK_PATH)));
+		}
 	}
 
 	private static void registerScreens(RegisterMenuScreensEvent e) {
@@ -188,6 +199,7 @@ public class NeoForgeModClient {
 
 	@SubscribeEvent
 	public static void clientTick(ClientTickEvent.Post evt) {
+		DarkMode.tick(Minecraft.getInstance());
 		if (Minecraft.getInstance().player == null)
 			return;
 

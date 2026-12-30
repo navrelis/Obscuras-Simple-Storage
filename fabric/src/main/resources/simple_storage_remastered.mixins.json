@@ -10,6 +10,7 @@
     "MappedRegistryMixin"
   ],
   "client": [
+    "client.PackRepositoryMixin",
     "client.SodiumBlockRendererMixin"
   ],
   "injectors": {
