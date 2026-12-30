@@ -44,15 +44,18 @@ import com.obscura.storage.inventory.StoredItemStack;
  * there (client and server must have the same list); those of the other modes are moved out of sight.
  */
 public class WorkshopTerminalMenu extends CraftingTerminalMenu {
-	/** Button ids: this plus the mode's ordinal switches to it. */
-	public static final int MODE_BUTTON = 100;
+	/** Button ids: this plus the mode's ordinal switches to it. 0 and 1 are the Crafting Terminal's. */
+	public static final int MODE_BUTTON = 2;
 	/** Where hidden slots go. */
 	private static final int HIDDEN = -10000;
 	/** The first slot after the Crafting Terminal's (result, grid, player inventory, offhand, armor). */
 	public static final int UPGRADE_START = 51;
 
-	/** Button ids: this plus the vanilla menu's id is a button of the open work area. */
-	public static final int AREA_BUTTON = 1000;
+	/**
+	 * Button ids: this plus the vanilla menu's id is a button of the open work area. Up to 1.20.1 the button packet has
+	 * one byte: all ids stay below 256, the server reads the byte unsigned.
+	 */
+	public static final int AREA_BUTTON = 10;
 	/** Menu message key: the anvil's new name. */
 	public static final String ANVIL_NAME = "anvil_name";
 
@@ -172,8 +175,15 @@ public class WorkshopTerminalMenu extends CraftingTerminalMenu {
 		layout();
 	}
 
+	/** Whether the work area's button id can be sent. */
+	public static boolean fitsButton(int areaId) {
+		return areaId <= 0xFF - AREA_BUTTON;
+	}
+
 	@Override
 	public boolean clickMenuButton(Player playerIn, int id) {
+		if (id > 0xFF)return false;
+		id &= 0xFF;// the packet's byte arrives signed
 		if (id >= MODE_BUTTON && id < MODE_BUTTON + WorkshopMode.VALUES.length) {
 			if (te != null)setMode(WorkshopMode.VALUES[id - MODE_BUTTON]);
 			return true;
@@ -189,6 +199,7 @@ public class WorkshopTerminalMenu extends CraftingTerminalMenu {
 	public void broadcastChanges() {
 		// The block of the open mode was taken out (also by another player): back to crafting
 		if (te != null && !isInstalled(mode))setMode(WorkshopMode.CRAFTING);
+		if (te != null)((EnchantingArea) areas[WorkshopMode.ENCHANTING.ordinal()]).refreshShelves();
 		super.broadcastChanges();
 	}
 

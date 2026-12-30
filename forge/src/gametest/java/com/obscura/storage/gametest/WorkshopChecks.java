@@ -2,17 +2,25 @@ package com.obscura.storage.gametest;
 
 import static com.obscura.storage.gametest.GameTestUtil.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
+import io.netty.buffer.Unpooled;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -145,7 +153,14 @@ public final class WorkshopChecks {
 		return m;
 	}
 
-	/** Stonecutter: a shift-click on the network's stone fills the input, the stone bricks recipe cuts it. */
+	/** A menu button as a dedicated server gets it: through the vanilla packet, which has one byte for it in 1.20.1. */
+	static void click(ServerPlayer p, WorkshopTerminalMenu m, int button) {
+		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+		new ServerboundContainerButtonClickPacket(m.containerId, button).write(buf);
+		m.clickMenuButton(p, new ServerboundContainerButtonClickPacket(buf).getButtonId());
+	}
+
+	/** Stonecutter: a shift-click	/** Stonecutter: a shift-click on the network's stone fills the input, the stone bricks recipe cuts it. */
 	public static void stonecutter(GameTestHelper h, ServerPlayer p) {
 		WorkshopTerminalBlockEntity te = network(h, new ItemStack(Items.STONE), new ItemStack(Items.COBBLESTONE));
 		whenReady(h, te, () -> stonecutterReady(h, p, te));
@@ -162,11 +177,41 @@ public final class WorkshopChecks {
 		for (int i = 0; i < recipes.size(); i++)
 			if (recipes.get(i).getResultItem().is(Items.STONE_BRICKS))idx = i;
 		check(h, idx >= 0, "no stone bricks recipe");
-		m.clickMenuButton(p, WorkshopTerminalMenu.AREA_BUTTON + idx);
+		click(p, m, WorkshopTerminalMenu.AREA_BUTTON + idx);
 		checkStack(h, a.slots.get(1).getItem(), Items.STONE_BRICKS, 1, "result");
 		m.clicked(a.slots.get(1).index, 0, ClickType.PICKUP, p);
 		checkStack(h, m.getCarried(), Items.STONE_BRICKS, 1, "cursor");
 		check(h, a.slots.get(0).getItem().isEmpty(), "stone left in the input");
+		h.succeed();
+	}
+
+	/** Stonecutter with a modpack's worth of recipes: each button id that fits the packet selects its recipe, none switches the mode. */
+	public static void stonecutterManyRecipes(GameTestHelper h, ServerPlayer p) {
+		WorkshopTerminalBlockEntity te = network(h);
+		WorkshopTerminalMenu m = openMode(h, p, te, WorkshopMode.STONECUTTER);
+		StonecutterArea a = (StonecutterArea) m.getArea(WorkshopMode.STONECUTTER);
+		var manager = h.getLevel().getRecipeManager();
+		List<Recipe<?>> before = List.copyOf(manager.getRecipes());
+		List<Recipe<?>> more = new ArrayList<>(before);
+		for (int i = 0; i < 300; i++)
+			more.add(new StonecutterRecipe(new ResourceLocation("simple_storage_remastered", "gametest_" + i), "", Ingredient.of(Items.BEDROCK), new ItemStack(Items.STONE)));
+		// The menu keeps its list: the recipes are back before the tick ends
+		try {
+			manager.replaceRecipes(more);
+			a.slots.get(0).set(new ItemStack(Items.BEDROCK));
+		} finally {
+			manager.replaceRecipes(before);
+		}
+		check(h, a.getMenu().getRecipes().size() == 300, "recipes " + a.getMenu().getRecipes().size());
+		for (int i : new int[] {90, 117, 118, 200, 245}) {
+			click(p, m, WorkshopTerminalMenu.AREA_BUTTON + i);
+			check(h, m.getMode() == WorkshopMode.STONECUTTER, "recipe " + i + " switched to " + m.getMode());
+			check(h, a.getMenu().getSelectedRecipeIndex() == i, "recipe " + i + " selected " + a.getMenu().getSelectedRecipeIndex());
+		}
+		// Past the byte: the screen does not send it, and unserialized (singleplayer) it does nothing
+		check(h, WorkshopTerminalMenu.fitsButton(245) && !WorkshopTerminalMenu.fitsButton(246), "button range");
+		m.clickMenuButton(p, WorkshopTerminalMenu.AREA_BUTTON + 246);
+		check(h, a.getMenu().getSelectedRecipeIndex() == 245 && m.getMode() == WorkshopMode.STONECUTTER, "button past the byte");
 		h.succeed();
 	}
 
@@ -284,14 +329,77 @@ public final class WorkshopChecks {
 		check(h, a.getMenu().costs[2] == 30, "third offer with 15 shelves: " + a.getMenu().costs[2]);
 		a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 5));
 		p.setExperienceLevels(30);
-		m.clickMenuButton(p, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		click(p, m, WorkshopTerminalMenu.AREA_BUTTON + 2);
 		check(h, a.slots.get(0).getItem().isEnchanted(), "sword not enchanted");
 		check(h, p.experienceLevel == 27, "levels after enchanting: " + p.experienceLevel);
 		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 2, "lapis left");
 		h.succeed();
 	}
 
-	/** An in-memory stand-in for the network's XP. */
+	/** Each of the three offers enchants and takes its lapis and levels once. */
+	public static void enchantingEachOffer(GameTestHelper h, ServerPlayer p) {
+		WorkshopTerminalBlockEntity te = network(h);
+		WorkshopTerminalMenu m = openMode(h, p, te, WorkshopMode.ENCHANTING);
+		EnchantingArea a = enchanting(h, m, Items.BOOKSHELF, 15);
+		for (int i = 0; i < 3; i++) {
+			a.slots.get(0).set(new ItemStack(Items.IRON_SWORD));
+			a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 5));
+			p.setExperienceLevels(30);
+			check(h, a.getMenu().costs[i] > 0, "no offer " + i);
+			click(p, m, WorkshopTerminalMenu.AREA_BUTTON + i);
+			check(h, a.slots.get(0).getItem().isEnchanted(), "offer " + i + ": sword not enchanted");
+			check(h, p.experienceLevel == 29 - i, "offer " + i + ": levels " + p.experienceLevel);
+			checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 4 - i, "offer " + i + ": lapis left");
+		}
+		h.succeed();
+	}
+
+	/** Too little lapis, also while the network's XP would make up the level: nothing changes anywhere. */
+	public static void enchantingNoLapis(GameTestHelper h, ServerPlayer p) {
+		TestXp xp = new TestXp(100000);
+		WorkshopTerminalBlockEntity te = network(h);
+		WorkshopTerminalMenu m = openMode(h, p, te, WorkshopMode.ENCHANTING);
+		EnchantingArea a = enchanting(h, m, Items.BOOKSHELF, 15);
+		a.setXpSource(xp);
+		a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 2));
+		p.setExperienceLevels(5);
+		p.setExperiencePoints(0);
+		click(p, m, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		check(h, !a.slots.get(0).getItem().isEnchanted(), "sword enchanted");
+		check(h, xp.points == 100000, "network points changed " + xp.points);
+		check(h, p.experienceLevel == 5, "levels " + p.experienceLevel);
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 2, "lapis");
+		h.succeed();
+	}
+
+	/**
+	 * Two players at one terminal: item and lapis are each player's own, the shelves are shared. A click for a slot that is
+	 * empty on the server does nothing, and offers follow shelves the other player takes out.
+	 */
+	public static void enchantingTwoPlayers(GameTestHelper h, ServerPlayer p, ServerPlayer other) {
+		WorkshopTerminalBlockEntity te = network(h);
+		WorkshopTerminalMenu m = openMode(h, p, te, WorkshopMode.ENCHANTING);
+		WorkshopTerminalMenu m2 = openMode(h, other, te, WorkshopMode.ENCHANTING);
+		EnchantingArea a = enchanting(h, m, Items.BOOKSHELF, 15);
+		EnchantingArea a2 = (EnchantingArea) m2.getArea(WorkshopMode.ENCHANTING);
+		a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 5));
+		p.setExperienceLevels(30);
+		other.setExperienceLevels(30);
+		check(h, a2.slots.get(0).getItem().isEmpty() && a2.slots.get(1).getItem().isEmpty(), "item or lapis shared");
+		click(other, m2, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		check(h, other.experienceLevel == 30 && !a.slots.get(0).getItem().isEnchanted(), "click on empty slots changed something");
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 5, "the first player's lapis");
+		check(h, a.getMenu().costs[2] == 30, "offer before " + a.getMenu().costs[2]);
+		a2.getShelfSlot().remove(15);
+		m.broadcastChanges();
+		check(h, a.getMenu().costs[2] <= 8, "offer after the shelves are gone: " + a.getMenu().costs[2]);
+		click(p, m, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		check(h, p.experienceLevel == 27, "levels " + p.experienceLevel);
+		checkStack(h, a.slots.get(1).getItem(), Items.LAPIS_LAZULI, 2, "lapis left");
+		h.succeed();
+	}
+
+	/** An in-memory stand-in	/** An in-memory stand-in for the network's XP. */
 	static final class TestXp implements EnchantingArea.XpSource {
 		long points;
 
@@ -321,7 +429,7 @@ public final class WorkshopChecks {
 		a.slots.get(1).set(new ItemStack(Items.LAPIS_LAZULI, 5));
 		p.setExperienceLevels(level);
 		p.setExperiencePoints(0);
-		m.clickMenuButton(p, WorkshopTerminalMenu.AREA_BUTTON + 2);
+		click(p, m, WorkshopTerminalMenu.AREA_BUTTON + 2);
 		return a;
 	}
 
