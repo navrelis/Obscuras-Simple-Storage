@@ -5,6 +5,10 @@ Developed and maintained by **Navrelis**. Mod id: `simple_storage_remastered`.
 
 This branch is the Minecraft **26.3** version, for Fabric, NeoForge and Forge.
 
+### New in 7.2.0
+* A new "Dark mode" client option (`darkMode`, default off) gives the mod's screens dark GUIs.
+* Enchanting clicks doing nothing on servers is fixed in the 1.19.2 and 1.20.1 builds; this version was not affected.
+
 ### Folder layout
 | Path | Content |
 | --- | --- |
