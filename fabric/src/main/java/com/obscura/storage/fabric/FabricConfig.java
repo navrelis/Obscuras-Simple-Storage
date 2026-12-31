@@ -24,6 +24,9 @@ public class FabricConfig implements ConfigData {
 	/** Client option: the classic grey GUI art instead of the own oak art (read once on first use, restart to apply). */
 	@Tooltip
 	public boolean classicGui = false;
+	/** Client option: dark GUI textures from the built-in pack. */
+	@Tooltip
+	public boolean darkMode = false;
 	public boolean onlyTrims = false, runMultithreaded = true;
 	public int invConnectorScanRange = 16;
 	public int wirelessRange = 32;

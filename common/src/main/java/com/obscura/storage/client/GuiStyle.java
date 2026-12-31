@@ -21,6 +21,16 @@ public final class GuiStyle {
 		return CLASSIC;
 	}
 
+	/** A colour for text or a tint drawn by code, which dark mode replaces. */
+	public static int color(int normal, int dark) {
+		return DarkMode.active() ? dark : normal;
+	}
+
+	/** The colour of the labels on a panel. */
+	public static int labelColor() {
+		return color(0xFF404040, 0xFFD8D0C0);
+	}
+
 	/** A sprite of the GUI atlas, e.g. {@code icons/tidy} or {@code widget/small_button}. */
 	public static Identifier sprite(String path) {
 		return Identifier.tryBuild(StorageMod.modid, CLASSIC ? "classic/" + path : path);

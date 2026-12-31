@@ -23,6 +23,8 @@ public class Config {
 
 	/** Client option: the classic grey GUI art instead of the own oak art (read once on first use, restart to apply). */
 	public boolean classicGui = false;
+	/** Client option: dark GUI textures from the built-in pack. */
+	public boolean darkMode = false;
 	public boolean onlyTrims = false, runMultithreaded = true;
 	public int invConnectorScanRange = 16;
 	public int wirelessRange = 32;
@@ -94,6 +96,11 @@ public class Config {
 	/** The local classicGui option: {@link #get()} is the server's copy once a world is joined. */
 	public static boolean classicGui() {
 		return load().classicGui;
+	}
+
+	/** The local darkMode option, like {@link #classicGui()}. */
+	public static boolean darkMode() {
+		return load().darkMode;
 	}
 
 	/** Brings every number into its range. */

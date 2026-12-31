@@ -3,6 +3,7 @@ package com.obscura.storage.gametest;
 import static com.obscura.storage.gametest.GameTestHelpers.*;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
@@ -21,7 +22,13 @@ public class ConfigFileGameTests {
 	private static CommentedConfig file(GameTestHelper h, ModConfigSpec spec, String type) {
 		try (InputStream in = ConfigFileGameTests.class.getResourceAsStream("/old-config/simple_storage_remastered-" + type + ".toml")) {
 			CommentedConfig c = new TomlParser().parse(in);
-			assertTrue(h, spec.isCorrect(c), "the spec would rewrite the old " + type + " file");
+			// The old client file lacks darkMode, which gets added with its default; nothing else may change
+			if (type.equals("client")) c.set("darkMode", false);
+			List<String> changed = new ArrayList<>();
+			spec.correct(CommentedConfig.copy(c), (action, path, was, now) -> {
+				if (!path.equals(List.of("darkMode")))changed.add(action + " " + path);
+			});
+			assertValueEqual(h, changed, List.of(), "changes to the old " + type + " file");
 			return c;
 		} catch (Exception e) {
 			throw new IllegalStateException(type, e);
