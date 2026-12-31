@@ -2,6 +2,7 @@ package com.obscura.storage.client;
 
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -36,8 +37,13 @@ public final class DarkMode {
 	}
 
 	public static RepositorySource source(Path root) {
+		return source(root, Config::darkMode);
+	}
+
+	/** {@code enabled} is asked on every pack search, for a loader whose config is not loaded on the first one. */
+	public static RepositorySource source(Path root, BooleanSupplier enabled) {
 		return packs -> {
-			active = Config.darkMode();
+			active = enabled.getAsBoolean();
 			if (!active) return;
 			PackLocationInfo info = new PackLocationInfo(StorageMod.modid + "/dark",
 					Component.translatable("resourcePack." + StorageMod.modid + ".dark"), PackSource.BUILT_IN, Optional.empty());

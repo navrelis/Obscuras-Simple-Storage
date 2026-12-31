@@ -48,6 +48,13 @@ import com.obscura.storage.platform.services.IRecipeChoiceIntegration;
 import com.obscura.storage.StorageModClient;
 import com.obscura.storage.Content;
 import com.obscura.storage.Config;
+import com.electronwill.nightconfig.core.io.ParsingException;
+import com.electronwill.nightconfig.toml.TomlParser;
+import com.obscura.storage.forge.ForgeConfig;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import com.obscura.storage.block.entity.PaintedBlockEntity;
 import com.obscura.storage.client.ClientUtil;
 import com.obscura.storage.client.DarkMode;
@@ -191,9 +198,21 @@ public class ForgeModClient {
 		}
 	}
 
+	/** The first pack search runs before Forge has loaded the client config, so the file is read then. */
+	private static boolean darkMode() {
+		if (ForgeConfig.clientSpec.isLoaded()) return Config.darkMode();
+		Path file = FMLPaths.CONFIGDIR.get().resolve(StorageMod.modid + "-client.toml");
+		if (!Files.exists(file)) return false;
+		try (Reader in = Files.newBufferedReader(file)) {
+			return Boolean.TRUE.equals(new TomlParser().parse(in).get("darkMode"));
+		} catch (IOException | ParsingException e) {
+			return false;
+		}
+	}
+
 	private static void addPacks(AddPackFindersEvent e) {
 		if (e.getPackType() == PackType.CLIENT_RESOURCES) {
-			e.addRepositorySource(DarkMode.source(ModList.get().getModFileById(StorageMod.modid).getFile().findResource(DarkMode.PACK_PATH)));
+			e.addRepositorySource(DarkMode.source(ModList.get().getModFileById(StorageMod.modid).getFile().findResource(DarkMode.PACK_PATH), ForgeModClient::darkMode));
 		}
 	}
 
