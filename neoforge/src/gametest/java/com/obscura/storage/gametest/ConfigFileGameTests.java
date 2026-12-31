@@ -3,6 +3,7 @@ package com.obscura.storage.gametest;
 import static com.obscura.storage.gametest.GameTestHelpers.*;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
@@ -21,6 +22,8 @@ public class ConfigFileGameTests {
 	private static CommentedConfig file(GameTestHelper h, ModConfigSpec spec, String type) {
 		try (InputStream in = ConfigFileGameTests.class.getResourceAsStream("/old-config/simple_storage_remastered-" + type + ".toml")) {
 			CommentedConfig c = new TomlParser().parse(in);
+			// The old client file lacks darkMode, which gets added with its default
+			if (type.equals("client")) c.set("darkMode", false);
 			// Values and keys only: NeoForge also rewrites changed comments, and 26.3 renamed the files they name
 			assertTrue(h, spec.correct(c, (action, path, was, now) -> {}) == 0, "the spec would rewrite a value of the old " + type + " file");
 			return c;

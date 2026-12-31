@@ -100,8 +100,8 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor st) {
 		int p_97809_ = st.mouseX(), p_97810_ = st.mouseY();
-		st.text(font, this.title, this.titleLabelX, this.titleLabelY, 0xFF404040, false);
-		st.text(font, I18n.get("label.simple_storage_remastered.inventory_connector.beacon_level", menu.beaconLvl), this.titleLabelX, this.titleLabelY + 10, 0xFF404040, false);
+		st.text(font, this.title, this.titleLabelX, this.titleLabelY, GuiStyle.labelColor(), false);
+		st.text(font, I18n.get("label.simple_storage_remastered.inventory_connector.beacon_level", menu.beaconLvl), this.titleLabelX, this.titleLabelY + 10, GuiStyle.labelColor(), false);
 	}
 
 	@Override

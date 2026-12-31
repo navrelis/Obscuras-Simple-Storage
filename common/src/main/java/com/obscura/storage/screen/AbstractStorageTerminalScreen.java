@@ -576,7 +576,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	protected void extractLabels(GuiGraphicsExtractor st) {
 		int mouseX = st.mouseX(), mouseY = st.mouseY();
 		super.extractLabels(st);
-		st.text(font, "i", 180, 6, 0xFF404040, false);
+		st.text(font, "i", 180, 6, GuiStyle.labelColor(), false);
 		st.pose().pushMatrix();
 		slotIDUnderMouse = fluidView.isFluidsOnly() ? -1 : drawSlots(st, mouseX, mouseY);
 		fluidView.drawSlots(st, mouseX, mouseY);
