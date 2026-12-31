@@ -20,6 +20,16 @@ public final class GuiStyle {
 		return CLASSIC;
 	}
 
+	/** A colour for text or a tint drawn by code, which dark mode replaces. */
+	public static int color(int normal, int dark) {
+		return DarkMode.active() ? dark : normal;
+	}
+
+	/** The colour of the labels on a panel. */
+	public static int labelColor() {
+		return color(0x404040, 0xD8D0C0);
+	}
+
 	/** An icon or widget file, e.g. {@code icons/tidy} or {@code widget/small_button}. */
 	public static ResourceLocation sprite(String path) {
 		return sheet("sprites/" + path);

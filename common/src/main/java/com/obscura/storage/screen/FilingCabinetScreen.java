@@ -1,5 +1,7 @@
 package com.obscura.storage.screen;
 
+import com.obscura.storage.client.DarkMode;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.menu.FilingCabinetMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +16,8 @@ import org.lwjgl.glfw.GLFW;
 
 public class FilingCabinetScreen extends PlatformContainerScreen<FilingCabinetMenu> {
 	private static final ResourceLocation CONTAINER_BACKGROUND = new ResourceLocation("textures/gui/container/generic_54.png");
+	/** Only in the dark pack, laid out like the chest sheet. */
+	private static final ResourceLocation DARK_BACKGROUND = GuiStyle.sheet("filing_cabinet");
 	private final int containerRows;
 	private float currentScroll;
 	private int lastScroll;
@@ -56,8 +60,9 @@ public class FilingCabinetScreen extends PlatformContainerScreen<FilingCabinetMe
 	protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
 		int x = (this.width - this.imageWidth) / 2;
 		int y = (this.height - this.imageHeight) / 2;
-		graphics.blit(CONTAINER_BACKGROUND, x, y, 0, 0, this.imageWidth, this.containerRows * 18 + 17);
-		graphics.blit(CONTAINER_BACKGROUND, x, y + this.containerRows * 18 + 17, 0, 126, this.imageWidth, 96);
+		ResourceLocation background = DarkMode.active() ? DARK_BACKGROUND : CONTAINER_BACKGROUND;
+		graphics.blit(background, x, y, 0, 0, this.imageWidth, this.containerRows * 18 + 17);
+		graphics.blit(background, x, y + this.containerRows * 18 + 17, 0, 126, this.imageWidth, 96);
 	}
 
 	@Override

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +24,14 @@ public class ConfigFileTest {
 	private void load(ForgeConfigSpec spec, String type) throws Exception {
 		try (InputStream in = getClass().getResourceAsStream("/old-config/simple_storage_remastered-" + type + ".toml")) {
 			CommentedConfig cfg = new TomlParser().parse(in);
+			// The old client file lacks darkMode, which gets added; nothing else may change
+			if (type.equals("client")) {
+				List<String> changed = new ArrayList<>();
+				spec.correct(cfg, (action, path, was, now) -> {
+					if (!path.equals(List.of("darkMode"))) changed.add(action + " " + path);
+				});
+				assertEquals(List.of(), changed, "changes to the old client file");
+			}
 			assertTrue(spec.isCorrect(cfg), "the spec would rewrite the old " + type + " file");
 			spec.setConfig(cfg);
 		}

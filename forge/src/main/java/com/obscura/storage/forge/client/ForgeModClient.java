@@ -1,5 +1,12 @@
 package com.obscura.storage.forge.client;
 
+import com.obscura.storage.forge.ForgeConfig;
+import com.electronwill.nightconfig.toml.TomlParser;
+import com.electronwill.nightconfig.core.io.ParsingException;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.Reader;
+import java.io.IOException;
 import com.obscura.storage.Content;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.StorageTags;
@@ -43,6 +50,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import net.minecraft.server.packs.PackType;
+import net.minecraftforge.event.AddPackFindersEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -66,6 +76,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import com.obscura.storage.block.IConfiguratorHighlight;
 import com.obscura.storage.client.CustomRenderTypes;
+import com.obscura.storage.client.DarkMode;
 import com.obscura.storage.client.FrameLabelsClient;
 import com.obscura.storage.client.ItemLocatorClient;
 import com.obscura.storage.screen.ConditionFilterScreen;
@@ -105,6 +116,7 @@ public class ForgeModClient {
 		bus.addListener(ForgeModClient::initKeybinds);
 		bus.addListener(ForgeModClient::bakeModels);
 		bus.addListener(ForgeModClient::registerOverlays);
+		bus.addListener(ForgeModClient::addPacks);
 
 		IEventBus forge = MinecraftForge.EVENT_BUS;
 		forge.addListener(ForgeModClient::renderLevel);
@@ -233,7 +245,26 @@ public class ForgeModClient {
 		}
 	}
 
+	/** The first pack search runs before Forge has loaded the client config, so the file is read then. */
+	private static boolean darkMode() {
+		if (ForgeConfig.clientSpec.isLoaded()) return Config.darkMode();
+		Path file = FMLPaths.CONFIGDIR.get().resolve(StorageMod.modid + "-client.toml");
+		if (!Files.exists(file)) return false;
+		try (Reader in = Files.newBufferedReader(file)) {
+			return Boolean.TRUE.equals(new TomlParser().parse(in).get("darkMode"));
+		} catch (IOException | ParsingException e) {
+			return false;
+		}
+	}
+
+	private static void addPacks(AddPackFindersEvent e) {
+		if (e.getPackType() == PackType.CLIENT_RESOURCES) {
+			e.addRepositorySource(DarkMode.source(ModList.get().getModFileById(StorageMod.modid).getFile().findResource(DarkMode.PACK_PATH), ForgeModClient::darkMode));
+		}
+	}
+
 	private static void clientTick(TickEvent.ClientTickEvent evt) {
+		if (evt.phase == TickEvent.Phase.END)DarkMode.tick(Minecraft.getInstance());
 		if (evt.phase == TickEvent.Phase.START || Minecraft.getInstance().player == null)
 			return;
 

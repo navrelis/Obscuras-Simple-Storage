@@ -91,8 +91,8 @@ public class InventoryLinkScreen extends PlatformContainerScreen<InventoryLinkMe
 
 	@Override
 	protected void renderLabels(GuiGraphics st, int p_97809_, int p_97810_) {
-		st.drawString(font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
-		st.drawString(font, I18n.get("label.simple_storage_remastered.inventory_connector.beacon_level", beaconLvl), this.titleLabelX, this.titleLabelY + 10, 4210752, false);
+		st.drawString(font, this.title, this.titleLabelX, this.titleLabelY, GuiStyle.labelColor(), false);
+		st.drawString(font, I18n.get("label.simple_storage_remastered.inventory_connector.beacon_level", beaconLvl), this.titleLabelX, this.titleLabelY + 10, GuiStyle.labelColor(), false);
 	}
 
 	@Override

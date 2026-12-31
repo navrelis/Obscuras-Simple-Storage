@@ -1,5 +1,7 @@
 package com.obscura.storage.screen;
 
+import com.obscura.storage.client.DarkMode;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.menu.ConditionFilterMenu;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +20,8 @@ import com.obscura.storage.util.FilterCondition;
 public class ConditionFilterScreen extends AbstractFilteredScreen<ConditionFilterMenu> {
 	/** Vanilla dispenser background: a 3x3 slot grid at (61, 16) above the player inventory. */
 	private static final ResourceLocation GUI_TEXTURES = new ResourceLocation("textures/gui/container/dispenser.png");
+	/** The filter sheet has the dispenser's layout, and the dark pack darkens it. */
+	private static final ResourceLocation DARK_TEXTURES = GuiStyle.sheet("item_filter");
 	private static final int GRID_X = 61, GRID_Y = 16, CELL = 18;
 	private static final int COLOR_REQUIRED = 0xFF3FBF3F, COLOR_EXCLUDED = 0xFFCF3F3F;
 
@@ -109,7 +113,7 @@ public class ConditionFilterScreen extends AbstractFilteredScreen<ConditionFilte
 	protected void renderBg(GuiGraphics gr, float partialTicks, int x, int y) {
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		gr.blit(GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight);
+		gr.blit(DarkMode.active() ? DARK_TEXTURES : GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight);
 	}
 
 	/** One 18x18 cell of the grid: the trait icon, framed green when Required and red when Excluded. */

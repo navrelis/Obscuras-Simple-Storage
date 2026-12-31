@@ -6,6 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 
+import com.obscura.storage.client.GuiStyle;
+
 /** The smithing table's label and a large preview of the result. */
 public class SmithingPanel implements WorkshopPanel {
 	private static final Component LABEL = Component.translatable("container.upgrade");
@@ -19,7 +21,7 @@ public class SmithingPanel implements WorkshopPanel {
 
 	@Override
 	public void render(GuiGraphics st, int x, int y, int mouseX, int mouseY) {
-		st.drawString(font, LABEL, x + 26, y + 114, 0x404040, false);
+		st.drawString(font, LABEL, x + 26, y + 114, GuiStyle.labelColor(), false);
 		ItemStack result = smithing.getSlot(3).getItem();
 		if (result.isEmpty())return;
 		st.pose().pushPose();
