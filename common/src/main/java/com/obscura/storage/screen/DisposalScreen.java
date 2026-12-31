@@ -19,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.doctor.DoctorFormat;
 import com.obscura.storage.inventory.filter.GhostFilter;
 import com.obscura.storage.menu.DisposalMenu;
@@ -37,7 +38,6 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 	/** The text area of the sheet: x 66..168, y 17..70. */
 	private static final int TEXT_X = 66, TEXT_Y = 17, TEXT_W = 102, LINE = 11;
 	private static final int TOP_Y = TEXT_Y + 3 * LINE + 2, TOP_STEP = 18;
-	private static final int LABEL_COLOR = 0xFF404040, WARNING_COLOR = 0xFFAA0000;
 
 	private static record TopItem(ItemStack stack, long count) {}
 
@@ -99,9 +99,9 @@ public class DisposalScreen extends AbstractFilterBlockScreen<DisposalMenu> impl
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor st, int mouseX, int mouseY) {
 		super.extractLabels(st, mouseX, mouseY);
-		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.disposal.warning"), TEXT_X, TEXT_Y, WARNING_COLOR);
-		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.filter_block.status", Component.translatable(menu.status.getTranslationKey())), TEXT_X, TEXT_Y + LINE, LABEL_COLOR);
-		drawFitted(st, destroyedLine(NumberFormatUtil.formatNumber(total)), TEXT_X, TEXT_Y + 2 * LINE, LABEL_COLOR);
+		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.disposal.warning"), TEXT_X, TEXT_Y, GuiStyle.color(0xFFAA0000, 0xFFFF6666));
+		drawFitted(st, Component.translatable("tooltip.simple_storage_remastered.filter_block.status", Component.translatable(menu.status.getTranslationKey())), TEXT_X, TEXT_Y + LINE, GuiStyle.labelColor());
+		drawFitted(st, destroyedLine(NumberFormatUtil.formatNumber(total)), TEXT_X, TEXT_Y + 2 * LINE, GuiStyle.labelColor());
 		for (int i = 0; i < top.size(); i++) {
 			TopItem t = top.get(i);
 			int x = TEXT_X + i * TOP_STEP;

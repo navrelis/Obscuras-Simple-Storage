@@ -35,6 +35,7 @@ import com.obscura.storage.fabric.FabricConfig;
 import com.obscura.storage.fabric.FabricMod;
 import com.obscura.storage.block.entity.PaintedBlockEntity;
 import com.obscura.storage.client.ClientUtil;
+import com.obscura.storage.client.DarkMode;
 import com.obscura.storage.client.FrameLabelsClient;
 import com.obscura.storage.client.ItemLocatorClient;
 import com.obscura.storage.migration.LegacyFiles;
@@ -136,6 +137,7 @@ public class FabricModClient implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(StorageModClient.highlightNetwork);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			DarkMode.tick(client);
 			if (client.player == null)
 				return;
 

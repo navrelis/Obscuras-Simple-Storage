@@ -24,6 +24,8 @@ public class ConfigFileGameTests {
 	private static CommentedConfig file(GameTestHelper h, ForgeConfigSpec spec, String type) {
 		try (InputStream in = ConfigFileGameTests.class.getResourceAsStream("/old-config/simple_storage_remastered-" + type + ".toml")) {
 			CommentedConfig c = new TomlParser().parse(in);
+			// The old client file lacks darkMode; the loaded config gets it with its default
+			if (type.equals("client")) c.set("darkMode", false);
 			// Not isCorrect: Forge also counts comments there, and the released Forge jar had other options (multiblockInv,
 			// no importantInfo). No value of the file may be replaced; every option read is checked below
 			List<String> replaced = new ArrayList<>();

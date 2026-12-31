@@ -13,6 +13,9 @@
     "TagValueInputAccessor",
     "TagValueOutputAccessor"
   ],
+  "client": [
+    "client.PackRepositoryMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

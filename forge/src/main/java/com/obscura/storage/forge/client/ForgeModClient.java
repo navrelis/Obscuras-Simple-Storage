@@ -8,6 +8,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.event.AddPackFindersEvent;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
@@ -43,6 +47,7 @@ import com.obscura.storage.Content;
 import com.obscura.storage.Config;
 import com.obscura.storage.block.entity.PaintedBlockEntity;
 import com.obscura.storage.client.ClientUtil;
+import com.obscura.storage.client.DarkMode;
 import com.obscura.storage.client.FrameLabelsClient;
 import com.obscura.storage.client.ItemLocatorClient;
 import com.obscura.storage.item.WirelessTerminal;
@@ -78,6 +83,7 @@ public class ForgeModClient {
 		ModelEvent.ModifyBakingResult.BUS.addListener(ForgeModClient::bakeModels);
 		FMLClientSetupEvent.getBus(bus).addListener(ForgeModClient::clientSetup);
 		AddGuiOverlayLayersEvent.BUS.addListener(ForgeModClient::registerOverlays);
+		AddPackFindersEvent.BUS.addListener(ForgeModClient::addPacks);
 
 		ItemTooltipEvent.BUS.addListener(ForgeModClient::getTooltip);
 		TickEvent.ClientTickEvent.Post.BUS.addListener(ForgeModClient::clientTick);
@@ -192,7 +198,15 @@ public class ForgeModClient {
 		ItemLocatorClient.render(ps, collector);
 	}
 
+	private static void addPacks(AddPackFindersEvent e) {
+		if (e.getPackType() == PackType.CLIENT_RESOURCES) {
+			e.addRepositorySource(DarkMode.source(new PathPackResources.PathResourcesSupplier(
+					ModList.getModFileById(StorageMod.modid).getFile().findResource(DarkMode.PACK_PATH))));
+		}
+	}
+
 	public static void clientTick(TickEvent.ClientTickEvent.Post evt) {
+		DarkMode.tick(Minecraft.getInstance());
 		if (Minecraft.getInstance().player == null)
 			return;
 

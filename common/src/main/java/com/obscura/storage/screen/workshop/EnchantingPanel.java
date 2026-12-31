@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.enchantment.Enchantment;
 
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.fluid.XpMath;
 import com.obscura.storage.fluid.XpTransfer;
 import com.obscura.storage.menu.WorkshopTerminalMenu;
@@ -65,14 +66,16 @@ public class EnchantingPanel implements WorkshopPanel {
 	public void extractRenderState(GuiGraphicsExtractor st, int x, int y, int mouseX, int mouseY) {
 		Minecraft mc = Minecraft.getInstance();
 		int n = area.getShelfSlot().getItem().isEmpty() ? 0 : EnchantingArea.shelfCount(area.getShelfSlot().container);
-		st.text(font, Integer.toString(n), x + 35, y + 117, 0xFF404040, false);// the "n/15" is in the tooltip: the offers start at x + 60
+		st.text(font, Integer.toString(n), x + 35, y + 117, GuiStyle.labelColor(), false);// the "n/15" is in the tooltip: the offers start at x + 60
 		EnchantmentNames.getInstance().initSeed(table.getEnchantmentSeed());
 		int lapis = table.getGoldCount();
 		for (int i = 0; i < 3; i++) {
 			int bx = x + OX, by = y + OY + OH * i;
 			int cost = table.costs[i];
+			// The slots are vanilla art, so dark mode tints them
+			int shade = GuiStyle.color(0xFFFFFFFF, 0xFF737373);
 			if (cost == 0) {
-				Draw.sprite(st, SLOT_DISABLED, bx, by, 108, 19);
+				Draw.sprite(st, SLOT_DISABLED, bx, by, 108, 19, shade);
 				continue;
 			}
 			String text = cost + "";
@@ -80,15 +83,15 @@ public class EnchantingPanel implements WorkshopPanel {
 			FormattedText name = EnchantmentNames.getInstance().getRandomName(font, w);
 			int color;
 			if ((lapis < i + 1 || !xpOk(mc, i)) && !mc.player.getAbilities().instabuild) {
-				Draw.sprite(st, SLOT_DISABLED, bx, by, 108, 19);
+				Draw.sprite(st, SLOT_DISABLED, bx, by, 108, 19, shade);
 				Draw.sprite(st, DISABLED[i], bx + 1, by + 1, 16, 16);
-				st.textWithWordWrap(font, name, bx + 20, by + 2, w, 0xFF000000 | (0x685E4A & 0xFEFEFE) >> 1);
+				st.textWithWordWrap(font, name, bx + 20, by + 2, w, GuiStyle.color(0xFF000000 | (0x685E4A & 0xFEFEFE) >> 1, 0xFF8A8270));
 				color = 0xFF407F10;
 			} else {
 				boolean over = offerAt(x, y, mouseX, mouseY) == i;
-				Draw.sprite(st, over ? SLOT_HIGHLIGHTED : SLOT, bx, by, 108, 19);
+				Draw.sprite(st, over ? SLOT_HIGHLIGHTED : SLOT, bx, by, 108, 19, shade);
 				Draw.sprite(st, ENABLED[i], bx + 1, by + 1, 16, 16);
-				st.textWithWordWrap(font, name, bx + 20, by + 2, w, over ? 0xFFFFFF80 : 0xFF685E4A);
+				st.textWithWordWrap(font, name, bx + 20, by + 2, w, over ? 0xFFFFFF80 : GuiStyle.color(0xFF685E4A, 0xFFC8BC9A));
 				color = 0xFF80FF20;
 			}
 			st.text(font, text, x + 166 - font.width(text), by + 9, color);

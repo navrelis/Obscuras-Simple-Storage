@@ -15,6 +15,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import com.obscura.storage.client.DarkMode;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.components.ConditionFilterComponent;
 import com.obscura.storage.menu.ConditionFilterMenu;
 import com.obscura.storage.util.FilterCondition;
@@ -22,6 +24,8 @@ import com.obscura.storage.util.FilterCondition;
 public class ConditionFilterScreen extends AbstractFilteredScreen<ConditionFilterMenu> {
 	/** Vanilla dispenser background: a 3x3 slot grid at (61, 16) above the player inventory. */
 	private static final Identifier GUI_TEXTURES = Identifier.withDefaultNamespace("textures/gui/container/dispenser.png");
+	/** The filter sheet has the dispenser's layout, and the dark pack darkens it. */
+	private static final Identifier DARK_TEXTURES = GuiStyle.sheet("item_filter");
 	private static final int GRID_X = 61, GRID_Y = 16, CELL = 18;
 	private static final int COLOR_REQUIRED = 0xFF3FBF3F, COLOR_EXCLUDED = 0xFFCF3F3F;
 
@@ -113,7 +117,7 @@ public class ConditionFilterScreen extends AbstractFilteredScreen<ConditionFilte
 		super.extractBackground(gr, x, y, partialTicks);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		Draw.blit(gr, GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight);
+		Draw.blit(gr, DarkMode.active() ? DARK_TEXTURES : GUI_TEXTURES, i, j, 0, 0, this.imageWidth, this.imageHeight);
 	}
 
 	@Override
