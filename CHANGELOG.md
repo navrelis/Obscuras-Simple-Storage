@@ -1,5 +1,16 @@
 # Simple Storage Remastered - Changelog
 
+## v7.2.0
+
+### New
+* **Dark mode.** A new client option, "Dark mode" (`darkMode`, default off), gives the mod's screens dark GUIs. It applies without a game restart.
+
+### Fixes
+* **Enchanting offers with two players.** They now update when another player at the same Workshop Terminal changes the bookshelves.
+
+### Notes
+* The 1.19.2 and 1.20.1 builds also fix enchanting clicks doing nothing on servers. This Minecraft version was not affected.
+
 ## v7.1.2
 
 ### Notes
