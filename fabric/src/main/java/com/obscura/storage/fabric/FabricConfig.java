@@ -48,6 +48,9 @@ public class FabricConfig implements ConfigData {
 	/** Client option: the classic grey GUI art instead of the own oak art (read once on first use, restart to apply). */
 	@Tooltip
 	public boolean classicGui = false;
+	/** Client option: dark GUI textures from the built-in pack. */
+	@Tooltip
+	public boolean darkMode = false;
 	/** Alt + click in a terminal highlights the inventories that hold an item; the Highlight Connected Inventories button and key outline a whole network. */
 	@Tooltip
 	public boolean itemLocatorEnabled = true;

@@ -1,6 +1,7 @@
 package com.obscura.storage.screen.workshop;
 
 import net.minecraft.client.gui.Font;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.screen.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.SmithingMenu;
@@ -19,7 +20,7 @@ public class SmithingPanel implements WorkshopPanel {
 
 	@Override
 	public void render(GuiGraphics st, int x, int y, int mouseX, int mouseY) {
-		st.drawString(font, LABEL, x + 26, y + 114, 0x404040, false);
+		st.drawString(font, LABEL, x + 26, y + 114, GuiStyle.labelColor(), false);
 		ItemStack result = smithing.getSlot(2).getItem();
 		if (result.isEmpty())return;
 		st.pose().pushPose();

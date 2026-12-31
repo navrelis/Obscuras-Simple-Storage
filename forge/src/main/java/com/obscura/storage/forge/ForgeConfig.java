@@ -191,11 +191,15 @@ public class ForgeConfig extends Config {
 
 	public static class Client {
 		public final BooleanValue classicGui;
+		public final BooleanValue darkMode;
 
 		private Client(ForgeConfigSpec.Builder builder) {
 			classicGui = builder.comment("Use the classic grey GUI art instead of the oak one. Needs a game restart.").
 					translation("text.autoconfig.simple_storage_remastered.option.classicGui").
 					define("classicGui", false);
+			darkMode = builder.comment("Dark GUIs for the screens of this mod. Reloads the resource packs.").
+					translation("text.autoconfig.simple_storage_remastered.option.darkMode").
+					define("darkMode", false);
 		}
 	}
 
@@ -286,6 +290,7 @@ public class ForgeConfig extends Config {
 
 	public static void readClient(Config t) {
 		t.classicGui = CLIENT.classicGui.get();
+		t.darkMode = CLIENT.darkMode.get();
 	}
 
 	public static void readCommon(Config t) {

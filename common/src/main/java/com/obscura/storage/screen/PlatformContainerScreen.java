@@ -8,6 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import com.obscura.storage.client.DarkMode;
+import com.obscura.storage.client.GuiStyle;
 
 public abstract class PlatformContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
 
@@ -69,7 +71,13 @@ public abstract class PlatformContainerScreen<T extends AbstractContainerMenu> e
 	}
 
 	protected void renderLabels(GuiGraphics st, int mouseX, int mouseY) {
-		super.renderLabels(st.pose(), mouseX, mouseY);
+		// Light mode stays vanilla, so that mods and packs which recolour the labels still do
+		if (!DarkMode.active()) {
+			super.renderLabels(st.pose(), mouseX, mouseY);
+			return;
+		}
+		st.drawString(font, title, titleLabelX, titleLabelY, GuiStyle.labelColor(), false);
+		st.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, GuiStyle.labelColor(), false);
 	}
 
 	public void renderTooltip(GuiGraphics st, int mouseX, int mouseY) {

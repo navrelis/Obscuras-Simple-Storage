@@ -62,6 +62,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.obscura.storage.block.IConfiguratorHighlight;
 import com.obscura.storage.client.CustomRenderTypes;
+import com.obscura.storage.client.DarkMode;
 import com.obscura.storage.client.FrameLabelsClient;
 
 import com.obscura.storage.client.ItemLocatorClient;
@@ -210,6 +211,7 @@ public class FabricModClient implements ClientModInitializer {
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			DarkMode.tick(client);
 			if (client.player == null)
 				return;
 

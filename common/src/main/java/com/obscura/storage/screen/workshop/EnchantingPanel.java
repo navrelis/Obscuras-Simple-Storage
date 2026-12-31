@@ -19,6 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.enchantment.Enchantment;
 
+import com.obscura.storage.client.DarkMode;
+import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.fluid.XpMath;
 import com.obscura.storage.fluid.XpTransfer;
 import com.obscura.storage.menu.WorkshopTerminalMenu;
@@ -56,15 +58,19 @@ public class EnchantingPanel implements WorkshopPanel {
 	public void render(GuiGraphics st, int x, int y, int mouseX, int mouseY) {
 		Minecraft mc = Minecraft.getInstance();
 		int n = area.getShelfSlot().getItem().isEmpty() ? 0 : EnchantingArea.shelfCount(area.getShelfSlot().container);
-		st.drawString(font, Integer.toString(n), x + 35, y + 117, 0x404040, false);// the "n/15" is in the tooltip: the offers start at x + 60
+		st.drawString(font, Integer.toString(n), x + 35, y + 117, GuiStyle.labelColor(), false);// the "n/15" is in the tooltip: the offers start at x + 60
 		EnchantmentNames.getInstance().initSeed(table.getEnchantmentSeed());
 		int lapis = table.getGoldCount();
 		for (int i = 0; i < 3; i++) {
 			int bx = x + OX, by = y + OY + OH * i;
 			int cost = table.costs[i];
 			RenderSystem.enableBlend();
+			// The slots are vanilla art, so dark mode tints them
+			float shade = DarkMode.active() ? 0.45f : 1;
+			st.setColor(shade, shade, shade, 1);
 			if (cost == 0) {
 				st.blit(BG, bx, by, 0, 185, 108, 19);
+				st.setColor(1, 1, 1, 1);
 				RenderSystem.disableBlend();
 				continue;
 			}
@@ -74,16 +80,18 @@ public class EnchantingPanel implements WorkshopPanel {
 			int color;
 			if ((lapis < i + 1 || !xpOk(mc, i)) && !mc.player.getAbilities().instabuild) {
 				st.blit(BG, bx, by, 0, 185, 108, 19);
+				st.setColor(1, 1, 1, 1);
 				st.blit(BG, bx + 1, by + 1, 16 * i, 239, 16, 16);
 				RenderSystem.disableBlend();
-				st.drawWordWrap(font, name, bx + 20, by + 2, w, (0x685E4A & 0xFEFEFE) >> 1);
+				st.drawWordWrap(font, name, bx + 20, by + 2, w, GuiStyle.color((0x685E4A & 0xFEFEFE) >> 1, 0x8A8270));
 				color = 0x407F10;
 			} else {
 				boolean over = offerAt(x, y, mouseX, mouseY) == i;
 				st.blit(BG, bx, by, 0, over ? 204 : 166, 108, 19);
+				st.setColor(1, 1, 1, 1);
 				st.blit(BG, bx + 1, by + 1, 16 * i, 223, 16, 16);
 				RenderSystem.disableBlend();
-				st.drawWordWrap(font, name, bx + 20, by + 2, w, over ? 0xFFFF80 : 0x685E4A);
+				st.drawWordWrap(font, name, bx + 20, by + 2, w, over ? 0xFFFF80 : GuiStyle.color(0x685E4A, 0xC8BC9A));
 				color = 0x80FF20;
 			}
 			st.drawString(font, text, x + 166 - font.width(text), by + 9, color);
