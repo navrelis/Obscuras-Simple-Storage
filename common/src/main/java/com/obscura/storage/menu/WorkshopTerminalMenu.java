@@ -1,5 +1,6 @@
 package com.obscura.storage.menu;
 
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.util.Prediction;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -67,6 +68,15 @@ public class WorkshopTerminalMenu extends CraftingTerminalMenu {
 	private int offsetX, offsetY;
 	/** Client: called when the server switched the mode. */
 	public Runnable onModeChange;
+
+	/**
+	 * The menu type as the Crafting Terminal's screens take it: the Workshop Terminal's screen is one of them. It is
+	 * here because screens are registered before the client config is loaded, and initialising a screen class reads it.
+	 */
+	@SuppressWarnings("unchecked")
+	public static MenuType<CraftingTerminalMenu> screenType() {
+		return (MenuType<CraftingTerminalMenu>) (MenuType<?>) Content.workshopTerminalMenu.get();
+	}
 
 	public WorkshopTerminalMenu(int id, Inventory inv, WorkshopTerminalBlockEntity te) {
 		super(Content.workshopTerminalMenu.get(), id, inv, te);

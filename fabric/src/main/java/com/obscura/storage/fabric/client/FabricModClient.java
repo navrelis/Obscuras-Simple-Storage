@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import com.obscura.storage.menu.WorkshopTerminalMenu;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.StorageModClient;
 import com.obscura.storage.Content;
@@ -76,7 +77,7 @@ public class FabricModClient implements ClientModInitializer {
 		LegacyFiles.migrateKeyBindings(FabricLoader.getInstance().getGameDir().resolve("options.txt"));
 		registerScreen(Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
 		registerScreen(Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
-		registerScreen(WorkshopTerminalScreen.menuType(), WorkshopTerminalScreen::create);
+		registerScreen(WorkshopTerminalMenu.screenType(), WorkshopTerminalScreen::create);
 		registerScreen(Content.invConfigMenu.get(), InventoryConfiguratorScreen::new);
 		registerScreen(Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
 		registerScreen(Content.inventoryLink.get(), InventoryLinkScreen::new);

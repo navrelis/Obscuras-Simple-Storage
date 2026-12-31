@@ -48,6 +48,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import com.obscura.storage.menu.WorkshopTerminalMenu;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.StorageModClient;
 import com.obscura.storage.Content;
@@ -105,7 +106,7 @@ public class ForgeModClient {
 		if (!ClientRegistries.MENU_SCREEN.equals(event.getRegistryKey()))return;
 		registerScreen(event, Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
 		registerScreen(event, Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
-		registerScreen(event, WorkshopTerminalScreen.menuType(), WorkshopTerminalScreen::create);
+		registerScreen(event, WorkshopTerminalMenu.screenType(), WorkshopTerminalScreen::create);
 		registerScreen(event, Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
 		registerScreen(event, Content.inventoryLink.get(), InventoryLinkScreen::new);
 		registerScreen(event, Content.itemFilterMenu.get(), ItemFilterScreen::new);

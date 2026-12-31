@@ -50,6 +50,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import com.obscura.storage.menu.WorkshopTerminalMenu;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.StorageModClient;
 import com.obscura.storage.Content;
@@ -107,7 +108,7 @@ public class NeoForgeModClient {
 		if (!ClientRegistries.MENU_SCREEN.equals(e.getRegistryKey()))return;
 		registerScreen(e, Content.storageTerminalMenu.get(), StorageTerminalScreen::new);
 		registerScreen(e, Content.craftingTerminalMenu.get(), CraftingTerminalScreen::new);
-		registerScreen(e, WorkshopTerminalScreen.menuType(), WorkshopTerminalScreen::create);
+		registerScreen(e, WorkshopTerminalMenu.screenType(), WorkshopTerminalScreen::create);
 		registerScreen(e, Content.levelEmitterMenu.get(), LevelEmitterScreen::new);
 		registerScreen(e, Content.inventoryLink.get(), InventoryLinkScreen::new);
 		registerScreen(e, Content.itemFilterMenu.get(), ItemFilterScreen::new);

@@ -14,11 +14,9 @@ import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import com.obscura.storage.Content;
 import com.obscura.storage.client.GuiStyle;
 import com.obscura.storage.StorageMod;
 import com.obscura.storage.menu.CraftingTerminalMenu;
@@ -67,12 +65,6 @@ public class WorkshopTerminalScreen extends CraftingTerminalScreen {
 	/** Top of the work area: tall mode moves it down with the player's inventory. */
 	private int panelY() {
 		return topPos + (rowCount - textureSlotCount) * 18;
-	}
-
-	/** The menu type as the Crafting Terminal's screens take it: this screen is one of them. */
-	@SuppressWarnings("unchecked")
-	public static MenuType<CraftingTerminalMenu> menuType() {
-		return (MenuType<CraftingTerminalMenu>) (MenuType<?>) Content.workshopTerminalMenu.get();
 	}
 
 	public static CraftingTerminalScreen create(CraftingTerminalMenu menu, Inventory inv, Component title) {
