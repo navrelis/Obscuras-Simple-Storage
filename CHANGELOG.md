@@ -1,5 +1,15 @@
 # Simple Storage Remastered - Changelog
 
+## v7.2.0
+
+### New
+* **Dark mode.** A new client option, "Dark mode" (`darkMode`, default off), gives the mod's screens dark GUIs. It applies without a game restart.
+
+### Fixes
+* **Enchanting and stonecutter clicks on servers.** In the Workshop Terminal they did nothing on dedicated servers. *(1.19.2, 1.20.1)*
+* **Enchanting offers with two players.** They now update when another player at the same Workshop Terminal changes the bookshelves.
+* **Classic GUI style.** The `classicGui` option had no effect. *(26.4 NeoForge, 26.4 Forge)*
+
 ## v7.1.2
 
 ### Fixes

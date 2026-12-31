@@ -6,24 +6,28 @@ Developed and maintained by **Navrelis**. Mod id: `simple_storage_remastered` (w
 ### Supported versions
 | Minecraft | Loader | Jar |
 | --- | --- | --- |
-| 1.19.2 | Fabric | `simple_storage_remastered-fabric-1.19.2-7.1.2.jar` |
-| 1.19.2 | Forge | `simple_storage_remastered-forge-1.19.2-7.1.2.jar` |
-| 1.20.1 | Fabric | `simple_storage_remastered-fabric-1.20.1-7.1.2.jar` |
-| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-1.20.1-7.1.2.jar` |
-| 1.21.1 | Fabric | `simple_storage_remastered-fabric-1.21.1-7.1.2.jar` |
-| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-1.21.1-7.1.2.jar` |
-| 1.21.1 | Forge | `simple_storage_remastered-forge-1.21.1-7.1.2.jar` |
-| 1.21.11 | Fabric | `simple_storage_remastered-fabric-1.21.11-7.1.2.jar` |
-| 1.21.11 | NeoForge | `simple_storage_remastered-neoforge-1.21.11-7.1.2.jar` |
-| 1.21.11 | Forge | `simple_storage_remastered-forge-1.21.11-7.1.2.jar` |
-| 26.3 | Fabric | `simple_storage_remastered-fabric-26.3-7.1.2.jar` |
-| 26.3 | NeoForge | `simple_storage_remastered-neoforge-26.3-7.1.2.jar` |
-| 26.3 | Forge | `simple_storage_remastered-forge-26.3-7.1.2.jar` |
-| 26.4 | Fabric | `simple_storage_remastered-fabric-26.4-7.1.2.jar` |
-| 26.4 | NeoForge | `simple_storage_remastered-neoforge-26.4-7.1.2.jar` |
-| 26.4 | Forge | `simple_storage_remastered-forge-26.4-7.1.2.jar` |
+| 1.19.2 | Fabric | `simple_storage_remastered-fabric-1.19.2-7.2.0.jar` |
+| 1.19.2 | Forge | `simple_storage_remastered-forge-1.19.2-7.2.0.jar` |
+| 1.20.1 | Fabric | `simple_storage_remastered-fabric-1.20.1-7.2.0.jar` |
+| 1.20.1 | Forge (also runs on NeoForge 1.20.1) | `simple_storage_remastered-forge-1.20.1-7.2.0.jar` |
+| 1.21.1 | Fabric | `simple_storage_remastered-fabric-1.21.1-7.2.0.jar` |
+| 1.21.1 | NeoForge | `simple_storage_remastered-neoforge-1.21.1-7.2.0.jar` |
+| 1.21.1 | Forge | `simple_storage_remastered-forge-1.21.1-7.2.0.jar` |
+| 1.21.11 | Fabric | `simple_storage_remastered-fabric-1.21.11-7.2.0.jar` |
+| 1.21.11 | NeoForge | `simple_storage_remastered-neoforge-1.21.11-7.2.0.jar` |
+| 1.21.11 | Forge | `simple_storage_remastered-forge-1.21.11-7.2.0.jar` |
+| 26.3 | Fabric | `simple_storage_remastered-fabric-26.3-7.2.0.jar` |
+| 26.3 | NeoForge | `simple_storage_remastered-neoforge-26.3-7.2.0.jar` |
+| 26.3 | Forge | `simple_storage_remastered-forge-26.3-7.2.0.jar` |
+| 26.4 | Fabric | `simple_storage_remastered-fabric-26.4-7.2.0.jar` |
+| 26.4 | NeoForge | `simple_storage_remastered-neoforge-26.4-7.2.0.jar` |
+| 26.4 | Forge | `simple_storage_remastered-forge-26.4-7.2.0.jar` |
 
 All builds have the same blocks, items and recipes. The differences are in the optional integrations, and Forge has no in-game config screen. The server and the clients must run the same version.
+
+### New in v7.2
+- **Dark mode**: a new client option `darkMode` (off by default) gives the mod's screens dark GUIs, without a game restart.
+- **v7.2.0** fixes enchanting clicks in the Workshop Terminal on dedicated servers (1.19.2 and 1.20.1), enchanting offers with two players (all versions), and the `classicGui` option (26.4 NeoForge and Forge).
 
 ### New in v7.1
 - **Fluids in the terminal grid**, next to the items, with a Fluids only button.
