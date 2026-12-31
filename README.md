@@ -5,6 +5,10 @@ Developed and maintained by **Navrelis**. Mod id: `simple_storage_remastered`.
 
 This branch is the Minecraft **1.20.1** version, for Fabric and Forge (the Forge jar also loads on NeoForge 1.20.1).
 
+### New in 7.2.0
+* A new "Dark mode" client option (`darkMode`, default off) gives the mod's screens dark GUIs.
+* Fixed: enchanting and stonecutter clicks in the Workshop Terminal did nothing on dedicated servers.
+
 ### Folder layout
 | Path | Content |
 | --- | --- |
